@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <time.h>
 
+#include <memory>
 #include <mutex>
 #include <new>
 
@@ -154,7 +155,7 @@ void logClear() {
   storedLogDay = 0;
 }
 
-void batteryHistorySample() {
+void batteryHistorySample(int clockStepMin) {
   time_t now = time(nullptr);
   if (!clockSet(now) || !hasBatteryPin()) return;
   if (lastBatterySample && now - lastBatterySample < 3600 && now >= lastBatterySample) return;
@@ -163,10 +164,11 @@ void batteryHistorySample() {
   float v = readBattery();  // end of the wake: Wi-Fi is off
   batteryNoteQuiet(v);
   int mv = (int)(v * 1000.0f + 0.5f);
-  int n = snprintf(line, sizeof(line), "%ld,%d,%d\n", (long)now, mv, usbPowered() ? 1 : 0);
+  // Stage 8: the clock interval too, so the measured use (BatteryRate.h) belongs to one setting.
+  int n = snprintf(line, sizeof(line), "%ld,%d,%d,%d\n", (long)now, mv, usbPowered() ? 1 : 0, clockStepMin);
   appendUserFile(BATTERY_FILE, line, n);
   // Keep the last 7 days: trimmed when the file has grown a day past that.
-  if (userFileSize(BATTERY_FILE) > (BATTERY_KEEP + 24) * 20) {
+  if (userFileSize(BATTERY_FILE) > (BATTERY_KEEP + 24) * 22) {
     char* buf = static_cast<char*>(malloc(8 * 1024));
     if (!buf) return;
     size_t len = readUserFile(BATTERY_FILE, buf, 8 * 1024);
@@ -176,4 +178,22 @@ void batteryHistorySample() {
     }
     free(buf);
   }
+}
+
+battrate::Rate batteryMeasuredRate() {
+  battrate::Rate r;
+  std::unique_ptr<char[]> csv(new (std::nothrow) char[8 * 1024]);
+  std::unique_ptr<battrate::Sample[]> samples(new (std::nothrow) battrate::Sample[BATTERY_KEEP + 32]);
+  if (!csv || !samples) return r;
+  size_t len = readUserFile(BATTERY_FILE, csv.get(), 8 * 1024 - 1);
+  csv[len] = '\0';
+  int n = 0;
+  for (char* line = csv.get(); *line && n < BATTERY_KEEP + 32;) {
+    char* next = strchr(line, '\n');
+    if (next) *next = '\0';
+    if (battrate::parseLine(line, samples[n])) n++;
+    if (!next) break;
+    line = next + 1;
+  }
+  return battrate::measureRate(samples.get(), n);
 }

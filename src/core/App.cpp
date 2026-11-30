@@ -36,6 +36,8 @@
 #include "ConfigManager.h"
 #include "Problems.h"
 #include "DataStore.h"
+#include "Screens.h"
+#include "../widgets/SleepScreen.h"
 #include "../widgets/PrinterLayout.h"
 #include "WakePlan.h"
 #include "PowerPlan.h"
@@ -109,6 +111,10 @@ constexpr unsigned long SERIAL_BAUD = 115200;
 // the "please charge" screen shown, the wake interval of the last wake.
 RTC_DATA_ATTR static bool saverWasOn = false;
 RTC_DATA_ATTR static bool nightShown = false;
+// Several screens (stage 8 part C, Screens.h): the one shown, a tapped one and until when.
+RTC_DATA_ATTR int8_t screenShown = 0;
+RTC_DATA_ATTR static int8_t tapScreen = -1;
+RTC_DATA_ATTR static time_t tapUntil = 0;
 RTC_DATA_ATTR static bool criticalShown = false;
 
 // The button wakes the board from deep sleep (input HIGH). A press still going on is finished first
@@ -136,6 +142,8 @@ static void armButtonWake() {
   }
 }
 
+static int historyStepMin = 0;  // this wake's clock interval, for the battery history (stage 8)
+
 // Deep sleep: display off (if it was used), button wake armed, the diagnostics log written.
 // timerUs 0: no timer wake (critical battery: only the button wakes it).
 [[noreturn]] static void sleepNow(uint64_t timerUs, bool displayUsed, bool hibernateDisplay, bool keepLog) {
@@ -146,7 +154,7 @@ static void armButtonWake() {
   if (hasDemoButtonPin()) armButtonWake();
   if (timerUs) esp_sleep_enable_timer_wakeup(timerUs);
   // Diagnostics (setup app): the battery once an hour; this wake's log if it did something.
-  batteryHistorySample();
+  batteryHistorySample(historyStepMin);
   if (keepLog) logKeepThisWake();
   logFlush();
   esp_deep_sleep_start();
@@ -285,6 +293,16 @@ void appSetup() {
     ESP.restart();
   }
   const bool updateScreenRequested = action == BUTTON_ACTION_UPDATE;
+  // A single tap with several screens (stage 8): the next screen for screen_tap minutes, drawn from the
+  // store (no downloads). With one screen a tap still loads everything fresh, as before.
+  if (buttonWoke && action == BUTTON_ACTION_NONE && screen_count >= 2) {
+    const time_t t = time(nullptr);
+    const int from = tapScreen >= 0 && t < tapUntil ? tapScreen : screenShown;
+    tapScreen = (int8_t)screens::nextScreen(from, screen_count);
+    tapUntil = t + (time_t)screen_tap * 60;
+    forceFetch = false;
+    DBGF("[Screens] tap: screen %d for %d min", tapScreen + 1, screen_tap);
+  }
   // From here a watcher task follows the button while the dashboard is awake (TouchController.cpp).
   constexpr uint32_t BUTTON_TASK_STACK = 3072;
   constexpr UBaseType_t BUTTON_TASK_PRIORITY = 2;
@@ -318,11 +336,30 @@ void appSetup() {
 
   // The configured template with the configured widgets. A changed layout (template, a widget on
   // or off) is drawn with a full refresh, everything fetched, so no ghosts of the old one stay.
-  layouts::Result lay = loadLayout();
+  // Which screen now (stage 8 part C): a tapped one, else by time window, else the first.
+  bool screenChanged = false;
+  {
+    const time_t t = time(nullptr);
+    struct tm lt;
+    const int minuteOfDay = (t > 1700000000 && localtime_r(&t, &lt)) ? lt.tm_hour * 60 + lt.tm_min : -1;
+    screens::Window windows[screens::MAX_SCREENS];
+    screens::parseWindows(screen_windows, windows);
+    if (tapScreen >= 0 && t >= tapUntil) tapScreen = -1;  // the tap time is over
+    const int chosen = screens::chooseScreen(screen_count, windows, minuteOfDay, tapScreen, tapUntil, t);
+    if (chosen != screenShown) {
+      DBGF("[Screens] screen %d -> %d", screenShown + 1, chosen + 1);
+      screenShown = (int8_t)chosen;
+      screenChanged = true;
+      fullRefresh = true;
+    }
+  }
+  layouts::Result lay = loadScreen(screenShown);
   if (lay.fellBack) DBGF("Layout \"%s\" not usable: Classic used", layout_template);
   // The layout as configured (a merge for a switched-off printer isn't a change of it: no downloads).
   uint32_t laySig = layoutBaseSignature;
-  if (laySig != layoutSignature) {
+  if (screenChanged) {
+    layoutSignature = laySig;  // another screen: drawn from the store, no downloads
+  } else if (laySig != layoutSignature) {
     if (layoutSignature != 0 && !fullRefresh) DBG(F("Layout changed: full refresh"));
     fullRefresh = true;
     forceFetch = true;
@@ -348,6 +385,7 @@ void appSetup() {
   powerIn.criticalWasOn = criticalShown;
   powerIn.buttonWake = buttonWoke;
   const power::Plan powerPlan = power::decide(powerIn);
+  historyStepMin = powerPlan.stepMin;
   if (powerPlan.saverOn != saverWasOn)
     DBGF("[Power] battery saver %s (%d %%)", powerPlan.saverOn ? "on" : "off", powerIn.batteryPct);
   saverWasOn = powerPlan.saverOn;
@@ -384,7 +422,16 @@ void appSetup() {
     if (!nightShown) {  // first wake of the night: the note in the status bar, then one long sleep
       DBGF("[Power] night until %02d:%02d", quiet_to / 60, quiet_to % 60);
       LayoutItem* bar = getLayout(box::STATUS);
-      if (bar) {
+      if (sleep_on) {  // stage 8: the sleep screen instead (drawn once, full refresh)
+        initDisplay(true);
+        display.setFullWindow();
+        display.firstPage();
+        do {
+          canvas().fillScreen(GxEPD_WHITE);
+          drawSleepScreen(quiet_to);
+        } while (display.nextPage());
+        drew = true;
+      } else if (bar) {
         initDisplay(false);
         updatePartial(bar, drawStatus);
         drew = true;
@@ -690,7 +737,12 @@ void appSetup() {
     parts.month = calendarIf;
     parts.tracking = trackingIf || trackingRedraw;
     do {
-      drawFullScreen(parts);
+      if (screenIsSleep) {  // a screen that is the sleep screen (stage 8): until its window ends
+        screens::Window w[screens::MAX_SCREENS];
+        screens::parseWindows(screen_windows, w);
+        drawSleepScreen(w[screenShown].from != w[screenShown].to ? w[screenShown].to : -1);
+      }
+      else drawFullScreen(parts);
     } while (display.nextPage());
     personalDrawnDay = todayNum;
 
@@ -735,7 +787,10 @@ void appSetup() {
   // A freshly installed firmware: confirm it now that Wi-Fi and the display worked (or roll back).
   otaConfirmIfPending();
 
-  if (powerPlan.night) nightShown = true;  // a tap at night: the morning still gets its full refresh
+  // A tap at night: the morning still gets its full refresh; with the sleep screen (stage 8) the day
+  // screen stays for screen_tap minutes, then the night wake draws the sleep screen again.
+  const bool tapAtNight = powerPlan.night && buttonWoke && sleep_on;
+  if (powerPlan.night) nightShown = !tapAtNight;
   bootCount = (uint16_t)((bootCount + powerPlan.stepMin) % 10080);  // minutes (multiple of every interval)
   // Repeated at the end: after a deep-sleep wake the USB monitor misses the first lines.
   DBGF("Finished wake %d: firmware %s (build %d, %s), awake %lu ms", bootCount, FW_VERSION, FW_BUILD, FW_VARIANT, millis());
@@ -748,6 +803,15 @@ void appSetup() {
   uint64_t sleep_us = powerPlan.night
                           ? nightSleepNow(powerPlan.stepMin)
                           : (uint64_t)power::alignedSleepMicros(tv.tv_sec, tv.tv_usec, powerPlan.stepMin, WAKE_AFTER_MINUTE_MS);
+  // A tapped screen goes back to the scheduled one at tapUntil (one extra wake, stage 8).
+  if (tapScreen >= 0 && tapUntil > tv.tv_sec) {
+    const uint64_t back = (uint64_t)(tapUntil - tv.tv_sec) * 1000000ULL + 500000ULL;
+    if (back < sleep_us) sleep_us = back;
+  }
+  if (tapAtNight) {
+    const uint64_t back = (uint64_t)screen_tap * 60 * 1000000ULL;
+    if (back < sleep_us) sleep_us = back;
+  }
   if (redrawAll) sleep_us = 1000000ULL;  // redraw the dashboard right away
   DBGF("Done after %lu ms, next wake in %llu s", millis(), sleep_us / 1000000ULL);
 

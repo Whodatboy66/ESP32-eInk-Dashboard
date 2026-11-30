@@ -23,6 +23,7 @@ extern ServiceState serviceStates[SERVICE_COUNT];  // RTC: per data service (Ser
 extern school::SchoolList schoolHolidays;          // RTC: the school holidays (stage 7), read weekly
 extern uint32_t layoutSignature;      // layout drawn last (RTC): a change means a full refresh
 extern bool redrawAll;                // an update screen covered the dashboard: redraw all (RTC)
+extern int8_t screenShown;            // stage 8: the screen on the display (0-3, RTC; Screens.h)
 extern uint32_t cpuFullMhz;           // the board's default CPU clock, restored for Wi-Fi work
 
 // RTC memory: kept across deep sleep.

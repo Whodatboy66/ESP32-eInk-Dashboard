@@ -344,6 +344,8 @@ Implementation plan: [plans/STAGE8_DATA_AND_SCREENS.md](plans/STAGE8_DATA_AND_SC
 - [ ] Several screens (opt-in, up to 4): time windows (opt-in), tap = next screen for 2 / 5 / 10 min,
   hold 2 s = restart and refresh, screen dots in the status bar, presets in the app
 - [ ] Night sleep screen (opt-in, built-in graphic, "Schläft bis …", optional line for tomorrow)
+- [ ] Battery use measured by the device from its hourly readings (moved here from stage 10, owner
+  2026-11-30): Diagnostics shows "gemessen: x % pro Tag", the estimates are scaled by it
 - [ ] Picture of the day: GitHub Action (public-domain art + own folder), the device draws it without
   storing it
 

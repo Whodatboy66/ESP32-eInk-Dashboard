@@ -323,6 +323,19 @@ Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
   The printer has its own wait (10, 20, 40, then 60 minutes, see the [printer address](#data-and-device-tab-fields)).
 - Widgets are updated with partial refreshes. A full screen refresh, which removes ghosting, happens once a day, after setup, after a button wake, after a layout change, in the morning after the quiet hours, and when the battery is charged again after the "please charge" screen. New data is loaded for all widgets on a button wake, after a layout change, in the morning after the quiet hours and after the "please charge" screen; the daily full refresh draws from the kept data.
 
+### Several screens and the sleep screen (build 89)
+
+- **Screen tab → Bildschirme:** up to 4 screens. Screen 1 is the layout above; screens 2-4 are a
+  ready-made layout, a copy of your own boxes, or the **sleep screen**. A **tap** shows the next screen
+  for 2, 5 or 10 minutes, then the scheduled one comes back; a **time window** per screen ("06:00-09:00")
+  switches by the clock on the normal clock wake (outside all windows the first screen). Switching only
+  draws, it loads nothing: the data are kept in sleep memory. **Hold 2 s** restarts the device, which
+  loads everything fresh. The status bar shows one dot per screen, the shown one filled. With one
+  screen a tap refreshes everything, as before.
+- **Night → Nachts: Schlafbildschirm:** at the start of the quiet hours a sleeping moon, "Schläft bis
+  06:00" and a line for tomorrow (first appointment, weather, holiday) are drawn once; the device then
+  sleeps until the morning. A tap shows the day screen for the tap time, then the sleep screen again.
+
 ### Status bar and problem indicator
 
 The status bar shows, from left to right: the date (in full-width layouts; the clock has no room for
@@ -361,6 +374,11 @@ The printer panel switches automatically:
 - **Switched off** (build 88): a printer that doesn't answer twice in a row counts as switched off, without a warning. Its box goes to a neighbouring box that makes a rectangle with it (setting **When the printer is off**: automatic or a chosen box), and comes back when the printer answers again; **a tap checks at once**. If no neighbour fits, the box stays and says "aus". Only a refused access code is still shown as a problem.
 
 ## Battery and power
+
+**Measured use (build 89):** the device keeps an hourly battery reading and works out its own use from
+the newest stretch on battery (at least 12 hours, no charging, the same clock interval): Diagnostics
+shows "Gemessen: x % pro Tag ≈ y Tage pro Ladung", and the days per clock interval on the Screen tab are
+scaled by it.
 
 Set in the setup app (Screen tab):
 

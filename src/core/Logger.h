@@ -3,6 +3,7 @@
 // (security finding S6, Redact.h), and collected per wake for the diagnostics view of the setup
 // app (docs/plans/STAGE5B_DIAGNOSTICS.md), stored on the userdata partition by logFlush().
 #include <stddef.h>
+#include "BatteryRate.h"
 
 // Secrets to mask: pointers to buffers (the settings), so later changes are covered too.
 void logRegisterSecrets(const char* const* secrets, size_t count);
@@ -38,4 +39,7 @@ void logClear();
 
 // Battery history (one line "unix,millivolts,usb" per hour, last 7 days in /battery.csv).
 // Call on every wake: samples only when an hour has passed (needs the clock).
-void batteryHistorySample();
+// The battery once an hour (unix, mV, USB, the clock interval) into /battery.csv.
+void batteryHistorySample(int clockStepMin);
+// The battery use measured from that history (stage 8, BatteryRate.h).
+battrate::Rate batteryMeasuredRate();

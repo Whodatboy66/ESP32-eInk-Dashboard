@@ -242,9 +242,21 @@ a warning 90 % of the day, but give its space to a neighbouring box, and come ba
 
 - [ ] Steps: failing test → implement → renders → owner review.
 
+### Task C5: battery use measured by the device (moved from stage 10, owner 2026-11-30)
+
+No USB meter: the device works out its own use from the hourly battery history (`/battery.csv`).
+
+**Files:**
+- Create: `src/core/BatteryRate.h` (pure), `tests/host/test_battery_rate.cpp`
+- Modify: `src/core/Logger.cpp` (history line gains the clock interval: `unix,mv,usb,interval`; old 3-field lines still read), `src/web/Api.cpp` (`/api/diagnostics` `battery.measured`; `/api/state` `power`: estimates scaled by the measurement, `estimateNote` says so), `web/app.js` + `web/i18n.js` (Diagnostics: "Gemessen: 4,1 % pro Tag ≈ 24 Tage pro Ladung (über 52 Std.)"; Screen tab: the estimates marked "aus Messung"), `docs/DEVICE_TESTS.md` block 8 rewritten
+- Interfaces: `struct Sample { long t; int mv; bool usb; int interval; }`; `struct Rate { bool valid; float pctPerDay; float hours; int samples; int interval; }`; `Rate measureRate(const Sample* s, int n)` — the newest run without a break (a USB sample, a reading outside 3.0-4.165 V, a rise of more than 40 mV = charging, a gap over 3 h, a change of the clock interval), at least 12 h and 4 samples, the percentage (BatteryCurve) fitted by least squares over time, valid only for a drop of ≥ 2 points; `double calibration(const Rate&, double modelDays)` → measured ÷ model days per charge at the run's interval, clamped 0.3-3.
+
+- [ ] **Step 1: Failing tests**: a steady 52-h discharge 4.05 → 3.90 V gives ≈ the expected % per day; a charge in the middle (+150 mV) only counts the part after it; a USB sample breaks the run; 8 h only → invalid; a gap of 5 h breaks; a changed interval breaks; noise of ±10 mV doesn't flip the sign; old 3-field lines parse with interval 0 (unknown: no break).
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** host + web tests.
+
 ### Task C4: part C done
 
-- [ ] `FW_BUILD` 89, whats_new, CHANGELOG, DEVICE_TESTS block 10 part C (one screen exactly as before; two screens by tap and by window; the dots; tap time; sleep screen on/off; tap at night), sizes (bundle!).
+- [ ] (after C5) `FW_BUILD` 89, whats_new, CHANGELOG, DEVICE_TESTS block 10 part C (one screen exactly as before; two screens by tap and by window; the dots; tap time; sleep screen on/off; tap at night; the measured battery use in Diagnostics after 2 days on battery), block 8 rewritten for the self-measurement, sizes (bundle!).
 
 ---
 

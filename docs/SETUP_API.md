@@ -108,6 +108,14 @@ its own password).
   the screen in the new language); another value than `"de"` / `"en"` is a field error under `lang`.
   The answer of that save is still in the old language. `lastUpdate` stays in the language it was
   written in. Place names from `/api/places` come in that language too ("Berlin, Deutschland").
+- **Screens (build 89, stage 8):** settings `screen_count` (1-4), `screen_tap` (2, 5 or 10 minutes),
+  `screen_layouts` (3 strings, screens 2-4: a template key, own boxes `"v1;..."`, or `"sleep"`),
+  `screen_windows` (4 strings `"HH:MM-HH:MM"`, `""` = none; overlapping windows are a field error under
+  `screen_windows`), `sleep_on` (bool: the night quiet hours show the sleep screen).
+- **Measured battery use (build 89):** `/api/diagnostics` `battery.measured` = `{"valid": true,
+  "pctPerDay": 4.1, "days": 24, "hours": 52, "interval": 1}` (`valid: false` until about 12 h on
+  battery); `/api/state` `power.measured` (bool) and the estimates scaled by it, `power.estimateNote`
+  saying so. The battery history lines carry the clock interval as a 4th field.
 - **Printer box (build 88, stage 8):** settings `printer_idle` (0 = MakerWorld's counters when an id is set,
   1 = the printer's own view) and `printer_merge` (the widget key that takes a switched-off printer's box,
   e.g. `"weather"`; `""` = automatic; `"status"` / `"printer"` / unknown keys are a field error).

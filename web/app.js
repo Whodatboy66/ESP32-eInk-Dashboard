@@ -29,7 +29,8 @@ var FIELDS = {
   pin_preset: 'device', pins: 'device', clock_interval: 'screen', quiet_enabled: 'screen', quiet_from: 'screen',
   quiet_to: 'screen', battery_mah: 'device', lang: 'device', holiday_state: 'data', holidays_on: 'data', school_on: 'data',
   school_url: 'data', ics_month: 'data', cal_birthdays: 'data', interval_weather: 'data', interval_stocks: 'data',
-  interval_calendar: 'data', interval_tracking: 'data', ics_names: 'data', ics_every: 'data', printer_merge: 'data', printer_idle: 'data'
+  interval_calendar: 'data', interval_tracking: 'data', ics_names: 'data', ics_every: 'data', printer_merge: 'data', printer_idle: 'data', screen_count: 'screen',
+  screen_tap: 'screen', screen_layouts: 'screen', screen_windows: 'screen', sleep_on: 'screen'
 };
 
 // ---------- helpers ----------
@@ -1244,6 +1245,7 @@ function screenTab() {
     function (v) { setVal('clock_24h', v); render(); }, 'c24-'), h('p', { class: 'note' }, t('clockSettingNote'))));
   if (saved('clock_interval') !== undefined) out.push(lbl(t('clockRefresh')), clockRefreshCard());
   if (saved('quiet_enabled') !== undefined) out.push(lbl(t('night')), nightCard());
+  if (saved('screen_count') !== undefined) out.push(lbl(t('scrTitle')), screensCard());
   return out;
 }
 
@@ -1271,6 +1273,53 @@ function clockRefreshCard() {
     estimatesStale() ? h('p', { class: 'note' }, t('estStale')) : null,
     P.estimateNote ? h('p', { class: 'note' }, P.estimateNote) : null);
 }
+// Stage 8 part C: up to 4 screens; a tap shows the next one, a time window shows one by the clock.
+var SCR_TPL = ['planner', 'minimal', 'technical', 'personal', 'classic'];
+function scrArr(k, n, d) { var a = (cur(k) || []).slice(); while (a.length < n) a.push(d); return a; }
+function screensCard() {
+  var n = cur('screen_count') || 1, lays = scrArr('screen_layouts', 3, ''), wins = scrArr('screen_windows', 4, '');
+  var out = [h('p', null, t('scrExpl')),
+    seg(t('scrTitle'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], n, function (v) { setVal('screen_count', v); render(); }, 'sc-'),
+    errLine('screen_count')];
+  if (n < 2) return card(out);
+  out.push(h('p', { class: 'note' }, t('scrTap')),
+    seg(t('scrTap'), [[2, '2 min'], [5, '5 min'], [10, '10 min']], cur('screen_tap') || 5, function (v) { setVal('screen_tap', v); render(); }, 'st-'));
+  function winField(i) {
+    var w = (wins[i] || '').split('-'), a = h('input', { type: 'time', value: w[0] || '', 'data-f': 'in:sw' + i }),
+      b = h('input', { type: 'time', value: w[1] || '', 'data-f': 'in:sw' + i + 'b' });
+    function upd() { var x = scrArr('screen_windows', 4, ''); x[i] = a.value && b.value ? a.value + '-' + b.value : ''; setVal('screen_windows', x); }
+    a.addEventListener('change', upd); b.addEventListener('change', upd);
+    return h('div', { class: 'grid3', style: 'grid-template-columns:1fr 1fr' }, a, b);
+  }
+  for (var i = 0; i < n; i++) (function (i) {
+    out.push(h('p', { class: 'big' }, t('scrN', { n: i + 1 })));
+    if (i === 0) out.push(h('p', { class: 'note' }, t('scrFirst')));
+    else {
+      var v = lays[i - 1] || 'planner', isBoxes = v.indexOf('v1;') === 0;
+      var sel = h('select', { 'data-f': 'in:sl' + i, onchange: function () {
+        var x = scrArr('screen_layouts', 3, '');
+        x[i - 1] = sel.value === 'copy' ? boxString() : sel.value;
+        setVal('screen_layouts', x); render();
+      } }, SCR_TPL.map(function (k) { return h('option', { value: k, selected: k === v }, k.charAt(0).toUpperCase() + k.slice(1)); })
+        .concat([h('option', { value: isBoxes ? v : 'copy', selected: isBoxes }, t(isBoxes ? 'scrOwn' : 'scrCopy')),
+          h('option', { value: 'sleep', selected: v === 'sleep' }, t('sleepScreen'))]));
+      out.push(sel);
+    }
+    out.push(h('p', { class: 'note' }, t('scrWindow')), winField(i));
+  })(i);
+  out.push(errLine('screen_windows'), btn(t('scrPreset'), function () {
+    setVal('screen_count', 3);
+    setVal('screen_layouts', ['v1;sb1;0,0,2,1,clock;2,0,2,1,weather;0,1,4,2,agenda', 'sleep', '']);
+    setVal('screen_windows', ['', '06:00-09:00', '22:00-06:00', '']);
+    render();
+  }, 'wide'));
+  return card(out);
+}
+// The editor's boxes as the device stores them ("v1;sb1;c,r,w,h,widget;...").
+function boxString() {
+  var b = layoutBody();
+  return 'v1;sb' + (b.statusBar ? 1 : 0) + ';' + (b.boxes || []).map(function (x) { return [x.c, x.r, x.w, x.h, x.widget].join(','); }).join(';');
+}
 function nightCard() {
   var P = power(), on = !!cur('quiet_enabled'), out = [];
   out.push(settingSwitch('quiet_enabled', t('quietTitle'), on ? t('quietRange', { a: cur('quiet_from') || '23:00', b: cur('quiet_to') || '06:00' }) : t('quietOff')));
@@ -1279,6 +1328,7 @@ function nightCard() {
       textField('quiet_from', t('from'), { type: 'time' }), textField('quiet_to', t('until'), { type: 'time' })));
   }
   out.push(h('p', { class: 'note' }, t('quietExpl', { t: cur('quiet_to') || '06:00' })));
+  if (saved('sleep_on') !== undefined) out.push(settingSwitch('sleep_on', t('sleepTitle'), t('sleepSub')));
   if (P.daysWithQuietHours && P.daysWithoutQuietHours) {
     out.push(h('p', null, t('quietEffect', { a: P.daysWithQuietHours, b: P.daysWithoutQuietHours, s: has(S.draft, 'clock_interval') ? t('forSaved') : '' })));
   }
@@ -1685,6 +1735,10 @@ function diagPart() {
   var bl = batteryLines(b, now);
   out.push(h('h3', { class: 'dh' }, t('battery')), h('p', null, bl[0]), bl[1] ? h('p', { class: 'note' }, bl[1]) : null);
   if (b.usb) out.push(h('p', { class: 'note' }, t('usbComputer')));
+  // Stage 8: the use the device measured itself (needs about 12 h on battery without charging).
+  var m = b.measured || {};
+  if (b.sensor) out.push(h('p', { class: m.valid ? 'big' : 'note' }, m.valid ?
+    t('measuredUse', { p: String(m.pctPerDay).replace('.', langNow() === 'de' ? ',' : '.'), d: m.days, h: m.hours }) : t('measuredNone')));
   if (hist.length) out.push(h('div', { class: 'chart', html: batteryChart(hist, now) }), h('p', { class: 'note' }, t('hatchNote')));
   else out.push(h('p', { class: 'note' }, t('noHistory')));
   // services

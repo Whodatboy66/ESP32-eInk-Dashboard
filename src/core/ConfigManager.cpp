@@ -13,6 +13,7 @@
 #include "AppState.h"
 #include "ConfigValidation.h"
 #include "DataStore.h"
+#include "Screens.h"
 #include "../services/CalendarLinks.h"
 #include "ServiceState.h"
 #include "Timezone.h"
@@ -27,6 +28,10 @@ char mqtt_ip[CFG_MQTT_IP_MAX], mqtt_sn[CFG_MQTT_SN_MAX], mqtt_pass[CFG_MQTT_PASS
 uint16_t mqtt_port;
 char printer_name[CFG_PRINTER_NAME_MAX];
 char printer_merge[CFG_PRINTER_MERGE_MAX];
+uint8_t screen_count = 1, screen_tap = 5;
+char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
+char screen_windows[CFG_SCREEN_WINDOWS_MAX];
+bool sleep_on = false;
 uint8_t printer_idle = 0;
 // Data sources
 char device_timezone[CFG_TIMEZONE_MAX];
@@ -93,6 +98,10 @@ const TextSetting TEXT_SETTINGS[] = {
     {"ics_name1", ics_names[1], sizeof(ics_names[1])},
     {"ics_name2", ics_names[2], sizeof(ics_names[2])},
     {"prn_merge", printer_merge, sizeof(printer_merge)},  // stage 8 (B5)
+    {"scr1", screen_layout[0], sizeof(screen_layout[0])},  // stage 8 part C: screens 2-4
+    {"scr2", screen_layout[1], sizeof(screen_layout[1])},
+    {"scr3", screen_layout[2], sizeof(screen_layout[2])},
+    {"scr_win", screen_windows, sizeof(screen_windows)},
 };
 static_assert(ICS_MAX_FEEDS == 3, "one TEXT_SETTINGS entry per calendar link");
 
@@ -118,6 +127,11 @@ void configLoad() {
   static const uint16_t INTERVAL_DEFAULTS[4] = {datastore::DEFAULT_WEATHER_MIN, datastore::DEFAULT_STOCKS_MIN,
                                                 datastore::DEFAULT_CALENDAR_MIN, datastore::DEFAULT_TRACKING_MIN};
   printer_idle = preferences.getUChar("prn_idle", 0) ? 1 : 0;
+  screen_count = preferences.getUChar("scr_n", 1);
+  if (screen_count < 1 || screen_count > screens::MAX_SCREENS) screen_count = 1;
+  screen_tap = preferences.getUChar("scr_tap", 5);
+  if (screen_tap != 2 && screen_tap != 5 && screen_tap != 10) screen_tap = 5;
+  sleep_on = preferences.getBool("sleep_on", false);
   const uint8_t every = preferences.getUChar("ics_every", 0);  // 2 bits per link
   for (int i = 0; i < ICS_MAX_FEEDS; i++) {
     ics_every[i] = (every >> (2 * i)) & 3;
@@ -219,6 +233,9 @@ void configSave() {
   for (int i = 0; i < ICS_MAX_FEEDS; i++) every |= (ics_every[i] & 3) << (2 * i);
   preferences.putUChar("ics_every", every);
   preferences.putUChar("prn_idle", printer_idle);
+  preferences.putUChar("scr_n", screen_count);
+  preferences.putUChar("scr_tap", screen_tap);
+  preferences.putBool("sleep_on", sleep_on);
   preferences.putUShort("int_wx", data_interval[0]);
   preferences.putUShort("int_stk", data_interval[1]);
   preferences.putUShort("int_cal", data_interval[2]);

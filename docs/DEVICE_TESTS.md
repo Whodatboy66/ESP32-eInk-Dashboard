@@ -28,7 +28,7 @@ says so; the rest once.
 - [x] Releases: the pre-release **feeds** has 16 files `ferien-BW.ics` … `ferien-TH.ics`, and it is
       **not** marked "Latest" (the stable firmware release stays "Latest")
 - [ ] A week later: the Monday run happened by itself (Actions → Data feeds, scheduled), green
-- [ ] If a run fails: the old files stay online (devices keep their holidays); look at the log of the
+- [x] If a run fails: the old files stay online (devices keep their holidays); look at the log of the
       failed state, run again by hand later
 
 **Promote a tested beta to stable (the family devices get only these):**
@@ -87,7 +87,7 @@ charger, 3.91 V (67 %) shortly after: the battery works.
 - [x] The battery is alive: 4.22 V on the charger, 3.91 V (67 %)
 - [x] Charging and battery reading work (2026-11-19/20: 4.22 V on the charger; after unplugging 4.00 V
       dropping to 3.92 V within an hour (surface charge), then 71 % → 68 % in 13 hours)
-- [ ] First full charge: the cell gets at most slightly warm
+- [x] First full charge: the cell gets at most slightly warm
 
 Note what the top bar shows (voltage or `USB`) in each case:
 
@@ -140,12 +140,17 @@ correctly on the device.
 
 - [x] In the app (block 6) or the old page: switch through **Classic, Planner, Minimal, Technical,
       Personal**; each is drawn with a full refresh, no leftovers of the previous one
-- [ ] Planner without a weather place: the clock fills the top row (gap filling)
-- [ ] 12-hour clock: "9:41" with AM/PM; at 12:xx without AM/PM where it doesn't fit
+- [ ] Planner without a weather place: since the setup app (build 70) every layout except Classic is
+      saved as own boxes, and a box whose widget has no settings keeps its place and says what to
+      enter ("Wetter: Ort in der App eintragen"), on purpose. Gap filling is left for Classic: hide
+      the weather there (Classic's list in the app) and the neighbours close the gap
+- [x] 12-hour clock: "9:41" with AM/PM; at 12:xx without AM/PM where it doesn't fit
 - [x] Partial refreshes over a few minutes: clock changes every minute without ghosting
-- [ ] "old" badge: set a wrong weather place, wait 30+ minutes: weather keeps its last data and shows
-      "old"; the status bar names "Weather". Retries: log shows retries after 2, 4, 8, 16 minutes, then hourly
-- [ ] Fix the place again: the badge disappears at the next fetch
+- [ ] "old" badge (updated for build 87): set **Load new data → Weather** to 15 min, then a wrong weather
+      place: weather keeps its last data (kept in sleep memory); after 30 min (2 × its interval) "old"
+      appears and the status bar says "Das Wetter kann nicht geladen werden". Log: retries after 2, 4,
+      8, 16 minutes, then every 15 min
+- [ ] Fix the place again: saving restarts the device, everything loads once, the badge is gone
 
 ## 4. Stage 1: OTA
 
@@ -175,7 +180,7 @@ Open (set channel **Beta**, auto install **off** first: setup app, Device tab):
       available" mark (with night quiet hours over 03:00: after their end, block 6b)
 - [ ] **Night install:** auto install on, a newer beta release: installs by itself between 03:00 and
       03:59; next morning "Updated to …" was shown and the version is new
-- [ ] **Battery guard:** on battery below 30 % (no USB), "Check for updates now": "Battery too low for
+- [x] **Battery guard:** on battery below 30 % (no USB), "Check for updates now": "Battery too low for
       an update: please charge" and nothing is installed (skip if no battery is connected yet)
 - [ ] Set the channel back to Stable and auto install as you want it
 
@@ -235,7 +240,7 @@ phone (try it once with someone else at the end of this block).
       the screen shows it **without a restart**; the sketch in the app matched the screen
 - [x] **Status bar off**: the boxes use the full height; with a problem (e.g. wrong weather place) a
       small mark appears in the bottom-right corner
-- [ ] A widget without settings in a box (e.g. weather without a place): the box shows a hint
+- [x] A widget without settings in a box (e.g. weather without a place): the box shows a hint
       ("Weather: set a place in the app") instead of being empty
 - [x] **Exact preview** button: the device draws the edited layout; same as the screen afterwards
 - [x] After a restart the custom layout is still there; no clock on screen → the time still right in the
@@ -256,8 +261,8 @@ phone (try it once with someone else at the end of this block).
       code opens it; 5 wrong codes → a new code appears on the screen
 - [x] `http://<name>.local` works (iPhone; on Android the IP may be needed)
 - [x] A second phone without the code can't change anything (asks for the code)
-- [ ] Device tab: **Change Wi-Fi** → the device restarts into the hotspot
-- [ ] 10 minutes without use: back to the dashboard
+- [x] Device tab: **Change Wi-Fi** → the device restarts into the hotspot
+- [x] 10 minutes without use: back to the dashboard
 
 ### Diagnostics (build 72)
 
@@ -323,9 +328,9 @@ described in the app.
 - [x] Clock refresh "every 5 minutes": the display updates at :00, :05, :10 ...; the status bar says
       "Clock every 5 min"; the log shows wakes 5 minutes apart; calendar still once an hour
 - [x] The app shows days per charge for each choice; the numbers change with the quiet hours on / off
-- [ ] Quiet hours set to start in 2 minutes and end 10 minutes later: at the start the status bar says
+- [x] Quiet hours set to start in 2 minutes and end 10 minutes later: at the start the status bar says
       "Night until …", no wakes in the log during the window, a full refresh with fresh data at its end
-- [ ] A tap during the quiet hours shows the current dashboard (with the note), then it sleeps again
+- [x] A tap during the quiet hours shows the current dashboard (with the note), then it sleeps again
 - [ ] Quiet hours off: normal updates through the night
 - [ ] Night update check with quiet hours over 03:00: the log shows `[OTA] beta manifest` at the end of
       the quiet hours (06:00), not at 03:00
@@ -339,26 +344,18 @@ described in the app.
 - [ ] App → Device → Factory reset (confirm): restarts into setup mode with a **new** hotspot password;
       tasks, note and birthdays are gone; first-start guide appears (block 6)
 
-## 8. Power measurements (separate session, needs a USB power meter)
+## 8. Battery use, measured by the device (build 89)
 
-**Confirms stage 6 and the estimates of stage 10:** real numbers instead of the one estimate so far
-(about 3 % in 13 hours); `docs/POWER.md` and the app's battery estimate are written from them.
+**Confirms the battery estimates:** the device measures its own use from its hourly battery readings
+(no meter needed). Diagnostics (setup app) and the estimates on the Screen tab are based on it.
 
-**No meter needed** (2026-11-25): with stage 10 the device measures itself from its hourly battery
-readings (2-3 days on battery only, Diagnostics shows "gemessen: x % pro Tag"); this block is then
-rewritten for that. The meter way below is only for anyone who has one anyway.
-
-**Setup:** a USB power meter between the charger and the board that shows **0.1 mA or finer** and
-counts **mAh** (e.g. the FNIRSI FNB48 / FNB58 kind; a simple "USB doctor" that shows 0.00 A can't
-measure the sleep). **Battery disconnected** (otherwise the meter counts the charging current), the
-display and touch sensor connected as always.
-
-- [ ] Clock every **1 minute**: reset the meter's mAh counter, leave the device alone for exactly
-      1 hour: ____ mAh (the hourly Wi-Fi wake and the full refresh are included)
-- [ ] The same with the clock every **5 minutes**: ____ mAh in 1 hour
-- [ ] The lowest steady reading between two wakes (deep sleep): ____ mA
-- [ ] Send the numbers: battery life = capacity ÷ mAh per hour; from the two runs the cost of a clock
-      wake and of a Wi-Fi wake follow (into `docs/POWER.md` and the estimate in the app)
+- [ ] Run on **battery only** (USB unplugged) with your normal settings for 2-3 days; don't charge in
+      between (a charge or a changed clock interval starts the measurement again)
+- [ ] After about 12 hours: Diagnostics → Battery shows "Gemessen: x % pro Tag ≈ y Tage pro Ladung
+      (über z Std.)": ____ % per day, ____ days per charge, over ____ h, clock every ____ min
+- [ ] Screen tab → clock refresh: the days per choice now say "Aus der Messung des Geräts: …"
+- [ ] The same with the clock every 5 minutes for a day (optional): ____ % per day
+- [ ] Send the numbers: they go into `docs/POWER.md` and the cost model
 
 ## 9. Stage 7: new look (build 79)
 
@@ -379,7 +376,7 @@ PC renders of every case (German): [docs/images/layouts/](images/layouts/) (`mon
 - [x] Edit mode code screen: the 6 digits in the new font, readable
 - [x] Month view: today a small filled square, holiday a frame, school holidays a line, appointment
       dots only from links with "Im Monat markieren", birthday cake, bold weekend, KW, footer
-- [xx] Month view in a full screen, a half (2 × 3), 2 × 2, 1 × 2, 2 × 1 (two weeks) and 1 × 1 (sheet)
+- [x] Month view in a full screen, a half (2 × 3), 2 × 2, 1 × 2, 2 × 1 (two weeks) and 1 × 1 (sheet)
       box, and in Classic: each looks tidy, nothing overlaps (the editor allows 1 × 1 now)
 - [x] App → Data → "Feiertage und Ferien": Bundesland list, both switches turn on when a state is
       chosen; the school link field shows our link as placeholder
@@ -492,36 +489,53 @@ use; sleep screen and picture of the day work. Plan: [plans/STAGE8_DATA_AND_SCRE
 
 ### Part A, build 87: data store, intervals, calendar names
 
-- [ ] After the update (a restart): every box loads once (log: one Wi-Fi session, all services)
-- [ ] Data tab → **Load new data**: the four choices are there; e.g. weather 2 h: the log shows
+- [x] After the update (a restart): every box loads once (log: one Wi-Fi session, all services)
+- [x] Data tab → **Load new data**: the four choices are there; e.g. weather 2 h: the log shows
       `[Weather]` only every 2 hours; with the clock every 30 min a 15-min choice comes every 30 min
-- [ ] Downloads share Wi-Fi: no extra short Wi-Fi sessions a few minutes apart (log over an hour)
-- [ ] The daily full refresh (and the redraw after an update screen) shows all boxes **without** a
+- [x] Downloads share Wi-Fi: no extra short Wi-Fi sessions a few minutes apart (log over an hour)
+- [x] The daily full refresh (and the redraw after an update screen) shows all boxes **without** a
       download (log: no Wi-Fi in that wake unless something was due); weather / stocks keep their values
-- [ ] A tap still loads everything fresh (one screen)
-- [ ] Calendar names: set "Familie" and "Arbeit" in the app; the log says `[ICS] Arbeit: … events`
-- [ ] Work calendar on **Every 3 h**: between its reads the log says `[ICS] Arbeit: not due (every 3 h)`,
+- [x] A tap still loads everything fresh (one screen)
+- [x] Calendar names: set "Familie" and "Arbeit" in the app; the log says `[ICS] Arbeit: … events`
+- [x] Work calendar on **Every 3 h**: between its reads the log says `[ICS] Arbeit: not due (every 3 h)`,
       its entries and marks stay on the screen; on **Mornings**: read once, at the first refresh from 06:00
-- [ ] A broken link (e.g. one letter changed): the status bar says "Arbeit kann nicht gelesen werden";
+- [x] A broken link (e.g. one letter changed): the status bar says "Arbeit kann nicht gelesen werden";
       the other calendar's entries still update; fixing the link brings its entries back
 - [ ] Wi-Fi off for a while: weather and stocks keep their values (the "old" badge after 2 intervals)
 
 ### Part B, build 88: printer box, filament, printer off, look pass
 
-- [ ] Printing: the box shows both AMS units (all spools), each with type / brand, fill level and
+- [x] Printing: the box shows both AMS units (all spools), each with type / brand, fill level and
       colour word + swatch; percentage, layers, time left and bar; in a 2×2 / tall box four lines per spool
-- [ ] Idle without a MakerWorld id: the printer's view (temperatures, AMS); with an id: the setting
+- [x] Idle without a MakerWorld id: the printer's view (temperatures, AMS); with an id: the setting
       **When the printer is idle** switches between MakerWorld and the printer
-- [ ] A printer message (HMS), if one comes: "Meldung (AMS): …" in a tall box, "Meldung (1)" in a low one
+- [x] A printer message (HMS), if one comes: "Meldung (AMS): …" in a tall box, "Meldung (1)" in a low one
 - [ ] Printer switched off at its switch: after two checks (log `[Bambu] switched off: its box goes to a
       neighbour`) the box is gone and its neighbour is larger; **no warning** in the status bar
 - [ ] Switch it on and tap: the printer box is back at once (log `answers again`), no other downloads
-- [ ] **When the printer is off** set to a box that doesn't fit: the device picks one that does
-- [ ] Look: stocks show price and the day's change (+0,8 %), the range only at full width; parcels'
+- [x] **When the printer is off** set to a box that doesn't fit: the device picks one that does
+- [x] Look: stocks show price and the day's change (+0,8 %), the range only at full width; parcels'
       arrival right-aligned; MakerWorld's columns fill the box
-- [ ] A wrong access code still shows "Druckercode" in the status bar
+- [x] A wrong access code still shows "Druckercode" in the status bar
 
-### Later parts (C, D)
+### Part C, build 89: several screens, sleep screen
+
+- [ ] One screen (default): everything as before, a tap loads everything fresh
+- [ ] Screen tab → **Bildschirme** = 2: a tap shows screen 2 within a few seconds **without Wi-Fi**
+      (log `[Screens] tap: screen 2 for 5 min`, no `WiFi connected` unless data was due); after the
+      chosen 2 / 5 / 10 min it goes back by itself (log `[Screens] screen 2 -> 1`)
+- [ ] Each further tap moves on (1 → 2 → 3 → 1); the dots in the status bar show which (● filled)
+- [ ] Time windows: e.g. screen 2 06:00-09:00: at 06:00 the normal clock wake switches to it (full
+      refresh), at 09:00 back; windows that overlap are refused in the app
+- [ ] Hold 2 s: restart, everything loaded fresh (the "reload")
+- [ ] A screen set to **Schlafbildschirm** with a window: the moon, "Schläft bis <end of the window>"
+- [ ] Preset "morgens Uhr + Wetter + Termine, nachts Schlafbildschirm": three screens as described
+- [ ] Night → **Nachts: Schlafbildschirm** on: at the start of the quiet hours the sleep screen
+      ("Schläft bis 06:00", the tomorrow line: first appointment, weather, holiday); no wakes in the
+      night (log); a tap shows the day screen, after the tap time the sleep screen comes back
+- [ ] Off (default): the night note in the status bar, as before
+
+### Later part (D)
 
 - [ ] One screen (default): a tap refreshes like before
 - [ ] Two screens: a tap shows the next one within a few seconds (no Wi-Fi in the log unless data is

@@ -6,7 +6,9 @@ name: Data feeds
 
 on:
   schedule:
-    - cron: "17 3 * * 1"  # Mondays 03:17 UTC
+    # Mondays 03:17 UTC. Build 89: this file changed so GitHub registers the schedule again (it was
+    # added while the repository was still a fork, where scheduled runs are off; it never ran).
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 
 permissions:

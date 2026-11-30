@@ -110,6 +110,18 @@ static void test_bambu_tap_ignores_backoff() {
   CHECK(planWake(in).bambu);
 }
 
+// Stage 8 part C: switching to another screen (tap, time window) is a full redraw without forceFetch:
+// only data older than its interval is loaded.
+static void test_screen_change_draws_from_store() {
+  WakeInputs in = base();
+  in.fullRefresh = true;  // the new screen
+  WakePlan p = planWake(in);
+  CHECK(!p.weather && !p.stocks && !p.calendar && !p.tracking && !p.needWiFi);
+  setAge(in, Service::Weather, 61);  // the new screen's weather is old
+  p = planWake(in);
+  CHECK(p.weather && p.needWiFi);
+}
+
 // Without a real clock yet everything counts as due.
 static void test_due_without_clock() {
   WakeInputs in = base();
@@ -431,6 +443,7 @@ int main() {
   test_due_without_clock();
   test_calendar_links_own_interval();
   test_bambu_tap_ignores_backoff();
+  test_screen_change_draws_from_store();
   test_widget_not_on_layout_is_never_fetched();
   test_calendar_needs_feeds_for_wifi();
   test_forced_fetch_brings_wifi();

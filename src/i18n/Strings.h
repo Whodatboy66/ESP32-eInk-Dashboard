@@ -61,6 +61,9 @@ enum class Lang : uint8_t { De, En };
   X(PrinterSlotEmpty,  "Leer",                             "Empty") \
   X(PrinterOff,        "aus",                              "off") \
   X(PrinterMessage,    "Meldung",                          "Message") \
+  X(SleepUntil,        "Schläft bis %s",                   "Asleep until %s") \
+  X(SleepPlain,        "Schläft",                          "Asleep") \
+  X(SleepTomorrow,     "Morgen",                           "Tomorrow") \
   X(ErrPrinterMerge,   "Wähle einen Kasten des Layouts oder „automatisch“.", "Choose a box of the layout or \"automatic\".") \
   X(PrinterRunning,    "Druckt",                           "RUNNING") \
   X(PrinterPrepare,    "Vorbereitung",                     "PREPARE") \
@@ -280,6 +283,7 @@ enum class Lang : uint8_t { De, En };
   X(PtBirthdays,       "Der Geburtstagskalender kann nicht gelesen werden", "The birthday calendar can't be read") \
   X(PfBirthdays,       "Prüfe den Link zum Geburtstagskalender im Tab Daten.", "Check the birthday calendar link on the Data tab.") \
   X(ApiLayoutFallback, "Das gespeicherte Layout war nicht nutzbar: Klassisch wird gezeigt.", "The saved layout could not be used: Classic is shown.") \
+  X(ApiEstimateMeasured, "Aus der Messung des Geräts: %s %% pro Tag (über %d Std. im Akkubetrieb).", "From the device's own measurement: %s %% per day (over %d h on battery).") \
   X(ApiEstimateNote,   "Schätzung aus den ersten Messungen (20.11.2026); echte Strommessungen folgen.", "Estimate from the first measurements (2026-11-20); real current measurements follow.") \
   X(TplPlanner,        "Planer",                           "Planner") \
   X(TplMinimal,        "Minimal",                          "Minimal") \
@@ -296,6 +300,8 @@ enum class Lang : uint8_t { De, En };
   X(LabelCalName,      "Kalendername",                     "Calendar name") \
   X(LabelMakerWorld,   "MakerWorld-Benutzer-ID",           "MakerWorld user ID") \
   X(ErrClockInterval,  "Wähle 1, 2, 5, 10, 15 oder 30 Minuten.", "Choose 1, 2, 5, 10, 15 or 30 minutes.") \
+  X(ErrScreens,        "Wähle 1-4 Bildschirme, einen Layout-Typ und 2, 5 oder 10 Minuten.", "Choose 1-4 screens, a layout and 2, 5 or 10 minutes.") \
+  X(ErrScreenWindows,  "Die Zeitfenster überschneiden sich oder sind keine Uhrzeiten (HH:MM).", "The time windows overlap or aren't times (HH:MM).") \
   X(ErrIcsEvery,       "Wähle: mit dem Kalender, alle 3 Stunden oder nur morgens.", "Choose: with the calendar, every 3 hours or mornings only.") \
   X(ErrInterval,       "Wähle 15 oder 30 Minuten, 1, 2, 3 oder 6 Stunden.", "Choose 15 or 30 minutes, 1, 2, 3 or 6 hours.") \
   X(ErrQuietFrom,      "Eine Uhrzeit wie 23:00.",          "A time like 23:00.") \

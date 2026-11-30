@@ -9,6 +9,7 @@
 #include "../../app.h"
 #include "../core/AppState.h"
 #include "../core/Problems.h"
+#include "../core/Screens.h"
 #include "../i18n/Dates.h"
 #include "../hardware/BatteryCurve.h"
 #include "../hardware/BatteryMonitor.h"
@@ -118,6 +119,17 @@ void drawStatus(LayoutItem* item) {
   int16_t minVersionX = item->PosX + (buf[0] ? getSparseStringWidth(&epaperFont, buf) + 8 : 0);
   if (versionX < minVersionX) versionX = minVersionX;
   drawSparseString(&epaperFont, versionX, item->PosY + 16, versionBuf, GxEPD_BLACK);
+  // Stage 8: one dot per screen left of the version, the shown one filled (holiday, note and problems
+  // stop before them).
+  if (const int dotsW = screens::dotsWidth(screen_count)) {
+    int dx = versionX - 12 - dotsW;
+    for (int i = 0; i < screen_count; i++, dx += screens::DOT + screens::DOT_GAP) {
+      const int r = screens::DOT / 2, cy = item->PosY + 11;
+      if (i == screenShown) canvas().fillCircle(dx + r, cy, r, GxEPD_BLACK);
+      else canvas().drawCircle(dx + r, cy, r - 1, GxEPD_BLACK);
+    }
+    versionX -= dotsW + 12;
+  }
 
   if (isHoliday && !problems) {  // a problem's sentence has priority over the holiday's name
     int powerW = powerNote[0] ? getSparseStringWidth(&epaperFont, powerNote) : 0;

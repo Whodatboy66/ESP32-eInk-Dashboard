@@ -37,6 +37,10 @@ layouts::Result loadLayout();
 // The last loaded layout's signature before a printer merge (a merge is no layout change: no
 // downloads), and whether the printer's box went to a neighbour (stage 8, B5).
 extern uint32_t layoutBaseSignature;
+// Stage 8 part C: the layout of screen `index` (0 = the configured one); screenIsSleep: it is the sleep
+// screen (no boxes).
+layouts::Result loadScreen(int index);
+extern bool screenIsSleep;
 extern bool layoutMerged;
 // The same for a layout that isn't saved (the setup app's exact preview): template key, box string
 // (for "custom") and the widgets switched on (templates).

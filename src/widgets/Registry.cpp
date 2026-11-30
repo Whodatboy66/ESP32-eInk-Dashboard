@@ -138,3 +138,23 @@ layouts::Result loadLayoutFrom(const char* tpl, const char* boxes, uint16_t show
 layouts::Result loadLayout() {
   return loadLayoutFrom(layout_template, layout_boxes, widget_show_mask);
 }
+
+bool screenIsSleep = false;
+
+// Stage 8 part C: screen 0 is the configured layout; screens 1-3 a template key, own boxes ("v1;...")
+// or "sleep" (no boxes: the sleep screen is drawn instead).
+layouts::Result loadScreen(int index) {
+  screenIsSleep = false;
+  if (index <= 0 || index >= screen_count || index > 3) return loadLayout();
+  const char* spec = screen_layout[index - 1];
+  if (!strcmp(spec, "sleep")) {
+    screenIsSleep = true;
+    layouts::Result r;
+    layoutCount = 0;
+    layoutBaseSignature = 0x51EE9u + (uint32_t)index;
+    layoutMerged = false;
+    return r;
+  }
+  if (!strncmp(spec, "v1;", 3)) return loadLayoutFrom("custom", spec, widget_show_mask);
+  return loadLayoutFrom(spec[0] ? spec : layout_template, layout_boxes, widget_show_mask);
+}

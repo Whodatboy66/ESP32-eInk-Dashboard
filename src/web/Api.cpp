@@ -30,6 +30,8 @@
 #include "../hardware/PinMapping.h"
 #include "../hardware/TouchController.h"
 #include "../layout/BoxLayout.h"
+#include "../layout/Templates.h"
+#include "../core/Screens.h"
 #include "../personal/UserStore.h"
 #include "../services/Fetchers.h"
 #include "../ui/Canvas.h"
@@ -299,6 +301,22 @@ void handleState() {
   s["printer_name"] = printer_name;
   s["printer_merge"] = printer_merge;  // stage 8: who takes a switched-off printer's box ("" = automatic)
   s["printer_idle"] = printer_idle;    // stage 8: idle with a MakerWorld id: 0 = MakerWorld, 1 = the printer
+  // Stage 8 part C: several screens and the night sleep screen.
+  s["screen_count"] = screen_count;
+  s["screen_tap"] = screen_tap;
+  s["sleep_on"] = sleep_on;
+  {
+    JsonArray layouts = s["screen_layouts"].to<JsonArray>();
+    for (int i = 0; i < 3; i++) layouts.add(screen_layout[i]);
+    screens::Window w[screens::MAX_SCREENS];
+    screens::parseWindows(screen_windows, w);
+    JsonArray wins = s["screen_windows"].to<JsonArray>();
+    for (int i = 0; i < screens::MAX_SCREENS; i++) {
+      char b[16];
+      screens::formatWindow(w[i], b, sizeof(b));
+      wins.add(b);
+    }
+  }
   s["makerworld_uid"] = makerworld_uid;
   s["ota_auto"] = otaAutoInstall;
   s["ota_beta"] = otaBeta;
@@ -414,19 +432,33 @@ void handleState() {
     pw["night"] = pp.night;
     pw["stepMin"] = pp.stepMin;
   }
-  pw["estimateNote"] = tr(S::ApiEstimateNote);
-  JsonArray est = pw["estimates"].to<JsonArray>();
   double qh = power::quietHours(quiet_on, quiet_from, quiet_to);
-  double base = power::estimateDays(1, qh, battery_mah);
+  // Stage 8 (C5): scaled by the use the device measured itself (BatteryRate.h), when there is one.
+  const battrate::Rate measured = batteryMeasuredRate();
+  const int measuredAt = measured.interval ? measured.interval : clock_interval;
+  const double factor = battrate::calibration(measured, power::estimateDays(measuredAt, qh, battery_mah));
+  if (measured.valid) {
+    char note[120];
+    char pct[16];
+    snprintf(pct, sizeof(pct), "%.1f", measured.pctPerDay);
+    i18n::localizeNumber(pct, ui_lang);
+    snprintf(note, sizeof(note), tr(S::ApiEstimateMeasured), pct, (int)(measured.hours + 0.5));
+    pw["estimateNote"] = note;
+  } else {
+    pw["estimateNote"] = tr(S::ApiEstimateNote);
+  }
+  pw["measured"] = measured.valid;
+  JsonArray est = pw["estimates"].to<JsonArray>();
+  double base = power::estimateDays(1, qh, battery_mah) * factor;
   for (int c : power::CLOCK_CHOICES) {
     JsonObject e = est.add<JsonObject>();
-    double d = power::estimateDays(c, qh, battery_mah);
+    double d = power::estimateDays(c, qh, battery_mah) * factor;
     e["interval"] = c;
     e["days"] = (int)(d + 0.5);
     e["gainPercent"] = (int)((d / base - 1.0) * 100.0 + 0.5);
   }
-  pw["daysWithoutQuietHours"] = (int)(power::estimateDays(clock_interval, 0.0, battery_mah) + 0.5);
-  pw["daysWithQuietHours"] = (int)(power::estimateDays(clock_interval, power::quietHours(true, quiet_from, quiet_to), battery_mah) + 0.5);
+  pw["daysWithoutQuietHours"] = (int)(power::estimateDays(clock_interval, 0.0, battery_mah) * factor + 0.5);
+  pw["daysWithQuietHours"] = (int)(power::estimateDays(clock_interval, power::quietHours(true, quiet_from, quiet_to), battery_mah) * factor + 0.5);
 
   JsonObject grid = doc["grid"].to<JsonObject>();
   grid["cols"] = layouts::GRID_COLS;
@@ -488,6 +520,51 @@ void handleSettings() {
   plainText("weather_loc", loc, sizeof(loc), weather_location, S::LabelPlace);
   plainText("mqtt_sn", mqttSn, sizeof(mqttSn), mqtt_sn, S::LabelSerial);
   plainText("printer_name", pname, sizeof(pname), printer_name, S::LabelPrinterName);
+  // Stage 8 part C: screens (count 1-4, tap 2 / 5 / 10 min, layouts, windows that don't overlap).
+  uint8_t scrCount = screen_count, scrTap = screen_tap;
+  if (!o["screen_count"].isUnbound()) {
+    const int v = o["screen_count"] | 0;
+    if (v >= 1 && v <= screens::MAX_SCREENS) scrCount = (uint8_t)v;
+    else fail("screen_count", tr(S::ErrScreens));
+  }
+  if (!o["screen_tap"].isUnbound()) {
+    const int v = o["screen_tap"] | 0;
+    if (v == 2 || v == 5 || v == 10) scrTap = (uint8_t)v;
+    else fail("screen_tap", tr(S::ErrScreens));
+  }
+  char scrLayouts[3][CFG_LAYOUT_BOXES_MAX];
+  for (int i = 0; i < 3; i++) copyStr(scrLayouts[i], sizeof(scrLayouts[i]), screen_layout[i]);
+  static const char* const LAYOUT_FIELDS[3] = {"screen_layouts.1", "screen_layouts.2", "screen_layouts.3"};
+  if (o["screen_layouts"].is<JsonArrayConst>()) {
+    JsonArrayConst arr = o["screen_layouts"].as<JsonArrayConst>();
+    for (int i = 0; i < 3 && i < (int)arr.size(); i++) {
+      const char* v = arr[i] | "";
+      layouts::BoxLayout tmp;
+      const bool ok = arr[i].is<const char*>() && fits(v, CFG_LAYOUT_BOXES_MAX) &&
+                      (!v[0] || !strcmp(v, "sleep") || (!strncmp(v, "v1;", 3) && layouts::parseBoxes(v, tmp)) ||
+                       (strncmp(v, "v1;", 3) && !strcmp(layouts::templateByKey(v).key, v)));
+      if (ok) copyStr(scrLayouts[i], sizeof(scrLayouts[i]), v);
+      else fail(LAYOUT_FIELDS[i], tr(S::ErrScreens));
+    }
+  }
+  char scrWindows[CFG_SCREEN_WINDOWS_MAX];
+  copyStr(scrWindows, sizeof(scrWindows), screen_windows);
+  if (o["screen_windows"].is<JsonArrayConst>()) {
+    JsonArrayConst arr = o["screen_windows"].as<JsonArrayConst>();
+    screens::Window w[screens::MAX_SCREENS];
+    char joined[CFG_SCREEN_WINDOWS_MAX] = "";
+    bool ok = true;
+    for (int i = 0; i < screens::MAX_SCREENS; i++) {
+      const char* v = i < (int)arr.size() ? (arr[i] | "") : "";
+      if (!screens::parseWindow(v, w[i])) ok = false;
+      char b[16];
+      screens::formatWindow(w[i], b, sizeof(b));
+      size_t n = strlen(joined);
+      snprintf(joined + n, sizeof(joined) - n, "%s%s", i ? ";" : "", b);
+    }
+    if (!ok || screens::windowsOverlap(w, scrCount)) fail("screen_windows", tr(S::ErrScreenWindows));
+    else copyStr(scrWindows, sizeof(scrWindows), joined);
+  }
   char pmerge[CFG_PRINTER_MERGE_MAX];
   copyStr(pmerge, sizeof(pmerge), printer_merge);
   if (!o["printer_merge"].isUnbound()) {
@@ -684,6 +761,11 @@ void handleSettings() {
   copyStr(mqtt_sn, sizeof(mqtt_sn), mqttSn);
   copyStr(printer_name, sizeof(printer_name), pname);
   copyStr(printer_merge, sizeof(printer_merge), pmerge);
+  copyStr(screen_windows, sizeof(screen_windows), scrWindows);
+  for (int i = 0; i < 3; i++) copyStr(screen_layout[i], sizeof(screen_layout[i]), scrLayouts[i]);
+  screen_count = scrCount;
+  screen_tap = scrTap;
+  if (o["sleep_on"].is<bool>()) sleep_on = o["sleep_on"];
   if (o["printer_idle"].is<int>() && (o["printer_idle"].as<int>() == 0 || o["printer_idle"].as<int>() == 1))
     printer_idle = (uint8_t)o["printer_idle"].as<int>();
   copyStr(makerworld_uid, sizeof(makerworld_uid), mw);
@@ -1167,6 +1249,17 @@ void handleDiagnostics() {
   }
   bat["usb"] = usbPowered();
   bat["minMv"] = (int)(BATTERY_MIN_RUNNING_V * 1000);
+  {  // stage 8 (C5): the use measured from the hourly readings
+    const battrate::Rate r = batteryMeasuredRate();
+    JsonObject m = bat["measured"].to<JsonObject>();
+    m["valid"] = r.valid;
+    if (r.valid) {
+      m["pctPerDay"] = (int)(r.pctPerDay * 10 + 0.5) / 10.0;
+      m["days"] = (int)(100.0f / r.pctPerDay + 0.5f);
+      m["hours"] = (int)(r.hours + 0.5f);
+      m["interval"] = r.interval;
+    }
+  }
   JsonArray hist = bat["history"].to<JsonArray>();
   {
     std::unique_ptr<char[]> csv(new (std::nothrow) char[8 * 1024]);

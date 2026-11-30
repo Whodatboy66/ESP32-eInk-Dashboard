@@ -27,6 +27,7 @@
 #include "src/widgets/Clock.h"
 #include "src/widgets/Dashboard.h"
 #include "src/widgets/Registry.h"
+#include "src/widgets/SleepScreen.h"
 #include "src/widgets/StatusBar.h"
 #include "src/update/UpdateScreens.h"
 #include "src/web/SetupScreen.h"
@@ -78,6 +79,11 @@ bool renderPrinting = false;  // the variants "printing" / "printer-idle" (stage
 bool printerOff = false;      // the variant "printer-off" (stage 8, B5)
 char printer_merge[CFG_PRINTER_MERGE_MAX] = "";
 uint8_t printer_idle = 0;
+uint8_t screen_count = 1, screen_tap = 5;
+char screen_layout[3][CFG_LAYOUT_BOXES_MAX] = {};
+char screen_windows[CFG_SCREEN_WINDOWS_MAX] = "";
+bool sleep_on = false;
+int8_t screenShown = 0;
 bool showPrintView() { return renderPrinting; }
 // The e-paper display of the screens that do their own refresh (setup, update): an 800 x 480
 // bitmap here; they draw on canvas(), which is the image being written.
@@ -302,6 +308,11 @@ int main(int argc, char** argv) {
       }
     }
   }
+  if (argc > 4 && std::string(argv[4]) == "screens") {  // stage 8 part C: three screens, the second shown
+    screen_count = 3;
+    screenShown = 1;
+  }
+  const bool sleepVariant = argc > 4 && std::string(argv[4]) == "sleep";
   if (argc > 4 && std::string(argv[4]) == "printer-off") {  // stage 8 (B5): switched off, no MakerWorld id
     printerOff = true;
     makerworld_uid[0] = '\0';
@@ -336,7 +347,8 @@ int main(int argc, char** argv) {
   FullScreenParts parts;
   parts.printer = parts.weather = parts.agenda = parts.stocks = parts.month = parts.tracking = true;
   parts.printView = showPrintView();  // stage 8: the "printing" variants draw the printer view
-  drawFullScreen(parts);
+  if (sleepVariant) drawSleepScreen(6 * 60);  // stage 8: the night's sleep screen
+  else drawFullScreen(parts);
 
   writePbm(screen, out);
   fprintf(stderr, "wrote %s\n", out);

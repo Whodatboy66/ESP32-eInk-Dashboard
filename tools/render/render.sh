@@ -20,7 +20,7 @@ mkdir -p "$OUT"
   tools/render/render.cpp "$GFX/Adafruit_GFX.cpp" \
   src/ui/SparseFont.cpp src/ui/Fonts.cpp src/widgets/Widgets.cpp src/widgets/MonthView.cpp \
   src/widgets/Clock.cpp src/widgets/StatusBar.cpp src/widgets/Printer.cpp src/widgets/Registry.cpp \
-  src/widgets/Dashboard.cpp src/widgets/Personal.cpp tools/render/UserStoreSample.cpp \
+  src/widgets/Dashboard.cpp src/widgets/Personal.cpp src/widgets/SleepScreen.cpp tools/render/UserStoreSample.cpp \
   src/ui/Canvas.cpp src/core/Problems.cpp src/core/DataStore.cpp src/update/UpdateScreens.cpp src/web/SetupScreen.cpp \
   -x c src/ui/qr/qrcodegen.c -x none \
   -Wl,--wrap=time -o "$BUILD/render"
@@ -50,6 +50,8 @@ printer-4x1-idle v1;sb1;0,0,4,1,printer;0,1,2,2,clock;2,1,2,2,month - printer-id
 printer-2x3 v1;sb1;0,0,2,3,printer;2,0,2,1,clock;2,1,2,2,month - printing
 printer-2x3-idle v1;sb1;0,0,2,3,printer;2,0,2,1,clock;2,1,2,2,month - printer-idle
 look-stocks-4x1 v1;sb1;0,0,4,1,stocks;0,1,2,2,clock;2,1,2,2,tracking
+screens-dots planner - screens
+sleep planner - sleep
 printer-off-merged v1;sb1;0,0,2,1,clock;2,0,2,1,printer;2,1,2,1,weather;0,1,2,2,agenda;2,2,2,1,stocks - printer-off
 printer-off-alone v1;sb1;0,0,2,1,printer;2,0,2,3,month;0,1,1,2,clock;1,1,1,2,notes - printer-off
 minimal-12h minimal - 12h
