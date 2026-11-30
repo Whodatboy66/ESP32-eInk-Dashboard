@@ -535,6 +535,27 @@ use; sleep screen and picture of the day work. Plan: [plans/STAGE8_DATA_AND_SCRE
       night (log); a tap shows the day screen, after the tap time the sleep screen comes back
 - [ ] Off (default): the night note in the status bar, as before
 
+### Build 90: screens reworked, privacy screen, new weather box (owner feedback on build 89)
+
+Replaces the screen checks of build 89 above where they differ (tap minutes, template dropdowns).
+
+- [ ] Screen tab: the bar **1 · … [+ Bildschirm]** on top; each screen is edited in the normal layout
+      editor (ready-made layouts, own boxes, preview, exact preview); four own layouts are possible
+- [ ] Per screen: name, **Von / Bis** in the same style as the quiet hours, "Was er zeigt": own
+      layout or **Privat**; "Bildschirm n entfernen" moves the ones after it up
+- [ ] Preset: screen 2 "Morgens" (clock, weather, agenda, 06:00-09:00), screen 3 "Privat" (by a tap):
+      the preview of each shows exactly that
+- [ ] A tap shows the next screen and it **stays** (no return after minutes); the next tap or the
+      start / end of a time window changes it (log `[Screens] screen 2 -> 1`)
+- [ ] Privacy screen: large clock with the date and the weather row, no status bar, nothing personal;
+      the clock still updates every minute
+- [ ] Night sleep screen (Night card only): a tap at night shows the day screen for 5 minutes
+- [ ] Weather box in every size ([renders](images/layouts/weather-2x2.png)): now with icon, temperature,
+      condition, max / min; from 2 × 2: feels like, humidity, rain chance, wind, UV, dew point (and
+      sunrise / sunset / clouds in the full one); the days across a full-width row start tomorrow
+- [ ] Classic keeps its weather row as before
+- [ ] All dropdowns and time fields in the app look the same (label above, framed)
+
 ### Later part (D)
 
 - [ ] One screen (default): a tap refreshes like before

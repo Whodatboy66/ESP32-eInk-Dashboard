@@ -32,6 +32,7 @@ uint8_t screen_count = 1, screen_tap = 5;
 char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 char screen_windows[CFG_SCREEN_WINDOWS_MAX];
 bool sleep_on = false;
+char screen_names[4][CFG_SCREEN_NAME_MAX];
 uint8_t printer_idle = 0;
 // Data sources
 char device_timezone[CFG_TIMEZONE_MAX];
@@ -102,6 +103,10 @@ const TextSetting TEXT_SETTINGS[] = {
     {"scr2", screen_layout[1], sizeof(screen_layout[1])},
     {"scr3", screen_layout[2], sizeof(screen_layout[2])},
     {"scr_win", screen_windows, sizeof(screen_windows)},
+    {"scr_nm0", screen_names[0], sizeof(screen_names[0])},  // build 90
+    {"scr_nm1", screen_names[1], sizeof(screen_names[1])},
+    {"scr_nm2", screen_names[2], sizeof(screen_names[2])},
+    {"scr_nm3", screen_names[3], sizeof(screen_names[3])},
 };
 static_assert(ICS_MAX_FEEDS == 3, "one TEXT_SETTINGS entry per calendar link");
 

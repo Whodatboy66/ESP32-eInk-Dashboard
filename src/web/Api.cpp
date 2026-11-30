@@ -307,7 +307,9 @@ void handleState() {
   s["sleep_on"] = sleep_on;
   {
     JsonArray layouts = s["screen_layouts"].to<JsonArray>();
-    for (int i = 0; i < 3; i++) layouts.add(screen_layout[i]);
+    for (int i = 0; i < 3; i++) layouts.add(!strcmp(screen_layout[i], "sleep") ? "privacy" : screen_layout[i]);
+    JsonArray names = s["screen_names"].to<JsonArray>();
+    for (int i = 0; i < 4; i++) names.add(screen_names[i]);
     screens::Window w[screens::MAX_SCREENS];
     screens::parseWindows(screen_windows, w);
     JsonArray wins = s["screen_windows"].to<JsonArray>();
@@ -363,21 +365,32 @@ void handleState() {
     o["name"] = holidays::stateTable()[i].name;
   }
 
-  JsonObject lay = doc["layout"].to<JsonObject>();
-  lay["template"] = layout_template;
-  layouts::BoxLayout boxes;
-  bool custom = strcmp(layout_template, "custom") == 0 && layouts::parseBoxes(layout_boxes, boxes);
-  const layouts::Template& tpl = layouts::templateByKey(layout_template);
-  if (!custom && !tpl.pixels) boxes = layouts::boxesFromResult(layouts::buildLayout(tpl, enabledWidgets()));
-  if (!custom && tpl.pixels) {
-    boxes = layouts::BoxLayout{};
-    lay["template"] = custom ? "custom" : tpl.key;
+  // The layout of screen 1, and (build 90) of screens 2-4 in the same form for the editor.
+  auto layoutState = [&](JsonObject lay, const char* tplKey, const char* boxStr) {
+    lay["template"] = tplKey;
+    layouts::BoxLayout boxes;
+    bool custom = strcmp(tplKey, "custom") == 0 && layouts::parseBoxes(boxStr, boxes);
+    const layouts::Template& tpl = layouts::templateByKey(tplKey);
+    if (!custom && !tpl.pixels) boxes = layouts::boxesFromResult(layouts::buildLayout(tpl, enabledWidgets()));
+    if (!custom && tpl.pixels) {
+      boxes = layouts::BoxLayout{};
+      lay["template"] = tpl.key;
+    }
+    lay["statusBar"] = boxes.count ? boxes.statusBar : true;
+    addBoxes(lay["boxes"].to<JsonArray>(), boxes);
+    JsonArray show = lay["show"].to<JsonArray>();
+    for (int w = 2; w < layouts::WIDGET_COUNT; w++)
+      if (widget_show_mask & layouts::widgetBit(static_cast<WidgetId>(w))) show.add(layouts::WIDGET_KEYS[w]);
+  };
+  layoutState(doc["layout"].to<JsonObject>(), layout_template, layout_boxes);
+  JsonArray extraScreens = doc["screens"].to<JsonArray>();
+  for (int i = 0; i < 3; i++) {
+    JsonObject o = extraScreens.add<JsonObject>();
+    const char* spec = screen_layout[i];
+    if (!strcmp(spec, "privacy") || !strcmp(spec, "sleep")) o["privacy"] = true;
+    else if (!strncmp(spec, "v1;", 3)) layoutState(o, "custom", spec);
+    else layoutState(o, spec[0] ? spec : "planner", "");
   }
-  lay["statusBar"] = boxes.count ? boxes.statusBar : true;
-  addBoxes(lay["boxes"].to<JsonArray>(), boxes);
-  JsonArray show = lay["show"].to<JsonArray>();
-  for (int w = 2; w < layouts::WIDGET_COUNT; w++)
-    if (widget_show_mask & layouts::widgetBit(static_cast<WidgetId>(w))) show.add(layouts::WIDGET_KEYS[w]);
 
   uint16_t configured = configuredWidgets();
   JsonArray widgets = doc["widgets"].to<JsonArray>();
@@ -522,6 +535,21 @@ void handleSettings() {
   plainText("printer_name", pname, sizeof(pname), printer_name, S::LabelPrinterName);
   // Stage 8 part C: screens (count 1-4, tap 2 / 5 / 10 min, layouts, windows that don't overlap).
   uint8_t scrCount = screen_count, scrTap = screen_tap;
+  char scrNames[4][CFG_SCREEN_NAME_MAX];
+  for (int i = 0; i < 4; i++) copyStr(scrNames[i], sizeof(scrNames[i]), screen_names[i]);
+  if (o["screen_names"].is<JsonArrayConst>()) {
+    JsonArrayConst arr = o["screen_names"].as<JsonArrayConst>();
+    static const char* const NAME_KEYS[4] = {"screen_names.0", "screen_names.1", "screen_names.2", "screen_names.3"};
+    for (int i = 0; i < 4 && i < (int)arr.size(); i++) {
+      if (!arr[i].is<const char*>() || !fits(arr[i].as<const char*>(), CFG_SCREEN_NAME_MAX)) {
+        char msg[80];
+        snprintf(msg, sizeof(msg), tr(S::FieldMaxChars), tr(S::LabelName), (unsigned)(CFG_SCREEN_NAME_MAX - 1));
+        fail(NAME_KEYS[i], msg);
+      } else {
+        copyStr(scrNames[i], sizeof(scrNames[i]), arr[i].as<const char*>());
+      }
+    }
+  }
   if (!o["screen_count"].isUnbound()) {
     const int v = o["screen_count"] | 0;
     if (v >= 1 && v <= screens::MAX_SCREENS) scrCount = (uint8_t)v;
@@ -541,7 +569,7 @@ void handleSettings() {
       const char* v = arr[i] | "";
       layouts::BoxLayout tmp;
       const bool ok = arr[i].is<const char*>() && fits(v, CFG_LAYOUT_BOXES_MAX) &&
-                      (!v[0] || !strcmp(v, "sleep") || (!strncmp(v, "v1;", 3) && layouts::parseBoxes(v, tmp)) ||
+                      (!v[0] || !strcmp(v, "privacy") || (!strncmp(v, "v1;", 3) && layouts::parseBoxes(v, tmp)) ||
                        (strncmp(v, "v1;", 3) && !strcmp(layouts::templateByKey(v).key, v)));
       if (ok) copyStr(scrLayouts[i], sizeof(scrLayouts[i]), v);
       else fail(LAYOUT_FIELDS[i], tr(S::ErrScreens));
@@ -764,6 +792,7 @@ void handleSettings() {
   copyStr(screen_windows, sizeof(screen_windows), scrWindows);
   for (int i = 0; i < 3; i++) copyStr(screen_layout[i], sizeof(screen_layout[i]), scrLayouts[i]);
   screen_count = scrCount;
+  for (int i = 0; i < 4; i++) copyStr(screen_names[i], sizeof(screen_names[i]), scrNames[i]);
   screen_tap = scrTap;
   if (o["sleep_on"].is<bool>()) sleep_on = o["sleep_on"];
   if (o["printer_idle"].is<int>() && (o["printer_idle"].as<int>() == 0 || o["printer_idle"].as<int>() == 1))
@@ -897,8 +926,13 @@ void handlePreview() {
   JsonDocument in;
   if (!readJson(in)) return;
   char tpl[CFG_LAYOUT_MAX], boxes[CFG_LAYOUT_BOXES_MAX];
-  uint16_t mask;
-  if (!parseLayoutRequest(in, tpl, sizeof(tpl), boxes, sizeof(boxes), mask)) return;
+  uint16_t mask = widget_show_mask;
+  if (!strcmp(in["template"] | "", "privacy")) {  // build 90: the privacy screen of screens 2-4
+    copyStr(tpl, sizeof(tpl), "custom");
+    copyStr(boxes, sizeof(boxes), PRIVACY_BOXES);
+  } else if (!parseLayoutRequest(in, tpl, sizeof(tpl), boxes, sizeof(boxes), mask)) {
+    return;
+  }
 
   GFXcanvas1* img = new (std::nothrow) GFXcanvas1(800, 480);
   if (!img || !img->getBuffer()) {

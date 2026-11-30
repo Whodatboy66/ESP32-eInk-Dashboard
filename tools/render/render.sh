@@ -51,7 +51,15 @@ printer-2x3 v1;sb1;0,0,2,3,printer;2,0,2,1,clock;2,1,2,2,month - printing
 printer-2x3-idle v1;sb1;0,0,2,3,printer;2,0,2,1,clock;2,1,2,2,month - printer-idle
 look-stocks-4x1 v1;sb1;0,0,4,1,stocks;0,1,2,2,clock;2,1,2,2,tracking
 screens-dots planner - screens
+privacy v1;sb0;0,0,4,2,clock;0,2,4,1,weather - weather
 sleep planner - sleep
+weather-1x1 v1;sb1;0,0,1,1,weather;1,0,3,1,clock;0,1,2,2,agenda;2,1,2,2,month - weather
+weather-2x1 v1;sb1;0,0,2,1,clock;2,0,2,1,weather;0,1,2,2,agenda;2,1,2,2,month - weather
+weather-4x1 v1;sb1;0,0,4,1,weather;0,1,2,2,clock;2,1,2,2,month - weather
+weather-2x2 v1;sb1;0,0,2,1,clock;2,0,2,2,weather;0,1,2,2,agenda;2,2,2,1,stocks - weather
+weather-4x2 v1;sb1;0,0,4,2,weather;0,2,2,1,clock;2,2,2,1,stocks - weather
+weather-2x3 v1;sb1;0,0,2,3,weather;2,0,2,1,clock;2,1,2,2,month - weather
+weather-full v1;sb1;0,0,4,3,weather - weather
 printer-off-merged v1;sb1;0,0,2,1,clock;2,0,2,1,printer;2,1,2,1,weather;0,1,2,2,agenda;2,2,2,1,stocks - printer-off
 printer-off-alone v1;sb1;0,0,2,1,printer;2,0,2,3,month;0,1,1,2,clock;1,1,1,2,notes - printer-off
 minimal-12h minimal - 12h

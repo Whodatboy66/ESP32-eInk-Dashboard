@@ -83,6 +83,8 @@ extern char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 constexpr unsigned CFG_SCREEN_WINDOWS_MAX = 48;
 extern char screen_windows[CFG_SCREEN_WINDOWS_MAX];
 extern bool sleep_on;  // the night quiet hours show the sleep screen (stage 8, off by default)
+constexpr unsigned CFG_SCREEN_NAME_MAX = 21;  // build 90: a name per screen ("Morgens", "Privat")
+extern char screen_names[4][CFG_SCREEN_NAME_MAX];
 extern bool clock_24h;
 extern char device_name[CFG_DEVICE_NAME_MAX];
 // Which personal widgets have content (NVS, so a wake needn't open the file system to know).

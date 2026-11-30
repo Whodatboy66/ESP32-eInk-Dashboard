@@ -47,6 +47,6 @@ inline bool dueByAge(time_t lastOk, time_t now, int intervalMin, int stepMin, bo
 
 // RTC bytes for weather, stocks and the printer state (classic ESP32: 8 KB of RTC memory, about
 // 3.3 KB used before stage 8; the build script stops above 6,000 B in total).
-constexpr size_t STORE_BYTES_MAX = 1400;
+constexpr size_t STORE_BYTES_MAX = 1600;  // build 90: the weather's current values and more per day
 
 }  // namespace datastore

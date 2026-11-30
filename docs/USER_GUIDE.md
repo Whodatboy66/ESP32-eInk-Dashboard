@@ -323,18 +323,24 @@ Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
   The printer has its own wait (10, 20, 40, then 60 minutes, see the [printer address](#data-and-device-tab-fields)).
 - Widgets are updated with partial refreshes. A full screen refresh, which removes ghosting, happens once a day, after setup, after a button wake, after a layout change, in the morning after the quiet hours, and when the battery is charged again after the "please charge" screen. New data is loaded for all widgets on a button wake, after a layout change, in the morning after the quiet hours and after the "please charge" screen; the daily full refresh draws from the kept data.
 
-### Several screens and the sleep screen (build 89)
+### Several screens, privacy screen, sleep screen (builds 89-90)
 
-- **Screen tab → Bildschirme:** up to 4 screens. Screen 1 is the layout above; screens 2-4 are a
-  ready-made layout, a copy of your own boxes, or the **sleep screen**. A **tap** shows the next screen
-  for 2, 5 or 10 minutes, then the scheduled one comes back; a **time window** per screen ("06:00-09:00")
-  switches by the clock on the normal clock wake (outside all windows the first screen). Switching only
-  draws, it loads nothing: the data are kept in sleep memory. **Hold 2 s** restarts the device, which
-  loads everything fresh. The status bar shows one dot per screen, the shown one filled. With one
-  screen a tap refreshes everything, as before.
+- **Screen tab, the bar on top (1 · 2 · … + Bildschirm):** up to 4 screens, each with its **own layout**
+  in the normal editor (pick the screen in the bar, then edit it as usual). Per screen a name and a
+  **time window** ("06:00-09:00"): the screen whose window contains the time is shown, outside all
+  windows screen 1. A **tap** shows the next screen; it **stays** until the next tap or until a window
+  starts or ends. Switching only draws, it loads nothing (the data are kept in sleep memory);
+  **hold 2 s** restarts and loads everything. The status bar shows one dot per screen. With one screen a
+  tap refreshes everything, as before.
+- **Privacy screen** (a screen's "Was er zeigt: Privat"): a large clock with the date and the weather,
+  no status bar, nothing personal (later the picture of the day). For guests.
 - **Night → Nachts: Schlafbildschirm:** at the start of the quiet hours a sleeping moon, "Schläft bis
-  06:00" and a line for tomorrow (first appointment, weather, holiday) are drawn once; the device then
-  sleeps until the morning. A tap shows the day screen for the tap time, then the sleep screen again.
+  06:00" and a line for tomorrow are drawn once; the device then sleeps until the morning. A tap shows
+  the day screen for 5 minutes, then the sleep screen again.
+- **The weather box** (build 90) has a design for every size: the weather now (icon, temperature,
+  condition, today's max / min), from 2 × 2 the details (feels like, humidity, rain chance, wind and its
+  direction, UV, dew point, in the full screen also sunrise, sunset, clouds), and the days across the
+  rest of the box ([examples](images/layouts/weather-full.png)). Classic keeps its row of days.
 
 ### Status bar and problem indicator
 

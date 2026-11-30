@@ -260,6 +260,37 @@ No USB meter: the device works out its own use from the hourly battery history (
 
 ---
 
+# Part C rework (build 90, owner feedback 2026-11-30)
+
+Build 89's screens: "a horrendous way to configure 4 screens" (one own layout plus templates, a copy
+option, mixed controls, a preset that didn't match its label). Decided with the owner:
+
+### Task C6: four own screens in the editor
+- The Screen tab gets a screen bar **[1] [2] [3] [4] [+]**; the existing layout editor (ready-made
+  layouts, own boxes, preview, exact preview) edits the **selected** screen. Each screen: its own
+  boxes (`screen_layout[i]`, already stored as `"v1;..."` or a template key), a **name** and its window
+  next to it, in the same styled fields as the quiet hours. The template dropdowns and "copy" go.
+- `/api/layout` (and the exact preview) get `"screen": 0-3`; screen 0 stays `layout_template/_boxes`.
+- Presets fill in all screens visibly (their boxes, names, windows).
+
+### Task C7: tap stays; privacy screen instead of the sleep screen as a screen
+- A tapped screen stays until the next tap or until the scheduled screen changes (a window starts or
+  ends): no tap minutes (`screen_tap` removed from the app; the key stays unused).
+- Screen type **privacy** (`"privacy"`; a stored `"sleep"` reads as it): nothing personal. Part D: the
+  picture of the day with a small clock and date; until then / without a picture: a large clock,
+  the date and the weather. The sleep screen stays only for the night quiet hours (`sleep_on`).
+
+### Task C8: weather with more data and a design per box size (mockups first)
+- Open-Meteo `current`: temperature, apparent temperature, humidity, dew point, weather code, wind,
+  cloud cover; `daily` + precipitation probability, UV index, sunrise, sunset (`WeatherData`, RTC
+  ~150 B more).
+- Designs (pure geometry like `PrinterLayout.h`): small (now + days), wide row (now big left, the
+  days across the width), panel / full (the detail view: now, feels like, humidity, dew point, wind,
+  UV, rain chance, sunrise / sunset, today and tomorrow min / max). Renders to the owner first.
+
+### Task C9: consistent app controls
+- Every dropdown and time field in the app's field style (label, frame, radius), like `textField`.
+
 # Part D: picture of the day (build 90)
 
 ### Task D1: the Action

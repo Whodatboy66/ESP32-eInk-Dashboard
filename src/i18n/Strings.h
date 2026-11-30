@@ -64,6 +64,26 @@ enum class Lang : uint8_t { De, En };
   X(SleepUntil,        "Schläft bis %s",                   "Asleep until %s") \
   X(SleepPlain,        "Schläft",                          "Asleep") \
   X(SleepTomorrow,     "Morgen",                           "Tomorrow") \
+  X(WxClear,          "Klar",                              "Clear") \
+  X(WxPartly,         "Teilweise bewölkt",                 "Partly cloudy") \
+  X(WxCloudy,         "Bewölkt",                           "Cloudy") \
+  X(WxFog,            "Nebel",                             "Fog") \
+  X(WxDrizzle,        "Nieselregen",                       "Drizzle") \
+  X(WxRain,           "Regen",                             "Rain") \
+  X(WxSnow,           "Schnee",                            "Snow") \
+  X(WxShowers,        "Schauer",                           "Showers") \
+  X(WxThunder,        "Gewitter",                          "Thunderstorm") \
+  X(WxFeels,          "gefühlt",                           "feels like") \
+  X(WxHumidity,       "Feuchte",                           "Humidity") \
+  X(WxDew,            "Taupunkt",                          "Dew point") \
+  X(WxWind,           "Wind",                              "Wind") \
+  X(WxUv,             "UV",                                "UV") \
+  X(WxRainChance,     "Regen",                             "Rain") \
+  X(WxToday,          "Heute",                             "Today") \
+  X(WxTomorrow,       "Morgen",                            "Tomorrow") \
+  X(WxCloud,          "Wolken",                            "Clouds") \
+  X(WxSunrise,        "Aufgang",                          "Sunrise") \
+  X(WxSunset,         "Untergang",                        "Sunset") \
   X(ErrPrinterMerge,   "Wähle einen Kasten des Layouts oder „automatisch“.", "Choose a box of the layout or \"automatic\".") \
   X(PrinterRunning,    "Druckt",                           "RUNNING") \
   X(PrinterPrepare,    "Vorbereitung",                     "PREPARE") \

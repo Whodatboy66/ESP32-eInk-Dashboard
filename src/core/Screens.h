@@ -1,6 +1,7 @@
 #pragma once
 // Several screens (stage 8 part C, docs/plans/STAGE8_DATA_AND_SCREENS.md task C1): which of up to
-// four screens is shown now, by time window or by a tap, and the screen dots in the status bar.
+// four screens is shown now, by time window or by a tap (it stays until the next tap or the next
+// window change), and the screen dots in the status bar.
 // Plain C++, tested on the PC (tests/host/test_screens.cpp).
 #include <cstdint>
 #include <cstdio>
@@ -9,7 +10,6 @@
 namespace screens {
 
 constexpr int MAX_SCREENS = 4;
-constexpr uint8_t TAP_CHOICES[] = {2, 5, 10};  // minutes a tapped screen stays (setting scr_tap)
 
 struct Window {
   int16_t from = 0, to = 0;  // minutes of the day; from == to: no window
@@ -21,15 +21,22 @@ inline bool inWindow(const Window& w, int minuteOfDay) {
   return minuteOfDay >= w.from || minuteOfDay < w.to;  // past midnight
 }
 
-// The screen now (0 .. count-1): a tapped one until tapUntil, else the first whose window contains
-// the time, else the first screen.
-inline int chooseScreen(int count, const Window* w, int minuteOfDay, int tapIndex, time_t tapUntil, time_t now) {
-  if (count < 1) return 0;
+// The screen the clock asks for: the first whose window contains the time, else the first screen.
+inline int scheduledScreen(int count, const Window* w, int minuteOfDay) {
   if (count > MAX_SCREENS) count = MAX_SCREENS;
-  if (tapIndex >= 0 && tapIndex < count && now < tapUntil) return tapIndex;
   for (int i = 0; i < count; i++)
     if (inWindow(w[i], minuteOfDay)) return i;
   return 0;
+}
+
+// The screen now (0 .. count-1): a tapped one stays until the schedule changes (a window starts or
+// ends: tapScheduled is the scheduled screen at the tap), else the scheduled one (build 90).
+inline int chooseScreen(int count, const Window* w, int minuteOfDay, int tapIndex, int tapScheduled) {
+  if (count < 1) return 0;
+  if (count > MAX_SCREENS) count = MAX_SCREENS;
+  const int scheduled = scheduledScreen(count, w, minuteOfDay);
+  if (tapIndex >= 0 && tapIndex < count && scheduled == tapScheduled) return tapIndex;
+  return scheduled;
 }
 
 inline int nextScreen(int shown, int count) { return count < 2 || shown + 1 >= count ? 0 : shown + 1; }

@@ -41,18 +41,22 @@ static bool resolveLocation(float& lat, float& lon) {
 bool fetchWeatherDirect(LayoutItem* item) {
   float lat, lon;
   if (!resolveLocation(lat, lon)) return false;
-  // As many days as the widget shows (the drawing's rule, src/layout/LayoutEngine.h).
-  int days = MAXWEATHERDAYS;
-  if (item && item->ColWidth > 0) days = constrain(layouts::weatherDaysFor(item->Width, item->ColWidth), 1, MAXWEATHERDAYS);
-  char url[320];
+  // Stage 8: always the week and the current values (every design and screen draws from the store).
+  (void)item;
+  const int days = MAXWEATHERDAYS;
+  char url[480];
   snprintf(url, sizeof(url),
            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-           "&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=%d&timezone=auto",
+           "&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,weather_code,"
+           "wind_speed_10m,wind_direction_10m,cloud_cover"
+           "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,"
+           "sunrise,sunset&forecast_days=%d&timezone=auto",
            lat, lon, days);
   JsonDocument doc;
   if (!httpGetJson(url, doc)) return false;
   WeatherData fresh{};  // the kept forecast stays until a new one is read (stage 8 data store)
   fresh.count = svc::readForecast(doc, fresh.day, days);
+  svc::readCurrent(doc, fresh.now);
   DBGF("[Weather] %d days", fresh.count);
   if (fresh.count <= 0) return false;
   weather = fresh;

@@ -65,11 +65,26 @@ struct WeatherDay {
   float temp_min;
   int weather_code;  // WMO code (Open-Meteo)
   uint32_t icon;     // Material Design Icons code point (MDI_80_Sparse)
+  // Stage 8 (C8):
+  int8_t rainChance;          // % (precipitation probability max), -1 = unknown
+  float uv;                   // UV index max
+  int16_t sunrise, sunset;    // minutes of the day (local), -1 = unknown
+};
+
+// The weather now (stage 8, C8: Open-Meteo "current").
+struct WeatherNow {
+  bool valid;
+  float temp, feels, dew, wind;  // °C, °C, °C, km/h
+  int16_t windDir;               // degrees (from), 0 = north
+  int8_t humidity, cloud;        // %
+  int code;                      // WMO code
+  uint32_t icon;
 };
 
 struct WeatherData {
   WeatherDay day[MAXWEATHERDAYS];
   int count;
+  WeatherNow now;  // stage 8
 };
 
 struct MakerWorld {

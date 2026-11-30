@@ -12,3 +12,4 @@
 87: Daten bleiben im Schlafspeicher: weniger Downloads, schnelleres Bild | Wie oft laden: je Datenart einstellbar (Daten-Tab) | Kalender mit Namen; Arbeitskalender z. B. nur alle 3 Std. oder morgens
 88: Drucker: alle AMS, Filament mit Marke, Füllstand und Farbe | Drucker aus: keine Warnung, sein Feld geht an den Nachbarn | Aktien mit Tagesänderung; Feld-Designs je Größe
 89: Mehrere Bildschirme: Tippen wechselt, Zeitfenster nach der Uhr | Nachts: Schlafbildschirm mit Mond und Hinweis auf morgen | Akkuverbrauch wird gemessen (Diagnose), Schätzung danach
+90: Bis zu 4 eigene Bildschirme im Layout-Editor; Tippen wechselt | Privat-Bildschirm: große Uhr und Wetter, nichts Persönliches | Wetter neu: gefühlt, Feuchte, Wind, UV, Regen, Tage je Größe

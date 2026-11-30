@@ -114,7 +114,8 @@ RTC_DATA_ATTR static bool nightShown = false;
 // Several screens (stage 8 part C, Screens.h): the one shown, a tapped one and until when.
 RTC_DATA_ATTR int8_t screenShown = 0;
 RTC_DATA_ATTR static int8_t tapScreen = -1;
-RTC_DATA_ATTR static time_t tapUntil = 0;
+RTC_DATA_ATTR static int8_t tapScheduled = -1;  // the scheduled screen when it was tapped (build 90)
+constexpr int NIGHT_TAP_MIN = 5;  // a tap at night shows the day screen this long (sleep screen on)
 RTC_DATA_ATTR static bool criticalShown = false;
 
 // The button wakes the board from deep sleep (input HIGH). A press still going on is finished first
@@ -293,16 +294,11 @@ void appSetup() {
     ESP.restart();
   }
   const bool updateScreenRequested = action == BUTTON_ACTION_UPDATE;
-  // A single tap with several screens (stage 8): the next screen for screen_tap minutes, drawn from the
-  // store (no downloads). With one screen a tap still loads everything fresh, as before.
-  if (buttonWoke && action == BUTTON_ACTION_NONE && screen_count >= 2) {
-    const time_t t = time(nullptr);
-    const int from = tapScreen >= 0 && t < tapUntil ? tapScreen : screenShown;
-    tapScreen = (int8_t)screens::nextScreen(from, screen_count);
-    tapUntil = t + (time_t)screen_tap * 60;
-    forceFetch = false;
-    DBGF("[Screens] tap: screen %d for %d min", tapScreen + 1, screen_tap);
-  }
+  // A single tap with several screens (stage 8): the next screen, drawn from the store (no downloads);
+  // it stays until the next tap or until the schedule changes (build 90). With one screen a tap still
+  // loads everything fresh, as before.
+  const bool screenTap = buttonWoke && action == BUTTON_ACTION_NONE && screen_count >= 2;
+  if (screenTap) forceFetch = false;
   // From here a watcher task follows the button while the dashboard is awake (TouchController.cpp).
   constexpr uint32_t BUTTON_TASK_STACK = 3072;
   constexpr UBaseType_t BUTTON_TASK_PRIORITY = 2;
@@ -344,8 +340,14 @@ void appSetup() {
     const int minuteOfDay = (t > 1700000000 && localtime_r(&t, &lt)) ? lt.tm_hour * 60 + lt.tm_min : -1;
     screens::Window windows[screens::MAX_SCREENS];
     screens::parseWindows(screen_windows, windows);
-    if (tapScreen >= 0 && t >= tapUntil) tapScreen = -1;  // the tap time is over
-    const int chosen = screens::chooseScreen(screen_count, windows, minuteOfDay, tapScreen, tapUntil, t);
+    const int scheduled = screens::scheduledScreen(screen_count, windows, minuteOfDay);
+    if (screenTap) {
+      tapScreen = (int8_t)screens::nextScreen(screenShown, screen_count);
+      tapScheduled = (int8_t)scheduled;
+      DBGF("[Screens] tap: screen %d (stays until the next tap or window)", tapScreen + 1);
+    }
+    if (tapScreen >= 0 && scheduled != tapScheduled) tapScreen = -1;  // a window started or ended
+    const int chosen = screens::chooseScreen(screen_count, windows, minuteOfDay, tapScreen, tapScheduled);
     if (chosen != screenShown) {
       DBGF("[Screens] screen %d -> %d", screenShown + 1, chosen + 1);
       screenShown = (int8_t)chosen;
@@ -737,12 +739,7 @@ void appSetup() {
     parts.month = calendarIf;
     parts.tracking = trackingIf || trackingRedraw;
     do {
-      if (screenIsSleep) {  // a screen that is the sleep screen (stage 8): until its window ends
-        screens::Window w[screens::MAX_SCREENS];
-        screens::parseWindows(screen_windows, w);
-        drawSleepScreen(w[screenShown].from != w[screenShown].to ? w[screenShown].to : -1);
-      }
-      else drawFullScreen(parts);
+      drawFullScreen(parts);
     } while (display.nextPage());
     personalDrawnDay = todayNum;
 
@@ -788,7 +785,7 @@ void appSetup() {
   otaConfirmIfPending();
 
   // A tap at night: the morning still gets its full refresh; with the sleep screen (stage 8) the day
-  // screen stays for screen_tap minutes, then the night wake draws the sleep screen again.
+  // screen stays NIGHT_TAP_MIN minutes, then the night wake draws the sleep screen again.
   const bool tapAtNight = powerPlan.night && buttonWoke && sleep_on;
   if (powerPlan.night) nightShown = !tapAtNight;
   bootCount = (uint16_t)((bootCount + powerPlan.stepMin) % 10080);  // minutes (multiple of every interval)
@@ -803,13 +800,8 @@ void appSetup() {
   uint64_t sleep_us = powerPlan.night
                           ? nightSleepNow(powerPlan.stepMin)
                           : (uint64_t)power::alignedSleepMicros(tv.tv_sec, tv.tv_usec, powerPlan.stepMin, WAKE_AFTER_MINUTE_MS);
-  // A tapped screen goes back to the scheduled one at tapUntil (one extra wake, stage 8).
-  if (tapScreen >= 0 && tapUntil > tv.tv_sec) {
-    const uint64_t back = (uint64_t)(tapUntil - tv.tv_sec) * 1000000ULL + 500000ULL;
-    if (back < sleep_us) sleep_us = back;
-  }
   if (tapAtNight) {
-    const uint64_t back = (uint64_t)screen_tap * 60 * 1000000ULL;
+    const uint64_t back = (uint64_t)NIGHT_TAP_MIN * 60 * 1000000ULL;
     if (back < sleep_us) sleep_us = back;
   }
   if (redrawAll) sleep_us = 1000000ULL;  // redraw the dashboard right away

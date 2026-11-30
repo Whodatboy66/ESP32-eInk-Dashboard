@@ -30,7 +30,7 @@ var FIELDS = {
   quiet_to: 'screen', battery_mah: 'device', lang: 'device', holiday_state: 'data', holidays_on: 'data', school_on: 'data',
   school_url: 'data', ics_month: 'data', cal_birthdays: 'data', interval_weather: 'data', interval_stocks: 'data',
   interval_calendar: 'data', interval_tracking: 'data', ics_names: 'data', ics_every: 'data', printer_merge: 'data', printer_idle: 'data', screen_count: 'screen',
-  screen_tap: 'screen', screen_layouts: 'screen', screen_windows: 'screen', sleep_on: 'screen'
+  screen_layouts: 'screen', screen_windows: 'screen', screen_names: 'screen', sleep_on: 'screen'
 };
 
 // ---------- helpers ----------
@@ -211,32 +211,55 @@ function structures() { return Layout.structures(S.state.structures); }
 function orderShow(list) {
   return widgetList().map(function (w) { return w.key; }).filter(function (k) { return list.indexOf(k) >= 0; });
 }
-function initLayout() {
-  var L = S.state.layout || {};
+// One layout per screen (build 90): S.lays[0] is screen 1 (/api/layout), 1-3 go as strings in the
+// settings (screen_layouts). S.lay is the one being edited (S.scr).
+function layFrom(L) {
   var keys = structures().map(function (s) { return s.key; });
-  S.lay = {
+  var l = {
     classic: L.template === 'classic',
+    privacy: !!L.privacy,
     key: keys.indexOf(L.template) >= 0 ? L.template : 'custom',
     statusBar: L.statusBar !== false,
     boxes: Layout.copyBoxes(L.boxes),
     show: orderShow(L.show || [])
   };
-  if (!S.lay.classic && !S.lay.boxes.length) S.lay.boxes = Layout.fromStructure(Layout.GENERIC[0], widgetList());
+  if (!l.classic && !l.privacy && !l.boxes.length) l.boxes = Layout.fromStructure(Layout.GENERIC[0], widgetList());
+  return l;
+}
+function initLayout() {
+  S.lays = [layFrom(S.state.layout || {})].concat((S.state.screens || []).map(layFrom));
+  while (S.lays.length < 4) S.lays.push(layFrom({}));
+  S.scr = Math.min(S.scr || 0, (cur('screen_count') || 1) - 1);
+  S.lay = S.lays[S.scr];
   S.laySaved = JSON.stringify(layoutBody());
   S.sel = 0;
 }
-function layoutBody() {
-  if (S.lay.classic) return { template: 'classic', show: S.lay.show.slice() };
-  return { template: 'custom', statusBar: S.lay.statusBar, boxes: Layout.copyBoxes(S.lay.boxes) };
+function layoutBodyOf(l) {
+  if (l.privacy) return { template: 'privacy' };
+  if (l.classic) return { template: 'classic', show: l.show.slice() };
+  return { template: 'custom', statusBar: l.statusBar, boxes: Layout.copyBoxes(l.boxes) };
 }
+function layoutBody() { return layoutBodyOf(S.lays ? S.lays[0] : S.lay); }  // screen 1, as the device stores it
 function layoutDirty() { return JSON.stringify(layoutBody()) !== S.laySaved; }
 function layoutCheck() {
-  return S.lay.classic ? { ok: true, errors: [] } : Layout.validate(S.lay, widgetList(), grid());
+  return S.lay.classic || S.lay.privacy ? { ok: true, errors: [] } : Layout.validate(S.lay, widgetList(), grid());
+}
+// Screens 2-4 as the device stores them: "privacy", "classic" or own boxes "v1;sb1;c,r,w,h,widget;...".
+function screenString(l) {
+  if (l.privacy) return 'privacy';
+  if (l.classic) return 'classic';
+  return 'v1;sb' + (l.statusBar ? 1 : 0) + ';' + l.boxes.map(function (x) { return [x.c, x.r, x.w, x.h, x.widget].join(','); }).join(';');
+}
+function syncScreens() {
+  if (!S.lays || saved('screen_layouts') === undefined) return;
+  var want = [1, 2, 3].map(function (i) { return screenString(S.lays[i]); });
+  if (JSON.stringify(want) !== JSON.stringify(cur('screen_layouts') || [])) setVal('screen_layouts', want);
 }
 function vText(e) { return e.code === 'gap' ? tn('v_gap', e.p.free) : t('v_' + e.code, e.p); }
 function layChanged() {
   if (S.preview && S.preview.url) URL.revokeObjectURL(S.preview.url);
   S.preview = null;
+  if (S.scr > 0) syncScreens();
   if (S.sel >= S.lay.boxes.length) S.sel = Math.max(0, S.lay.boxes.length - 1);
   render();
 }
@@ -1036,7 +1059,7 @@ function exactPreview() {
   S.preview = { busy: true };
   S.scrollPv = true;
   render();
-  var body = layoutBody();
+  var body = layoutBodyOf(S.lay);  // the screen being edited
   body.clock_24h = cur('clock_24h') !== false;   // the unsaved choice counts for the preview
   api('POST', '/api/preview.bmp', body, { blob: true, timeout: 30000 }).then(function (r) {
     if (r.ok && r.blob) S.preview = { url: URL.createObjectURL(r.blob) };
@@ -1229,8 +1252,23 @@ function previewCard() {
     h('p', { class: 'note' }, t('previewNote')), close);
 }
 function screenTab() {
-  var out = [lbl(t('preview')), sketchEl(S.lay.classic ? -1 : S.sel)];
-  if (S.preview) out.push(previewCard());
+  var out = saved('screen_count') !== undefined ? screenBar() : [];
+  if (S.lay.privacy) {  // nothing to edit: what it shows
+    out.push(card(h('p', null, t('privacyExpl'))));
+    if (S.preview) out.push(previewCard());
+  } else {
+    out.push(lbl(t('preview')), sketchEl(S.lay.classic ? -1 : S.sel));
+    if (S.preview) out.push(previewCard());
+    out = out.concat(screenEditor());
+  }
+  out.push(lbl(t('clock')), card(seg(t('clockFormat'), [[true, t('h24')], [false, t('h12')]], cur('clock_24h') !== false,
+    function (v) { setVal('clock_24h', v); render(); }, 'c24-'), h('p', { class: 'note' }, t('clockSettingNote'))));
+  if (saved('clock_interval') !== undefined) out.push(lbl(t('clockRefresh')), clockRefreshCard());
+  if (saved('quiet_enabled') !== undefined) out.push(lbl(t('night')), nightCard());
+  return out;
+}
+function screenEditor() {
+  var out = [];
   out.push(structStrip());
   if (S.lay.classic) out.push(lbl(t('showOnClassic')), showList());
   else {
@@ -1241,11 +1279,6 @@ function screenTab() {
     out.push(lbl(t('statusBar')), card(switchRow(t('sbOnTop'), t('sbSub'), S.lay.statusBar,
       function () { S.lay.statusBar = !S.lay.statusBar; layChanged(); }, 'sb')));
   }
-  out.push(lbl(t('clock')), card(seg(t('clockFormat'), [[true, t('h24')], [false, t('h12')]], cur('clock_24h') !== false,
-    function (v) { setVal('clock_24h', v); render(); }, 'c24-'), h('p', { class: 'note' }, t('clockSettingNote'))));
-  if (saved('clock_interval') !== undefined) out.push(lbl(t('clockRefresh')), clockRefreshCard());
-  if (saved('quiet_enabled') !== undefined) out.push(lbl(t('night')), nightCard());
-  if (saved('screen_count') !== undefined) out.push(lbl(t('scrTitle')), screensCard());
   return out;
 }
 
@@ -1273,52 +1306,59 @@ function clockRefreshCard() {
     estimatesStale() ? h('p', { class: 'note' }, t('estStale')) : null,
     P.estimateNote ? h('p', { class: 'note' }, P.estimateNote) : null);
 }
-// Stage 8 part C: up to 4 screens; a tap shows the next one, a time window shows one by the clock.
-var SCR_TPL = ['planner', 'minimal', 'technical', 'personal', 'classic'];
+// Build 90: up to 4 screens, each with its own layout, name and time window; the editor below edits
+// the selected one. A tap shows the next screen (it stays until the next tap or window change).
 function scrArr(k, n, d) { var a = (cur(k) || []).slice(); while (a.length < n) a.push(d); return a; }
-function screensCard() {
-  var n = cur('screen_count') || 1, lays = scrArr('screen_layouts', 3, ''), wins = scrArr('screen_windows', 4, '');
-  var out = [h('p', null, t('scrExpl')),
-    seg(t('scrTitle'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], n, function (v) { setVal('screen_count', v); render(); }, 'sc-'),
-    errLine('screen_count')];
-  if (n < 2) return card(out);
-  out.push(h('p', { class: 'note' }, t('scrTap')),
-    seg(t('scrTap'), [[2, '2 min'], [5, '5 min'], [10, '10 min']], cur('screen_tap') || 5, function (v) { setVal('screen_tap', v); render(); }, 'st-'));
-  function winField(i) {
-    var w = (wins[i] || '').split('-'), a = h('input', { type: 'time', value: w[0] || '', 'data-f': 'in:sw' + i }),
-      b = h('input', { type: 'time', value: w[1] || '', 'data-f': 'in:sw' + i + 'b' });
-    function upd() { var x = scrArr('screen_windows', 4, ''); x[i] = a.value && b.value ? a.value + '-' + b.value : ''; setVal('screen_windows', x); }
-    a.addEventListener('change', upd); b.addEventListener('change', upd);
-    return h('div', { class: 'grid3', style: 'grid-template-columns:1fr 1fr' }, a, b);
-  }
-  for (var i = 0; i < n; i++) (function (i) {
-    out.push(h('p', { class: 'big' }, t('scrN', { n: i + 1 })));
-    if (i === 0) out.push(h('p', { class: 'note' }, t('scrFirst')));
-    else {
-      var v = lays[i - 1] || 'planner', isBoxes = v.indexOf('v1;') === 0;
-      var sel = h('select', { 'data-f': 'in:sl' + i, onchange: function () {
-        var x = scrArr('screen_layouts', 3, '');
-        x[i - 1] = sel.value === 'copy' ? boxString() : sel.value;
-        setVal('screen_layouts', x); render();
-      } }, SCR_TPL.map(function (k) { return h('option', { value: k, selected: k === v }, k.charAt(0).toUpperCase() + k.slice(1)); })
-        .concat([h('option', { value: isBoxes ? v : 'copy', selected: isBoxes }, t(isBoxes ? 'scrOwn' : 'scrCopy')),
-          h('option', { value: 'sleep', selected: v === 'sleep' }, t('sleepScreen'))]));
-      out.push(sel);
-    }
-    out.push(h('p', { class: 'note' }, t('scrWindow')), winField(i));
-  })(i);
-  out.push(errLine('screen_windows'), btn(t('scrPreset'), function () {
-    setVal('screen_count', 3);
-    setVal('screen_layouts', ['v1;sb1;0,0,2,1,clock;2,0,2,1,weather;0,1,4,2,agenda', 'sleep', '']);
-    setVal('screen_windows', ['', '06:00-09:00', '22:00-06:00', '']);
-    render();
-  }, 'wide'));
-  return card(out);
+function scrName(i) { return scrArr('screen_names', 4, '')[i] || t('scrN', { n: i + 1 }); }
+function selectScreen(i) { S.scr = i; S.lay = S.lays[i]; S.sel = 0; if (S.preview && S.preview.url) URL.revokeObjectURL(S.preview.url); S.preview = null; render(); }
+function removeScreen(i) {
+  var n = cur('screen_count') || 1, names = scrArr('screen_names', 4, ''), wins = scrArr('screen_windows', 4, '');
+  S.lays.splice(i, 1); S.lays.push(layFrom({}));
+  names.splice(i, 1); names.push(''); wins.splice(i, 1); wins.push('');
+  setVal('screen_count', n - 1); setVal('screen_names', names); setVal('screen_windows', wins);
+  syncScreens();
+  selectScreen(Math.max(0, i - 1));
 }
-// The editor's boxes as the device stores them ("v1;sb1;c,r,w,h,widget;...").
-function boxString() {
-  var b = layoutBody();
-  return 'v1;sb' + (b.statusBar ? 1 : 0) + ';' + (b.boxes || []).map(function (x) { return [x.c, x.r, x.w, x.h, x.widget].join(','); }).join(';');
+function screenBar() {
+  var n = cur('screen_count') || 1, i = S.scr;
+  var tabs = [];
+  for (var k = 0; k < n; k++) tabs.push([k, (k + 1) + ' · ' + scrName(k)]);
+  var out = [lbl(t('scrTitle')), h('div', { class: 'card' },
+    seg(t('scrTitle'), tabs, i, selectScreen, 'sc-'),
+    n < 4 ? btn(t('scrAdd'), function () { setVal('screen_count', n + 1); syncScreens(); selectScreen(n); }, 'sm', { 'data-f': 'sc-add' }) : null,
+    n === 1 ? h('p', { class: 'note' }, t('scrExpl')) : null)];
+  if (n === 1) return out;
+  var names = scrArr('screen_names', 4, ''), wins = scrArr('screen_windows', 4, ''), w = (wins[i] || '').split('-');
+  var name = h('input', { type: 'text', value: names[i] || '', placeholder: t('scrN', { n: i + 1 }), maxlength: 20, autocapitalize: 'words', 'data-f': 'in:screen_names.' + i });
+  name.addEventListener('input', function () { var a = scrArr('screen_names', 4, ''); a[i] = name.value; setVal('screen_names', a); });
+  var from = h('input', { type: 'time', value: w[0] || '', 'data-f': 'in:sw' + i }), until = h('input', { type: 'time', value: w[1] || '', 'data-f': 'in:sw' + i + 'b' });
+  function upd() { var x = scrArr('screen_windows', 4, ''); x[i] = from.value && until.value ? from.value + '-' + until.value : ''; setVal('screen_windows', x); }
+  from.addEventListener('change', upd); until.addEventListener('change', upd);
+  var parts = [fieldBox('screen_names.' + i, t('scrName'), name),
+    h('div', { class: 'grid3', style: 'grid-template-columns:1fr 1fr' }, fieldBox('sw' + i, t('from'), from), fieldBox('sw' + i + 'b', t('until'), until)),
+    h('p', { class: 'note' }, i === 0 ? t('scrFirstWin') : t('scrWindow')), errLine('screen_windows')];
+  if (i > 0) {
+    parts.push(seg(t('scrKind'), [[false, t('scrKindLayout')], [true, t('scrKindPrivacy')]], !!S.lay.privacy, function (v) {
+      S.lay.privacy = v;
+      if (!v && !S.lay.classic && !S.lay.boxes.length) S.lay.boxes = Layout.fromStructure(Layout.GENERIC[0], widgetList());
+      syncScreens(); layChanged();
+    }, 'sk-'), btn(t('scrRemove', { n: i + 1 }), function () { removeScreen(i); }, 'sm', { 'data-f': 'sc-rm' }));
+  }
+  parts.push(btn(t('scrPreset'), applyScreenPreset, 'wide', { 'data-f': 'sc-preset' }));
+  out.push(h('div', { class: 'card', style: 'margin-top:10px' }, parts));
+  return out;
+}
+// "Morgens" (clock, weather, agenda, 06:00-09:00) and "Privat" (by a tap): screens 2 and 3.
+function applyScreenPreset() {
+  var morning = layFrom({ template: 'custom', statusBar: true, boxes: [{ c: 0, r: 0, w: 2, h: 1, widget: 'clock' },
+    { c: 2, r: 0, w: 2, h: 1, widget: 'weather' }, { c: 0, r: 1, w: 4, h: 2, widget: 'agenda' }] });
+  S.lays[1] = morning; S.lays[2] = layFrom({ privacy: true });
+  var names = scrArr('screen_names', 4, ''), wins = scrArr('screen_windows', 4, '');
+  names[1] = t('presetMorning'); names[2] = t('presetPrivate'); wins[1] = '06:00-09:00'; wins[2] = '';
+  setVal('screen_count', Math.max(3, cur('screen_count') || 1)); setVal('screen_names', names); setVal('screen_windows', wins);
+  syncScreens();
+  toast(t('presetDone'));
+  selectScreen(1);
 }
 function nightCard() {
   var P = power(), on = !!cur('quiet_enabled'), out = [];

@@ -13,6 +13,7 @@
 
 #include "../core/CivilDate.h"
 #include "ServiceData.h"
+#include "../i18n/Strings.h"
 
 namespace svc {
 
@@ -137,9 +138,18 @@ inline int readPlaces(JsonVariantConst doc, PlaceResult* out, int max) {
 }
 
 // The daily forecast (weather_code, temperature_2m_max / _min); at most max days.
+// "2026-11-30T07:59" -> minutes of the day; -1 when it isn't a time.
+inline int16_t minuteOf(const char* iso) {
+  const char* t = iso ? std::strchr(iso, 'T') : nullptr;
+  int h, m;
+  if (!t || std::sscanf(t + 1, "%d:%d", &h, &m) != 2) return -1;
+  return static_cast<int16_t>(h * 60 + m);
+}
+
 inline int readForecast(JsonVariantConst doc, WeatherDay* out, int max) {
-  JsonArrayConst codes = doc["daily"]["weather_code"], tmax = doc["daily"]["temperature_2m_max"],
-                 tmin = doc["daily"]["temperature_2m_min"];
+  JsonVariantConst d = doc["daily"];
+  JsonArrayConst codes = d["weather_code"], tmax = d["temperature_2m_max"], tmin = d["temperature_2m_min"];
+  JsonArrayConst rain = d["precipitation_probability_max"], uv = d["uv_index_max"], rise = d["sunrise"], set = d["sunset"];
   int n = 0;
   for (size_t i = 0; i < codes.size() && n < max; i++) {
     WeatherDay& w = out[n++];
@@ -147,8 +157,47 @@ inline int readForecast(JsonVariantConst doc, WeatherDay* out, int max) {
     w.temp_max = tmax[i] | 0.0f;
     w.temp_min = tmin[i] | 0.0f;
     w.icon = weatherIcon(w.weather_code);
+    w.rainChance = rain[i].isNull() ? -1 : static_cast<int8_t>(rain[i] | 0);
+    w.uv = uv[i] | 0.0f;
+    w.sunrise = minuteOf(rise[i] | "");
+    w.sunset = minuteOf(set[i] | "");
   }
   return n;
+}
+
+// The weather now ("current"); false without it (now.valid false).
+inline bool readCurrent(JsonVariantConst doc, WeatherNow& now) {
+  now = WeatherNow{};
+  JsonVariantConst c = doc["current"];
+  if (c.isNull() || c["temperature_2m"].isNull()) return false;
+  now.temp = c["temperature_2m"] | 0.0f;
+  now.feels = c["apparent_temperature"] | now.temp;
+  now.dew = c["dew_point_2m"] | 0.0f;
+  now.wind = c["wind_speed_10m"] | 0.0f;
+  now.windDir = static_cast<int16_t>(c["wind_direction_10m"] | 0);
+  now.humidity = static_cast<int8_t>(c["relative_humidity_2m"] | 0);
+  now.cloud = static_cast<int8_t>(c["cloud_cover"] | 0);
+  now.code = c["weather_code"] | 0;
+  now.icon = weatherIcon(now.code);
+  now.valid = true;
+  return true;
+}
+
+// The condition in words (WMO code), as Open-Meteo documents the groups.
+inline i18n::S weatherText(int code) {
+  using i18n::S;
+  switch (code) {
+    case 0: return S::WxClear;
+    case 1: case 2: return S::WxPartly;
+    case 3: return S::WxCloudy;
+    case 45: case 48: return S::WxFog;
+    case 51: case 53: case 55: case 56: case 57: return S::WxDrizzle;
+    case 61: case 63: case 65: case 66: case 67: return S::WxRain;
+    case 71: case 73: case 75: case 77: case 85: case 86: return S::WxSnow;
+    case 80: case 81: case 82: return S::WxShowers;
+    case 95: case 96: case 99: return S::WxThunder;
+    default: return S::WxCloudy;
+  }
 }
 
 // ---- Stocks (Yahoo Finance chart API) ----

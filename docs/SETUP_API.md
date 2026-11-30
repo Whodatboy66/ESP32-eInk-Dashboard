@@ -108,8 +108,11 @@ its own password).
   the screen in the new language); another value than `"de"` / `"en"` is a field error under `lang`.
   The answer of that save is still in the old language. `lastUpdate` stays in the language it was
   written in. Place names from `/api/places` come in that language too ("Berlin, Deutschland").
-- **Screens (build 89, stage 8):** settings `screen_count` (1-4), `screen_tap` (2, 5 or 10 minutes),
-  `screen_layouts` (3 strings, screens 2-4: a template key, own boxes `"v1;..."`, or `"sleep"`),
+- **Screens (builds 89-90, stage 8):** settings `screen_count` (1-4), `screen_names` (4 strings, up to 20
+  characters), `screen_layouts` (3 strings, screens 2-4: a template key, own boxes `"v1;..."`, or
+  `"privacy"`; build 89's `"sleep"` reads as `"privacy"`); `screen_tap` is still accepted but unused (a
+  tapped screen stays). `/api/state` `screens`: screens 2-4 in the form of `layout` (`{"privacy": true}`
+  for a privacy screen); `/api/preview.bmp` takes `{"template": "privacy"}`.
   `screen_windows` (4 strings `"HH:MM-HH:MM"`, `""` = none; overlapping windows are a field error under
   `screen_windows`), `sleep_on` (bool: the night quiet hours show the sleep screen).
 - **Measured battery use (build 89):** `/api/diagnostics` `battery.measured` = `{"valid": true,

@@ -84,6 +84,7 @@ char screen_layout[3][CFG_LAYOUT_BOXES_MAX] = {};
 char screen_windows[CFG_SCREEN_WINDOWS_MAX] = "";
 bool sleep_on = false;
 int8_t screenShown = 0;
+char screen_names[4][CFG_SCREEN_NAME_MAX] = {};
 bool showPrintView() { return renderPrinting; }
 // The e-paper display of the screens that do their own refresh (setup, update): an 800 x 480
 // bitmap here; they draw on canvas(), which is the image being written.
@@ -138,15 +139,22 @@ static void writePbm(const GFXcanvas1& c, const char* path) {
 
 // ---- Sample data ----
 static void sampleData() {
-  const char* icons[] = {"0", "2", "61", "3"};
-  weather.count = 4;
-  for (int i = 0; i < 4; i++) {
+  // A week (stage 8: the store always holds 7 days and the weather now).
+  const int codes[7] = {2, 3, 61, 0, 80, 71, 2};
+  const int rain[7] = {0, 35, 80, 5, 60, 40, 10};
+  weather.count = 7;
+  for (int i = 0; i < 7; i++) {
     WeatherDay& d = weather.day[i];
-    d.temp_min = 2 + i;
-    d.temp_max = 9 + i;
-    d.weather_code = atoi(icons[i]);
+    d.temp_min = 2 + i % 3;
+    d.temp_max = 9 + i % 4;
+    d.weather_code = codes[i];
     d.icon = svc::weatherIcon(d.weather_code);
+    d.rainChance = rain[i];
+    d.uv = 1.6f;
+    d.sunrise = 7 * 60 + 59 + i;
+    d.sunset = 16 * 60 + 29 - i;
   }
+  weather.now = WeatherNow{true, 5.2f, 2.6f, 1.4f, 7.9f, 225, 79, 64, 2, svc::weatherIcon(2)};
   struct Ev { const char* title; int startH; int durH; bool allDay; };
   const Ev evs[] = {{"Dentist", 2, 1, false}, {"Team meeting", 5, 1, false},
                     {"Birthday Anna", 15, 24, true}, {"LH 400 FRA->JFK", 26, 8, false}};

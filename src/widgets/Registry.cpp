@@ -139,22 +139,15 @@ layouts::Result loadLayout() {
   return loadLayoutFrom(layout_template, layout_boxes, widget_show_mask);
 }
 
-bool screenIsSleep = false;
-
 // Stage 8 part C: screen 0 is the configured layout; screens 1-3 a template key, own boxes ("v1;...")
-// or "sleep" (no boxes: the sleep screen is drawn instead).
+// or "privacy" (build 90; build 89's "sleep" reads as it): a large clock with the date and the weather,
+// no status bar, nothing personal (part D adds the picture of the day).
+const char* const PRIVACY_BOXES = "v1;sb0;0,0,4,2,clock;0,2,4,1,weather";
+
 layouts::Result loadScreen(int index) {
-  screenIsSleep = false;
   if (index <= 0 || index >= screen_count || index > 3) return loadLayout();
   const char* spec = screen_layout[index - 1];
-  if (!strcmp(spec, "sleep")) {
-    screenIsSleep = true;
-    layouts::Result r;
-    layoutCount = 0;
-    layoutBaseSignature = 0x51EE9u + (uint32_t)index;
-    layoutMerged = false;
-    return r;
-  }
+  if (!strcmp(spec, "privacy") || !strcmp(spec, "sleep")) return loadLayoutFrom("custom", PRIVACY_BOXES, widget_show_mask);
   if (!strncmp(spec, "v1;", 3)) return loadLayoutFrom("custom", spec, widget_show_mask);
   return loadLayoutFrom(spec[0] ? spec : layout_template, layout_boxes, widget_show_mask);
 }
