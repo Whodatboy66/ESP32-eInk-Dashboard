@@ -9,5 +9,3 @@ void tasksWidget(LayoutItem* item);
 void noteWidget(LayoutItem* item);
 void birthdaysWidget(LayoutItem* item);
 
-// Draws text cut to maxWidth pixels, with "…" when it was cut.
-void drawFittedString(int16_t x, int16_t y, int maxWidth, const char* text, uint16_t color);

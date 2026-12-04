@@ -114,10 +114,9 @@ h1, h2, h3, p { margin: 0; }
 .task { padding: 12px 0; border-top: 1px solid var(--sep); }
 .task:first-child { border-top: 0; padding-top: 0; }
 .task .row + .row { margin-top: 8px; }
-.task input[type="text"] { flex: 1; min-width: 0; }
+.task input[type="text"] { flex: 1; min-width: 0; min-height: 44px; border: var(--bw) solid var(--ink); border-radius: var(--rs); padding: 9px 11px; font-size: 16px; }
 .task select, .task input[type="date"] { min-height: 44px; border: var(--bw) solid var(--ink); border-radius: var(--rs); background: var(--s); padding: 6px 8px; font-size: 16px; }
 .task input[type="date"] { flex: 1; min-width: 0; }
-.task input[type="text"] { min-height: 44px; border: var(--bw) solid var(--ink); border-radius: var(--rs); padding: 9px 11px; font-size: 16px; }
 .task.done input[type="text"] { text-decoration: line-through; color: var(--mut); }
 .chk { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; padding: 0; }
 .chk span { width: 26px; height: 26px; border: var(--bw) solid var(--ink); border-radius: 4px; display: grid; place-items: center; font-weight: 800; font-size: 17px; }

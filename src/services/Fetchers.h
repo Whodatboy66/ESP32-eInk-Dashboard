@@ -5,8 +5,8 @@
 #include "../widgets/Widgets.h"
 #include "SchoolHolidays.h"
 
-// Weather of `weather_location` ("City", "City, CC" or "lat, lon"), as many days as `item` shows.
-bool fetchWeatherDirect(LayoutItem* item);
+// Weather of `weather_location` ("City", "City, CC" or "lat, lon"): the week and the values now.
+bool fetchWeatherDirect();
 // Quotes of `stock_symbols` ("SYMBOL" or "SYMBOL:Label", comma-separated). True if any was read;
 // `failed` gets the number of symbols without a quote.
 bool fetchStocksDirect(int* failed = nullptr);

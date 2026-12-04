@@ -137,11 +137,14 @@ inline void rgbOf(uint32_t rgba, int& r, int& g, int& b) {
   b = (rgba >> 8) & 0xFF;
 }
 
+// The relative luminance of a colour, 0 (black) to 1 (white).
+inline float luminance(int r, int g, int b) { return (0.2126f * r + 0.7152f * g + 0.0722f * b) / 255.0f; }
+
 // Dark colours filled, middle ones hatched, light ones an outline (by luminance).
 inline Swatch swatchFor(uint32_t rgba) {
   int r, g, b;
   rgbOf(rgba, r, g, b);
-  const float lum = (0.2126f * r + 0.7152f * g + 0.0722f * b) / 255.0f;
+  const float lum = luminance(r, g, b);
   return lum < 0.35f ? Swatch::Filled : lum < 0.7f ? Swatch::Hatched : Swatch::Empty;
 }
 
@@ -156,7 +159,7 @@ inline const char* colorName(uint32_t rgba, i18n::Lang lang) {
   const float sat = mx ? float(mx - mn) / mx : 0.0f, val = mx / 255.0f;
   S name;
   if (sat < 0.18f) {
-    const float lum = (0.2126f * r + 0.7152f * g + 0.0722f * b) / 255.0f;
+    const float lum = luminance(r, g, b);
     name = lum < 0.2f ? S::ColBlack : lum > 0.85f ? S::ColWhite : S::ColGrey;
   } else {
     const float d = float(mx - mn);

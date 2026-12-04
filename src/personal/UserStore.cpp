@@ -1,4 +1,5 @@
 #include "UserStore.h"
+#include "../core/RealTime.h"
 
 #include <Arduino.h>
 #include <LittleFS.h>
@@ -330,7 +331,7 @@ void eraseUserData() {
 
 personal::Date localToday() {
   time_t now = time(nullptr);
-  if (now < 1700000000) return personal::Date{};
+  if (now < REAL_TIME) return personal::Date{};
   struct tm lt;
   localtime_r(&now, &lt);
   return personal::Date{lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday};

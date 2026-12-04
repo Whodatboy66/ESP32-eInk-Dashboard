@@ -1,8 +1,9 @@
 #include "StatusBar.h"
 #include "StatusMarks.h"
-#include "Personal.h"
+#include "TextFit.h"
 #include "../core/Holidays.h"
 #include "../services/WifiService.h"
+#include "../core/RealTime.h"
 
 #include <time.h>
 
@@ -60,67 +61,35 @@ static void drawProblems(int16_t x, int16_t y, int16_t maxX) {
   }
 }
 
-void drawStatus(LayoutItem* item) {
+namespace {
 
-  float voltage = 0.0f;
-  char buf[40] = "";
-  // A full-width bar (grid layouts) starts with the date ("Fr 20. Nov" / "Fri 20 Nov"): the clock
-  // widget has no room for it below its digits. Classic keeps its own date in the agenda.
-  holidays::Holiday holiday;
+// Icons are drawn right-to-left in fixed 22px slots so they never overlap regardless of which
+// subset is active.
+constexpr int16_t ICON_STEP = 22;
+constexpr int16_t RIGHT_PAD = 4;
+constexpr int16_t WIFI_W = 24;  // the Wi-Fi bars (15 px) with gaps to the version and the battery
+
+// A full-width bar (grid layouts) starts with the date ("Fr 20. Nov" / "Fri 20 Nov"): the clock
+// widget has no room for it below its digits. Classic keeps its own date in the agenda. Also
+// whether today is a public holiday.
+bool statusDate(const LayoutItem* item, char* buf, size_t cap, holidays::Holiday& holiday) {
   bool isHoliday = false;
   if (item->Width >= 600) {
     time_t now = time(nullptr);
     struct tm lt;
-    if (now > 1700000000 && localtime_r(&now, &lt)) {
-      i18n::formatStatusDate(lt, ui_lang, buf, sizeof(buf));
+    if (now > REAL_TIME && localtime_r(&now, &lt)) {
+      i18n::formatStatusDate(lt, ui_lang, buf, cap);
       // Stage 7: a public holiday's name after the date ("Mi 6. Jan · Heilige Drei Könige").
       isHoliday = holidays_on && holidays::holidayOn(lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday,
                                                      holidays::parseState(holiday_state), &holiday);
     }
   }
-  // Right end: the battery icon and, right of it, the charge in percent (the voltage is in the log
-  // and Diagnostics); without a measured battery "USB" (the board runs on USB power).
-  char pct[12] = "";
-  if (hasBatteryPin()) {
-    voltage = batteryForDisplay();  // with Wi-Fi on (edit mode preview): the last reading without it
-    if (batteryReadingPlausible(voltage)) snprintf(pct, sizeof(pct), "%d %%", batteryPercent(voltage));
-    else snprintf(pct, sizeof(pct), "USB");
-  }
-  const int16_t pctW = pct[0] ? getSparseStringWidth(&epaperFont, pct) + 4 : 0;
+  return isHoliday;
+}
 
-  char versionBuf[48];
-  if (otaAvailBuild > FW_BUILD)  // notify only: a newer release waits for a double tap
-    snprintf(versionBuf, sizeof(versionBuf), tr(i18n::S::UpdateAvailable), FW_VERSION);
-  else
-    snprintf(versionBuf, sizeof(versionBuf), "v%s", FW_VERSION);
-
-  canvas().fillRect(item->PosX, item->PosY, item->Width, item->Height, GxEPD_WHITE);
-
-  int16_t leftX = item->PosX;
-  if (buf[0]) {
-    drawSparseString(&epaperFont, item->PosX, item->PosY + 16, buf, GxEPD_BLACK);
-    leftX += getSparseStringWidth(&epaperFont, buf) + 10;
-  }
-
-  // Icons are drawn right-to-left in fixed 22px slots so they never overlap
-  // regardless of which subset is active.
-  constexpr int16_t ICON_STEP = 22;
-  constexpr int16_t RIGHT_PAD = 4;
-
-  constexpr int16_t WIFI_W = 24;  // the Wi-Fi bars (15 px) with gaps to the version and the battery
-  const int bars = statusbar::signalBars(lastRssi, (problems & PROBLEM_WIFI) != 0);
-  int16_t iconReserve = RIGHT_PAD + pctW;
-  if (hasBatteryPin())                  iconReserve += ICON_STEP;
-  if (bars)                             iconReserve += WIFI_W;
-  if (isPrinting || previousIsPrinting) iconReserve += ICON_STEP;
-
-  int16_t versionWidth = getSparseStringWidth(&epaperFont, versionBuf);
-  int16_t versionX = item->PosX + item->Width - iconReserve - versionWidth;
-  int16_t minVersionX = item->PosX + (buf[0] ? getSparseStringWidth(&epaperFont, buf) + 8 : 0);
-  if (versionX < minVersionX) versionX = minVersionX;
-  drawSparseString(&epaperFont, versionX, item->PosY + 16, versionBuf, GxEPD_BLACK);
-  // Stage 8: one dot per screen left of the version, the shown one filled (holiday, note and problems
-  // stop before them).
+// Stage 8: one dot per screen left of the version, the shown one filled; returns the x left of them
+// (holiday, note and problems stop before them).
+int16_t drawScreenDots(const LayoutItem* item, int16_t versionX) {
   if (const int dotsW = screens::dotsWidth(screen_count)) {
     int dx = versionX - 12 - dotsW;
     for (int i = 0; i < screen_count; i++, dx += screens::DOT + screens::DOT_GAP) {
@@ -130,29 +99,11 @@ void drawStatus(LayoutItem* item) {
     }
     versionX -= dotsW + 12;
   }
+  return versionX;
+}
 
-  if (isHoliday && !problems) {  // a problem's sentence has priority over the holiday's name
-    int powerW = powerNote[0] ? getSparseStringWidth(&epaperFont, powerNote) : 0;
-    int space = statusbar::holidaySpace(leftX, powerW, versionX);
-    if (space) {
-      char name[64];
-      snprintf(name, sizeof(name), "· %s", tr(holiday.name));
-      int w = getSparseStringWidth(&epaperFont, name);
-      drawFittedString(leftX, item->PosY + 16, space, name, GxEPD_BLACK);
-      leftX += (w < space ? w : space) + 12;
-    }
-  }
-
-  // Power note (stage 6): "Nacht bis 06:00", "Akku-Sparen: alle 15 Min.", "Uhr alle 5 Min.".
-  powerNoteShown = textHash(powerNote);
-  if (powerNote[0] && leftX + getSparseStringWidth(&epaperFont, powerNote) < versionX - 8) {
-    drawSparseString(&epaperFont, leftX, item->PosY + 16, powerNote, GxEPD_BLACK);
-    leftX += getSparseStringWidth(&epaperFont, powerNote) + 12;
-  }
-
-  drawProblems(leftX, item->PosY + 16, versionX - 8);
-
-  // Right to left: percent, battery icon, printer icon.
+// Right to left: percent, battery icon, Wi-Fi bars, printer icon.
+void drawRightIcons(const LayoutItem* item, const char* pct, int16_t pctW, float voltage, int bars) {
   int16_t ix = item->PosX + item->Width - RIGHT_PAD;
   if (pct[0]) {
     ix -= pctW;
@@ -181,6 +132,73 @@ void drawStatus(LayoutItem* item) {
     ix -= ICON_STEP;
     drawSparseChar(&MDI_22_Sparse, ix, item->PosY + 16, MDI_PRINT_ON, GxEPD_BLACK);
   }
+}
+
+}  // namespace
+
+void drawStatus(LayoutItem* item) {
+  float voltage = 0.0f;
+  char buf[40] = "";
+  holidays::Holiday holiday;
+  const bool isHoliday = statusDate(item, buf, sizeof(buf), holiday);
+  // Right end: the battery icon and, right of it, the charge in percent (the voltage is in the log
+  // and Diagnostics); without a measured battery "USB" (the board runs on USB power).
+  char pct[12] = "";
+  if (hasBatteryPin()) {
+    voltage = batteryForDisplay();  // with Wi-Fi on (edit mode preview): the last reading without it
+    if (batteryReadingPlausible(voltage)) snprintf(pct, sizeof(pct), "%d %%", batteryPercent(voltage));
+    else snprintf(pct, sizeof(pct), "USB");
+  }
+  const int16_t pctW = pct[0] ? getSparseStringWidth(&epaperFont, pct) + 4 : 0;
+
+  char versionBuf[48];
+  if (otaAvailBuild > FW_BUILD)  // notify only: a newer release waits for a double tap
+    snprintf(versionBuf, sizeof(versionBuf), tr(i18n::S::UpdateAvailable), FW_VERSION);
+  else
+    snprintf(versionBuf, sizeof(versionBuf), "v%s", FW_VERSION);
+
+  canvas().fillRect(item->PosX, item->PosY, item->Width, item->Height, GxEPD_WHITE);
+
+  int16_t leftX = item->PosX;
+  if (buf[0]) {
+    drawSparseString(&epaperFont, item->PosX, item->PosY + 16, buf, GxEPD_BLACK);
+    leftX += getSparseStringWidth(&epaperFont, buf) + 10;
+  }
+
+  const int bars = statusbar::signalBars(lastRssi, (problems & PROBLEM_WIFI) != 0);
+  int16_t iconReserve = RIGHT_PAD + pctW;
+  if (hasBatteryPin())                  iconReserve += ICON_STEP;
+  if (bars)                             iconReserve += WIFI_W;
+  if (isPrinting || previousIsPrinting) iconReserve += ICON_STEP;
+
+  int16_t versionWidth = getSparseStringWidth(&epaperFont, versionBuf);
+  int16_t versionX = item->PosX + item->Width - iconReserve - versionWidth;
+  int16_t minVersionX = item->PosX + (buf[0] ? getSparseStringWidth(&epaperFont, buf) + 8 : 0);
+  if (versionX < minVersionX) versionX = minVersionX;
+  drawSparseString(&epaperFont, versionX, item->PosY + 16, versionBuf, GxEPD_BLACK);
+  versionX = drawScreenDots(item, versionX);
+
+  if (isHoliday && !problems) {  // a problem's sentence has priority over the holiday's name
+    int powerW = powerNote[0] ? getSparseStringWidth(&epaperFont, powerNote) : 0;
+    int space = statusbar::holidaySpace(leftX, powerW, versionX);
+    if (space) {
+      char name[64];
+      snprintf(name, sizeof(name), "· %s", tr(holiday.name));
+      int w = getSparseStringWidth(&epaperFont, name);
+      drawFittedString(leftX, item->PosY + 16, space, name, GxEPD_BLACK);
+      leftX += (w < space ? w : space) + 12;
+    }
+  }
+
+  // Power note (stage 6): "Nacht bis 06:00", "Akku-Sparen: alle 15 Min.", "Uhr alle 5 Min.".
+  powerNoteShown = textHash(powerNote);
+  if (powerNote[0] && leftX + getSparseStringWidth(&epaperFont, powerNote) < versionX - 8) {
+    drawSparseString(&epaperFont, leftX, item->PosY + 16, powerNote, GxEPD_BLACK);
+    leftX += getSparseStringWidth(&epaperFont, powerNote) + 12;
+  }
+
+  drawProblems(leftX, item->PosY + 16, versionX - 8);
+  drawRightIcons(item, pct, pctW, voltage, bars);
 }
 
 // Without a status bar (box layouts): a small black mark in the bottom-right corner, "! Weather +1",

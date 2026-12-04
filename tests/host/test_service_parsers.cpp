@@ -91,7 +91,7 @@ void test_stocks() {
                            "fiftyTwoWeekLow":80}}]}})");
   StockItem s{};
   CHECK(svc::readQuote(q, s));
-  CHECK(s.price > 98.1f && s.prevClose > 97.5f && s.dayLow < 96.2f && s.fiftyTwoWeekHigh > 100.9f);
+  CHECK(s.price > 98.1f && s.prevClose > 97.5f && s.dayLow < 96.2f && s.dayHigh > 99.0f);
   JsonDocument prevOnly = json(R"({"chart":{"result":[{"meta":{"regularMarketPrice":5,"previousClose":4}}]}})");
   CHECK(svc::readQuote(prevOnly, s) && s.prevClose > 3.9f);  // chartPreviousClose missing
   JsonDocument err = json(R"({"chart":{"result":null,"error":{"code":"Not Found"}}})");

@@ -1,6 +1,7 @@
 // The data widgets (stage 7b, own code): "Heute und morgen", stocks, weather, parcels, MakerWorld,
 // plus the layout table and the data globals (Widgets.h). Places and sizes as in the earlier builds.
 #include "Widgets.h"
+#include "../core/RealTime.h"
 
 #include <Preferences.h>
 #include <math.h>
@@ -17,7 +18,7 @@
 #include "WeatherLayout.h"
 #include "../services/ServiceParsers.h"
 #include "MonthView.h"
-#include "Personal.h"
+#include "TextFit.h"
 #include "PrinterLayout.h"
 #include "Registry.h"
 
@@ -33,6 +34,19 @@ RTC_DATA_ATTR TrackingItem tracking[MAX_TRACKING];
 RTC_DATA_ATTR int trackingCount = 0;
 
 namespace {
+
+constexpr int CLASSIC_DAY_W = 100;  // Classic's weather row: one day
+
+// The weekday (0 = Sunday) n days after now, taken at noon (no daylight saving edge).
+int weekdayIn(time_t now, int n) {
+  struct tm d;
+  localtime_r(&now, &d);
+  d.tm_mday += n;
+  d.tm_hour = 12;
+  d.tm_isdst = -1;
+  mktime(&d);
+  return d.tm_wday;
+}
 
 constexpr int16_t ICON_TEXT_GAP = 24;  // a plane icon, then the text
 
@@ -90,13 +104,13 @@ int drawEntry(const LayoutItem* item, const CalEventItem& ev, int y, time_t now)
     }
   }
   drawText(x, y, line);
-  if (flight && liveFlight.valid && ev.start == liveFlight.calStart && y + item->RowHeight <= item->PosY + item->Height) {
-    y += item->RowHeight;
+  if (flight && liveFlight.valid && ev.start == liveFlight.calStart && y + LIST_LINE_H <= item->PosY + item->Height) {
+    y += LIST_LINE_H;
     char status[96];
     flighttext::liveStatus(liveFlight, ui_lang, status, sizeof(status));
     drawText(x, y, status);
   }
-  return y + item->RowHeight;
+  return y + LIST_LINE_H;
 }
 
 const char* parcelStatus(int status) {
@@ -138,17 +152,10 @@ LayoutItem headed(const LayoutItem& item, const char* title) {
   return body;
 }
 
-void loadDefaultLayout() { loadLayout(); }  // the configured template or boxes (Registry.cpp)
-
-int findLayoutIndexByID(int id) {
-  for (int i = 0; i < layoutCount; i++)
-    if (layout[i].ID == id) return i;
-  return -1;
-}
-
 LayoutItem* getLayout(uint16_t id) {
-  int i = findLayoutIndexByID(id);
-  return i >= 0 ? &layout[i] : nullptr;
+  for (int i = 0; i < layoutCount; i++)
+    if (layout[i].ID == id) return &layout[i];
+  return nullptr;
 }
 
 void formatTimeRange(time_t start, time_t end, char* buf, size_t bufLen) {
@@ -184,7 +191,7 @@ void gCalWidget(LayoutItem* item) {
     snprintf(line, sizeof(line), "%s  %s", flight.title, countdown);
     drawPlaneIcon(item->PosX, y);
     drawText(item->PosX + ICON_TEXT_GAP, y, line);
-    y += item->RowHeight;
+    y += LIST_LINE_H;
     firstLine = false;
   }
 
@@ -195,7 +202,7 @@ void gCalWidget(LayoutItem* item) {
     localtime_r(&at, &lt);
     return personal::dayNumber(personal::Date{lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday});
   };
-  const bool clockSet = now > 1700000000;  // before NTP: no holidays (no "Neujahr" in 1970)
+  const bool clockSet = now > REAL_TIME;  // before NTP: no holidays (no "Neujahr" in 1970)
   const holidays::State state = (holidays_on && clockSet) ? holidays::parseState(holiday_state) : holidays::State::None;
   auto holidayOf = [&](long key, holidays::Holiday* h) {
     int hy, hm, hd;
@@ -216,20 +223,16 @@ void gCalWidget(LayoutItem* item) {
     if (y > bottom) break;
     int dy, dm, dd;
     civil::civilFromDays(days[d].key, dy, dm, dd);
-    struct tm t = {};
-    t.tm_year = dy - 1900;
-    t.tm_mon = dm - 1;
-    t.tm_mday = dd;
-    t.tm_wday = (civil::weekdayMonday0(days[d].key) + 1) % 7;  // tm: 0 = Sunday
+    const struct tm t = i18n::dateTm(dy, dm, dd, civil::weekdayMonday0(days[d].key));
     char header[40];
     i18n::formatDayHeader(t, ui_lang, header, sizeof(header));
     drawText(item->PosX, y, header);
-    y += item->RowHeight + 5;
+    y += LIST_LINE_H + 5;
     holidays::Holiday h;
     if (days[d].holiday && y <= bottom && holidayOf(days[d].key, &h)) {
       drawHolidayStar(item->PosX, y - 10);
       drawText(item->PosX + 14, y, tr(h.name));
-      y += item->RowHeight;
+      y += LIST_LINE_H;
     }
     for (int i = 0; i < ne && !full; i++) {
       if (evDays[i] != days[d].key) continue;
@@ -254,7 +257,7 @@ void stockWidget(LayoutItem* item) {
   // right-aligned, the day's range where there is room.
   const datacols::StockColumns c = datacols::stockColumns(item->Width);
   auto right = [](int xRight, int y, const char* s) { drawText(xRight - getSparseStringWidth(&epaperFont, s), y, s); };
-  int y = item->PosY + item->RowHeight;
+  int y = item->PosY + LIST_LINE_H;
   char buf[40];
   for (int i = 0; i < stockCount; i++) {
     const StockItem& s = stocks[i];
@@ -272,7 +275,7 @@ void stockWidget(LayoutItem* item) {
       i18n::localizeNumber(buf, ui_lang);
       drawText(item->PosX + c.rangeX, y, buf);
     }
-    y += item->RowHeight;
+    y += LIST_LINE_H;
   }
   drawStaleMark(item, Service::Stocks);
 }
@@ -286,20 +289,14 @@ static void weatherDaysClassic(LayoutItem* item) {
   const bool dayLabels = item->Height >= 125;
   const int y = dayLabels ? item->PosY + 85 + (item->Height - 119) / 2 : item->PosY + 63 + (item->Height - 105) / 2;
   const time_t now = time(nullptr);
-  int days = layouts::weatherDaysFor(item->Width, item->ColWidth);  // one per ColWidth
+  int days = layouts::weatherDaysFor(item->Width, CLASSIC_DAY_W);
   if (days > weather.count) days = weather.count;
   char buf[32];
   for (int i = 0; i < days; i++) {
     const WeatherDay& w = weather.day[i];
-    const int x = item->PosX + i * item->ColWidth, cx = x + 40;
-    if (dayLabels && now > 1700000000) {  // "Fr" / "Fri"; the first day is today
-      struct tm d;
-      localtime_r(&now, &d);
-      d.tm_mday += i;
-      d.tm_hour = 12;
-      d.tm_isdst = -1;
-      mktime(&d);
-      drawSparseStringCentered(&epaperFont, cx, y - 73, i18n::weekdayShort(d.tm_wday, ui_lang), GxEPD_BLACK);
+    const int x = item->PosX + i * CLASSIC_DAY_W, cx = x + 40;
+    if (dayLabels && now > REAL_TIME) {  // "Fr" / "Fri"; the first day is today
+      drawSparseStringCentered(&epaperFont, cx, y - 73, i18n::weekdayShort(weekdayIn(now, i), ui_lang), GxEPD_BLACK);
     }
     drawSparseChar(&MDI_80_Sparse, x, y, w.icon, GxEPD_BLACK);
     snprintf(buf, sizeof(buf), "%.0f° / %.0f°", w.temp_max, w.temp_min);
@@ -555,14 +552,9 @@ void drawWeatherDays(const LayoutItem* item, const wxlayout::Geometry& g) {
     const int i = k + g.firstDay;
     const WeatherDay& w = weather.day[i];
     const int cx = item->PosX + g.days.x + k * colW + colW / 2;
-    if (now > 1700000000) {
-      struct tm d;
-      localtime_r(&now, &d);
-      d.tm_mday += i;
-      d.tm_hour = 12;
-      d.tm_isdst = -1;
-      mktime(&d);
-      drawSparseStringCentered(&epaperFont, cx, top + 18, i ? i18n::weekdayShort(d.tm_wday, ui_lang) : tr(i18n::S::WxToday), GxEPD_BLACK);
+    if (now > REAL_TIME) {
+      drawSparseStringCentered(&epaperFont, cx, top + 18, i ? i18n::weekdayShort(weekdayIn(now, i), ui_lang) : tr(i18n::S::WxToday),
+                               GxEPD_BLACK);
     }
     drawSparseChar(&MDI_80_Sparse, cx - 40, top + 104, w.icon, GxEPD_BLACK);
     maxMin(w, buf, sizeof(buf));
@@ -624,7 +616,7 @@ void trackingWidget(LayoutItem* item) {
       const int etaW = getSparseStringWidth(&epaperFont, eta), endX = item->PosX + item->Width - 6 - etaW;
       drawText(endX > x ? endX : x, y, eta);
     }
-    y += item->RowHeight;
+    y += LIST_LINE_H;
   }
   drawStaleMark(item, Service::Tracking);
 }
@@ -649,7 +641,7 @@ void makerWorldWidget(LayoutItem* item) {
                {i18n::S::MwBoosts, makerworld.boosts}};
   const int half = item->Width / 2 - 4;  // stage 8: two columns from the box width
   for (int i = 0; i < 5; i++) {
-    int x = item->PosX + (i % 2) * (half + 4), y = item->PosY + 19 + (i / 2) * item->RowHeight;
+    int x = item->PosX + (i % 2) * (half + 4), y = item->PosY + 19 + (i / 2) * LIST_LINE_H;
     if (y > item->PosY + item->Height) break;
     char num[12];
     snprintf(num, sizeof(num), "%ld", stats[i].value);

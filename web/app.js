@@ -906,7 +906,7 @@ function pollBack() {
   });
 }
 // After POST /api/settings: `stay` true = the device comes back in the same mode (poll and
-// reload, same tab); false = setup ended, it shows the dashboard. Missing (older firmware): poll.
+// reload, same tab); false = setup ended, it shows the dashboard. No answer: poll.
 function restarting(r) {
   var home = S.state.device.mode === 'home';
   if (r && r.stay === false) {
@@ -1123,7 +1123,7 @@ function homeTab() {
   out.push(lbl(t('screen')), sketchEl(-1), h('p', { class: 'cap' }, layoutDirty() ? t('editedNotShown') : t('sketchCap')));
   var probs = (d.problems || []).slice();
   if (d.layoutFallback) {
-    var why = typeof d.layoutFallback === 'string' ? d.layoutFallback : (d.layoutFallback.text || d.layoutFallback.reason || '');
+    var why = d.layoutFallback;
     probs.unshift({ text: t('fallbackText', { why: why ? ': ' + why : '.' }), fix: t('fallbackFix') });
   }
   out.push(lbl(t('problems')));
@@ -1248,10 +1248,10 @@ function previewCard() {
     h('p', { class: 'note' }, t('previewNote')), close);
 }
 function screenTab() {
-  var out = saved('screen_count') !== undefined ? screenBar() : [];
+  var out = screenBar();
   if (S.lay.privacy) {  // nothing to edit: what it shows
     out.push(card(h('p', null, t('privacyExpl')),
-      saved('picture_on') !== undefined ? settingSwitch('picture_on', t('picTitle'), t('picSub')) : null));
+      settingSwitch('picture_on', t('picTitle'), t('picSub'))));
     if (S.preview) out.push(previewCard());
   } else {
     out.push(lbl(t('preview')), sketchEl(S.lay.classic ? -1 : S.sel));
@@ -1260,8 +1260,8 @@ function screenTab() {
   }
   out.push(lbl(t('clock')), card(seg(t('clockFormat'), [[true, t('h24')], [false, t('h12')]], cur('clock_24h') !== false,
     function (v) { setVal('clock_24h', v); render(); }, 'c24-'), h('p', { class: 'note' }, t('clockSettingNote'))));
-  if (saved('clock_interval') !== undefined) out.push(lbl(t('clockRefresh')), clockRefreshCard());
-  if (saved('quiet_enabled') !== undefined) out.push(lbl(t('night')), nightCard());
+  out.push(lbl(t('clockRefresh')), clockRefreshCard());
+  out.push(lbl(t('night')), nightCard());
   return out;
 }
 function screenEditor() {
@@ -1365,7 +1365,7 @@ function nightCard() {
       textField('quiet_from', t('from'), { type: 'time' }), textField('quiet_to', t('until'), { type: 'time' })));
   }
   out.push(h('p', { class: 'note' }, t('quietExpl', { t: cur('quiet_to') || '06:00' })));
-  if (saved('sleep_on') !== undefined) out.push(settingSwitch('sleep_on', t('sleepTitle'), t('sleepSub')));
+  out.push(settingSwitch('sleep_on', t('sleepTitle'), t('sleepSub')));
   if (P.daysWithQuietHours && P.daysWithoutQuietHours) {
     out.push(h('p', null, t('quietEffect', { a: P.daysWithQuietHours, b: P.daysWithoutQuietHours, s: has(S.draft, 'clock_interval') ? t('forSaved') : '' })));
   }
@@ -1535,7 +1535,7 @@ function intervalsCard() {
 function dataTab() {
   return [
     lbl(t('calendars')), card([0, 1, 2].map(function (i) {
-      return [calNameField(i), calendarField(i), monthSwitch(i), saved('ics_every') !== undefined ? calEverySeg(i) : null];
+      return [calNameField(i), calendarField(i), monthSwitch(i), calEverySeg(i)];
     }), h('p', { class: 'note' }, t('calNote'))),
     lbl(t('holidaysLbl')), holidaysCard(),
     lbl(t('weather')), card(placeField()),
@@ -1550,11 +1550,11 @@ function dataTab() {
       secretField('mqtt_pass', t('accessCode'), { pw: true, note: t('accessNote') }),
       textField('mqtt_port', t('port'), { num: true, im: 'numeric', ph: '8883' }),
       textField('makerworld_uid', t('f_makerworld_uid'), { im: 'numeric', note: t('mwNote') }),
-      saved('printer_idle') !== undefined && cur('makerworld_uid') ? [h('p', { class: 'note' }, t('idleView')),
+      cur('makerworld_uid') ? [h('p', { class: 'note' }, t('idleView')),
         seg(t('idleView'), [[0, t('idleMw')], [1, t('idlePrinter')]], cur('printer_idle') || 0,
           function (v) { setVal('printer_idle', v); render(); }, 'pi-')] : null,
-      saved('printer_merge') !== undefined ? printerMergeField() : null),
-    saved('interval_weather') !== undefined ? [lbl(t('ivTitle')), intervalsCard()] : null,
+      printerMergeField()),
+    lbl(t('ivTitle')), intervalsCard(),
     lbl(t('tasks')), tasksCard(),
     lbl(t('note')), noteCard(),
     lbl(t('birthdays')), birthdaysCard()
@@ -1615,8 +1615,8 @@ function deviceTab() {
       h('p', { class: 'note' }, t('chgWifiNote')),
       btn(t('chgWifiBtn'), changeWifi, 'wide', { 'data-f': 'chgwifi' })] : null),
     lbl(t('f_timezone')), card(tzField()),
-    saved('battery_mah') !== undefined ? [lbl(t('battery')), card(textField('battery_mah', t('batCapLabel'), { num: true, im: 'numeric', ph: '3000', max: 5,
-      note: t('batCapNote') }))] : null,
+    lbl(t('battery')), card(textField('battery_mah', t('batCapLabel'), { num: true, im: 'numeric', ph: '3000', max: 5,
+      note: t('batCapNote') })),
     lbl(t('updates')), card(
       settingSwitch('ota_auto', t('otaTitle'), t('otaSub')),
       h('div', null, h('p', { class: 'fl', style: 'font-weight:650;margin-bottom:6px' }, t('f_ota_beta')),

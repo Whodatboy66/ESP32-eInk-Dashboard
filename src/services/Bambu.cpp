@@ -69,7 +69,7 @@ bool showPrintView() {
   return isPrinting || (printFinishedAt != 0 && time(nullptr) - printFinishedAt < PRINT_FINISHED_HOLD_S);
 }
 
-bool fetchBambu(LayoutItem*) {
+bool fetchBambu() {
   DBGF("[Bambu] access code %s, serial %s, address %s:%d", mqtt_pass[0] ? "set" : "MISSING", mqtt_sn, mqtt_ip, mqtt_port);
   if (!mqtt_pass[0] || !mqtt_sn[0] || !mqtt_ip[0] || !mqtt_port) return false;
   previousIsPrinting = isPrinting;

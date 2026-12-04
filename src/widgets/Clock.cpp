@@ -13,12 +13,15 @@ static const SparseGFXfont* digitsFont(clockui::Digits d) {
 
 static int digitsWidth(clockui::Digits d, const char* text) { return getSparseStringWidth(digitsFont(d), text); }
 
-// The clock (stage 7, rebuilt in 7b): in its own time zone (Option), else the device's.
+void useDeviceTimezone() {
+  setenv("TZ", device_timezone[0] ? device_timezone : "UTC0", 1);
+  tzset();
+}
+
+// The clock (stage 7, rebuilt in 7b), in the device's time zone.
 void updateClock(LayoutItem* infoClock) {
   if (!infoClock) return;
-  const char* zone = infoClock->Option[0] ? infoClock->Option : device_timezone[0] ? device_timezone : "UTC0";
-  setenv("TZ", zone, 1);
-  tzset();
+  useDeviceTimezone();
   struct tm timeinfo;
   if (!getLocalTime(&timeinfo)) {
     DBG_ERROR("Clock: no time yet");

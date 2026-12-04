@@ -1,4 +1,5 @@
 #include "BatteryMonitor.h"
+#include "../core/RealTime.h"
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -55,7 +56,7 @@ RTC_NOINIT_ATTR QuietReading quiet;  // survives deep sleep and the restarts of 
 
 void batteryNoteQuiet(float volts) {
   time_t now = time(nullptr);
-  if (now < 1700000000) return;  // needs the clock for its age
+  if (now < REAL_TIME) return;  // needs the clock for its age
   quiet.volts = volts;
   quiet.at = now;
   quiet.magic = QUIET_MAGIC;

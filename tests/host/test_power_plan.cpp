@@ -28,7 +28,6 @@ static void test_modes() {
   in.minuteOfDay = 23 * 60 + 30;  // night
   p = decide(in);
   CHECK(p.mode == Mode::Night);
-  CHECK_EQ(p.nightMinutesLeft, 6 * 60 + 30);
   in.buttonWake = true;  // a tap at night shows the dashboard
   p = decide(in);
   CHECK(p.mode == Mode::Normal);

@@ -13,14 +13,10 @@
 
 #include "../../app.h"
 #include "../core/AppState.h"
-#include "../core/ConfigManager.h"
-#include "../core/Timezone.h"
-#include "../core/ConfigValidation.h"
 #include "../hardware/EpaperDriver.h"
 #include "../hardware/PinMapping.h"
 #include "../hardware/TouchController.h"
 #include "../update/OtaFlow.h"
-#include "../update/UpdatePolicy.h"
 #include "../services/TimeService.h"
 #include "../services/WifiService.h"
 #include "../ui/Canvas.h"
@@ -79,7 +75,6 @@ void setupScheduleRestartSameMode(uint32_t delayMs) {
   setupScheduleRestart(delayMs);
 }
 void setupScheduleDashboard() { dashboardPending = true; }
-const char* setupHostName() { return hostName; }
 
 static void randomText(char* out, size_t len, const char* alphabet) {
   size_t n = strlen(alphabet);
@@ -332,15 +327,6 @@ void startEditMode() {
   snprintf(host, sizeof(host), "%s.local", hostName);
   drawSetupScreenHome(host, ip.c_str(), loginCode);
   codeOnScreen = true;
-}
-
-
-int16_t readPinField(const String& name) {
-  if (!server.hasArg(name)) return PIN_UNASSIGNED;
-  String value = server.arg(name);
-  value.trim();
-  if (value.length() == 0) return PIN_UNASSIGNED;
-  return static_cast<int16_t>(value.toInt());
 }
 
 

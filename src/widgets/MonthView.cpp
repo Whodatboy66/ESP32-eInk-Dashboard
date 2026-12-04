@@ -4,6 +4,7 @@
 // public holiday: the same as a frame), ② the mark row (appointment dot, birthday cake), ③ the
 // school holiday line on the cell's bottom edge. What goes where is decided in MonthModel.h.
 #include "MonthView.h"
+#include "../core/RealTime.h"
 
 #include <time.h>
 
@@ -12,9 +13,7 @@
 #include "../personal/UserStore.h"
 #include "BirthdayText.h"
 #include "MonthModel.h"
-#include "Personal.h"
-
-int daysInMonth(int year, int month) { return personal::daysInMonth(year, month); }
+#include "TextFit.h"
 
 namespace {
 
@@ -42,16 +41,10 @@ void drawSymbol(Kind k, int x, int y) {
   else canvas().fillRect(x, y + 3, 9, 3, GxEPD_BLACK);  // school holidays: a short line
 }
 
-int textWidth(const char* s) { return getSparseStringWidth(&epaperFont, s); }
-
 // "Mi 6. Jan  Heilige Drei Könige", "Weihnachtsferien bis Sa 9. Jan", "So 17. Jan  Anna wird 60".
 // A birthday is shortened to maxW with its age kept ("Lennart K. (30)", BirthdayText.h).
 void highlightText(const Highlight& h, char* out, size_t cap, bool withDate, int maxW) {
-  std::tm t{};
-  t.tm_year = h.date.y - 1900;
-  t.tm_mon = h.date.m - 1;
-  t.tm_mday = h.date.d;
-  t.tm_wday = (personal::weekday(h.date) + 1) % 7;  // tm: 0 = Sunday
+  const std::tm t = i18n::dateTm(h.date.y, h.date.m, h.date.d, personal::weekday(h.date));
   char date[24];
   i18n::formatStatusDate(t, ui_lang, date, sizeof(date));
   char what[96];
@@ -172,11 +165,7 @@ void drawSide(const Inputs& in, int x, int y, int w, int h) {
   int n = month::highlights(in.today, in.state, in.school, in.lists, 3, list, cap);
   for (int i = 0; i < n; i++) {
     int top = y + 34 + i * entryH;
-    std::tm t{};
-    t.tm_year = list[i].date.y - 1900;
-    t.tm_mon = list[i].date.m - 1;
-    t.tm_mday = list[i].date.d;
-    t.tm_wday = (personal::weekday(list[i].date) + 1) % 7;
+    const std::tm t = i18n::dateTm(list[i].date.y, list[i].date.m, list[i].date.d, personal::weekday(list[i].date));
     char date[40], text[160];
     i18n::formatStatusDate(t, ui_lang, date, sizeof(date));
     if (list[i].kind == Kind::SchoolStart || list[i].kind == Kind::SchoolEnd) {
@@ -306,7 +295,7 @@ void drawCalendar(LayoutItem* item) {
   time_t now = time(nullptr);
   struct tm t;
   localtime_r(&now, &t);
-  if (now < 1700000000) return;  // clock not set yet: nothing sensible to draw
+  if (now < REAL_TIME) return;  // clock not set yet: nothing sensible to draw
   Inputs in = inputs(t);
   Geometry g = month::layoutFor(item->Width, item->Height);
   switch (g.design) {

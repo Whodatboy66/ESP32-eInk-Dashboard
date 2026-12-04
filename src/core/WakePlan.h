@@ -1,13 +1,13 @@
 #pragma once
 // What one wake does: which widgets fetch new data, which redraw from kept data, whether Wi-Fi
-// is needed. Extracted unchanged from setup() (build 66), so it can be tested on the PC
-// (tests/host/test_wake_plan.cpp). The wake cycle (App) gathers the inputs, runs the plan and does
-// the side effects (Wi-Fi, fetches, drawing).
+// is needed. Plain C++, tested on the PC (tests/host/test_wake_plan.cpp). The wake cycle (App.cpp)
+// gathers the inputs, runs the plan and does the side effects (Wi-Fi, fetches, drawing).
 //
 // Refresh intervals are in minutes. bootCount counts minutes: it advances by the wake interval
 // (stepMin: 1 normally, more with a slower clock or the battery saver, stage 6) at each wake; a widget
 // with refresh N fetches when bootCount is a multiple of N rounded up to a multiple of the interval.
-// bootCount is 0 after a button wake and every 1440 minutes (daily full refresh).
+// bootCount is 0 after a button wake (and whenever everything is loaded fresh) and every 1440
+// minutes (daily full refresh).
 #include <cstdint>
 #include <ctime>
 
@@ -66,8 +66,8 @@ struct WakeInputs {
   // Stage 8 (data store): weather, stocks, calendar and parcels are due by the age of their data
   // (serviceStates[].lastOk) against their own interval (minutes, settings), indexed by Service.
   time_t lastOk[SERVICE_COUNT] = {};
-  int intervalMin[SERVICE_COUNT] = {datastore::DEFAULT_WEATHER_MIN, datastore::DEFAULT_STOCKS_MIN,
-                                    datastore::DEFAULT_CALENDAR_MIN, datastore::DEFAULT_TRACKING_MIN};
+  int intervalMin[SERVICE_COUNT] = {datastore::DEFAULT_INTERVALS[0], datastore::DEFAULT_INTERVALS[1],
+                                    datastore::DEFAULT_INTERVALS[2], datastore::DEFAULT_INTERVALS[3]};
   // Everything fresh now: a tap with one screen, a layout change from the app, the morning after
   // the quiet hours (before stage 8: bootCount = 0 did this, so every full refresh downloaded).
   bool forceFetch = false;

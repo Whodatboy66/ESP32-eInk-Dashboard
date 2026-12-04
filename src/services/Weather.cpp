@@ -38,11 +38,10 @@ static bool resolveLocation(float& lat, float& lon) {
   return true;
 }
 
-bool fetchWeatherDirect(LayoutItem* item) {
+bool fetchWeatherDirect() {
   float lat, lon;
   if (!resolveLocation(lat, lon)) return false;
   // Stage 8: always the week and the current values (every design and screen draws from the store).
-  (void)item;
   const int days = MAXWEATHERDAYS;
   char url[480];
   snprintf(url, sizeof(url),

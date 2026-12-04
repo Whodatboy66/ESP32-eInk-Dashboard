@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
+#include "RealTime.h"
 
 namespace datastore {
 
@@ -15,7 +16,9 @@ constexpr uint16_t INTERVAL_CHOICES[] = {15, 30, 60, 120, 180, 360};
 // Defaults (spec): calendar 30, weather 60, stocks 30, parcels 2 h.
 constexpr uint16_t DEFAULT_CALENDAR_MIN = 30, DEFAULT_WEATHER_MIN = 60, DEFAULT_STOCKS_MIN = 30,
                    DEFAULT_TRACKING_MIN = 120;
-constexpr time_t REAL_TIME = 1700000000;  // before this the clock isn't set yet
+// The same in the Service order (ServiceState.h: weather, stocks, calendar, tracking), as data_interval.
+constexpr uint16_t DEFAULT_INTERVALS[4] = {DEFAULT_WEATHER_MIN, DEFAULT_STOCKS_MIN, DEFAULT_CALENDAR_MIN,
+                                           DEFAULT_TRACKING_MIN};
 
 inline bool validInterval(int minutes) {
   for (uint16_t c : INTERVAL_CHOICES)

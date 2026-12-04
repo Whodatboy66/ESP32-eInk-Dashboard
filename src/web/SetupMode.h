@@ -30,8 +30,6 @@ bool setupFromHotspot();
 // costs a second; after 5 a new code is shown, after 3 new codes edit mode ends. While the
 // dashboard covers the code (after a save), an attempt brings the code screen back.
 bool setupLogin(const char* code, String& cookie);
-// The address on the home network ("kitchen-display.local").
-const char* setupHostName();
 
 // Internet for the checks (calendar link, place search, Wi-Fi test): joins a network as a station
 // next to the hotspot. pass == nullptr: the saved password (same network). err gets the reason.

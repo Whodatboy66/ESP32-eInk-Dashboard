@@ -1,8 +1,8 @@
 #pragma once
 // The data the services fetch and the widgets draw (stage 7b, own code). Plain C++ (no Arduino), so
-// the parsers that fill it are tested on the PC (tests/host/test_service_parsers.cpp). The member
-// order of the structs kept in RTC memory (CalEvents, TrackingItem, LiveFlight) is the one of the
-// earlier builds.
+// the parsers that fill it are tested on the PC (tests/host/test_service_parsers.cpp). CalEvents,
+// TrackingItem and LiveFlight are kept in RTC memory between wakes (set up again at every restart,
+// so their layout may change from build to build).
 #include <cstdint>
 #include <ctime>
 
@@ -17,8 +17,6 @@ struct StockItem {
   float dayLow;
   float dayHigh;
   float prevClose;
-  float fiftyTwoWeekHigh;
-  float fiftyTwoWeekLow;
 };
 
 struct TrackingItem {
@@ -51,6 +49,9 @@ struct CalEventItem {
   bool allDay;
   uint8_t link;  // the calendar link it came from (0-2; stage 8: kept per link, CalendarLinks.h)
 };
+
+// Calendar entries by start: the agenda's order (equal starts keep their order of arrival).
+inline bool startsBefore(const CalEventItem& a, const CalEventItem& b) { return a.start < b.start; }
 
 struct CalEvents {
   int daysWithEvents[31];
@@ -94,7 +95,6 @@ struct MakerWorld {
   int prints;
   int collections;
   int boosts;
-  time_t lastUpdated;
   bool available;
 };
 

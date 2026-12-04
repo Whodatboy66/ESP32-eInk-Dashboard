@@ -14,7 +14,7 @@ RTC_DATA_ATTR bool redrawAll = false;        // an update screen covered the das
 uint32_t cpuFullMhz = 240;  // the board's default CPU clock, restored for Wi-Fi work
 
 // Kept in deep sleep (RTC memory).
-RTC_DATA_ATTR uint16_t bootCount = 0;          // minutes since the last restart, in wake steps (WakePlan.h)
+RTC_DATA_ATTR uint16_t bootCount = 0;          // minutes since the daily full refresh, in wake steps (WakePlan.h)
 RTC_DATA_ATTR bool pendingBambuRetry = false;  // one quick retry of the printer at the next wake
 RTC_DATA_ATTR time_t lastNtpSync = 0;
 RTC_DATA_ATTR uint8_t wifiFailures = 0;        // failed connections in a row: the wait grows (WakePlan.h)

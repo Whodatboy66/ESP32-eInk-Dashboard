@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "../core/Holidays.h"
+#include "../core/SortedInsert.h"
 #include "../personal/Birthdays.h"
 #include "../services/SchoolHolidays.h"
 
@@ -146,12 +147,7 @@ inline int highlights(const personal::Date& today, holidays::State state, const 
   auto key = [](const Highlight& h) { return personal::dayNumber(h.date) * 8 + static_cast<int>(h.kind); };
   int n = 0;
   auto add = [&](const Highlight& h) {
-    int pos = n;
-    while (pos > 0 && key(out[pos - 1]) > key(h)) pos--;
-    if (pos >= cap) return;
-    for (int j = (n < cap ? n : cap - 1); j > pos; j--) out[j] = out[j - 1];
-    out[pos] = h;
-    if (n < cap) n++;
+    n = sortedInsert(out, n, cap, h, [&](const Highlight& a, const Highlight& b) { return key(a) < key(b); });
   };
   auto dateOf = [](long dn) {
     int y, m, d;

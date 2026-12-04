@@ -14,8 +14,7 @@ struct WidgetInfo {
   const char* key;           // setup page / NVS ("weather")
   i18n::S name;              // shown in the setup app (tr())
   int layoutId;              // ID in the layout table (getLayout(), box:: in Widgets.h)
-  int rowHeight, colWidth;   // text line height / column width the drawing code uses
-  int refresh;               // refresh interval in wakes (minutes)
+  int refresh;               // minutes: LayoutItem::Refresh (the status bar, the printer's poll, the app's "old" note)
   i18n::S hint;              // what to set up when its settings are missing (box layouts, the app)
 };
 
@@ -28,6 +27,10 @@ extern MissingHint missingHints[layouts::WIDGET_COUNT];
 extern int missingHintCount;
 
 const WidgetInfo& widgetInfo(layouts::WidgetId id);
+// The widgets shown whatever is switched off: the status bar and the clock.
+inline uint16_t alwaysShown() {
+  return layouts::widgetBit(layouts::WidgetId::StatusBar) | layouts::widgetBit(layouts::WidgetId::Clock);
+}
 // Widgets whose setting is filled in (status bar, clock and month view always).
 uint16_t configuredWidgets();
 // Widgets shown: configured and switched on (status bar and clock always).

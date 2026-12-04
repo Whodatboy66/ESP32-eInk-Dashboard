@@ -161,10 +161,13 @@ test('validate: rules', () => {
   assert.ok(codes(Layout.validate({ boxes: thirteen }, W, GRID)).includes('count'));
   // empty widget values are fine
   assert.ok(Layout.validate({ boxes: [box(0, 0, 4, 3, '')] }, W, GRID).ok);
-  // errors carry a readable text and the box index
+  // errors carry their code, the box index and the values the app's translated text needs (no text:
+  // the app shows vText(code, p))
   const e = Layout.validate({ boxes: [box(0, 0, 1, 1, 'stocks'), box(1, 0, 3, 1), box(0, 1, 4, 2)] }, W, GRID).errors[0];
   assert.strictEqual(e.box, 0);
-  assert.match(e.text, /needs 2 × 1/);
+  assert.strictEqual(e.code, 'size');
+  assert.deepStrictEqual([e.p.minW, e.p.minH, e.p.w, e.p.h], [2, 1, 1, 1]);
+  assert.deepStrictEqual(Object.keys(e).sort(), ['box', 'code', 'p']);
 });
 
 test('validate: the caller\'s widget table and grid are used', () => {

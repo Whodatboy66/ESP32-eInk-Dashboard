@@ -5,7 +5,7 @@
 #include "../services/Picture.h"
 #include "../ui/Canvas.h"
 #include "../ui/SparseFont.h"
-#include "Personal.h"
+#include "TextFit.h"
 #include "Widgets.h"
 
 namespace {

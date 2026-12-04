@@ -307,7 +307,7 @@
       case 'POST /api/settings': { var r = applySettings(body); return json(r.status, r.body); }
       case 'POST /api/layout': {
         var v = Layout.validate(body.template === 'classic' ? { boxes: [{ c: 0, r: 0, w: 4, h: 3 }] } : body, state().widgets);
-        if (!v.ok) return json(400, { ok: false, error: v.errors[0].text });
+        if (!v.ok) return json(400, { ok: false, error: 'layout: ' + v.errors[0].code });
         layout = { template: body.template, statusBar: body.statusBar !== false, boxes: body.boxes || [], show: body.show || layout.show };
         return json(200, { ok: true });
       }

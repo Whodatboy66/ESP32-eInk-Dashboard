@@ -28,7 +28,7 @@ char mqtt_ip[CFG_MQTT_IP_MAX], mqtt_sn[CFG_MQTT_SN_MAX], mqtt_pass[CFG_MQTT_PASS
 uint16_t mqtt_port;
 char printer_name[CFG_PRINTER_NAME_MAX];
 char printer_merge[CFG_PRINTER_MERGE_MAX];
-uint8_t screen_count = 1, screen_tap = 5;
+uint8_t screen_count = 1;
 char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 char screen_windows[CFG_SCREEN_WINDOWS_MAX];
 bool sleep_on = false;
@@ -51,9 +51,11 @@ char holiday_state[4] = "";
 bool holidays_on = false, school_on = false;
 char school_url[CFG_ICS_URL_MAX] = "";
 uint8_t ics_month_mask = 0;
-uint16_t data_interval[4] = {datastore::DEFAULT_WEATHER_MIN, datastore::DEFAULT_STOCKS_MIN,
-                             datastore::DEFAULT_CALENDAR_MIN, datastore::DEFAULT_TRACKING_MIN};
+uint16_t data_interval[4] = {datastore::DEFAULT_INTERVALS[0], datastore::DEFAULT_INTERVALS[1],
+                             datastore::DEFAULT_INTERVALS[2], datastore::DEFAULT_INTERVALS[3]};
 static_assert(SERVICE_COUNT == 4, "data_interval: one per Service");
+// Their NVS keys, in the same order (stage 8).
+static const char* const INTERVAL_KEYS[4] = {"int_wx", "int_stk", "int_cal", "int_trk"};
 bool cal_birthdays = true;
 uint8_t user_content = 0;
 // Screen and power
@@ -128,15 +130,9 @@ void configLoad() {
   if (!validStateCode(holiday_state)) holiday_state[0] = '\0';
   holidays_on = preferences.getBool("hol_on", false);
   school_on = preferences.getBool("school_on", false);
-  // Stage 8: each data type's interval (absent on older devices: the defaults).
-  static const char* const INTERVAL_KEYS[4] = {"int_wx", "int_stk", "int_cal", "int_trk"};
-  static const uint16_t INTERVAL_DEFAULTS[4] = {datastore::DEFAULT_WEATHER_MIN, datastore::DEFAULT_STOCKS_MIN,
-                                                datastore::DEFAULT_CALENDAR_MIN, datastore::DEFAULT_TRACKING_MIN};
   printer_idle = preferences.getUChar("prn_idle", 0) ? 1 : 0;
   screen_count = preferences.getUChar("scr_n", 1);
   if (screen_count < 1 || screen_count > screens::MAX_SCREENS) screen_count = 1;
-  screen_tap = preferences.getUChar("scr_tap", 5);
-  if (screen_tap != 2 && screen_tap != 5 && screen_tap != 10) screen_tap = 5;
   sleep_on = preferences.getBool("sleep_on", false);
   picture_on = preferences.getBool("pic_on", true);
   const uint8_t every = preferences.getUChar("ics_every", 0);  // 2 bits per link
@@ -144,9 +140,10 @@ void configLoad() {
     ics_every[i] = (every >> (2 * i)) & 3;
     if (ics_every[i] > icslinks::EVERY_MORNING) ics_every[i] = icslinks::EVERY_CALENDAR;
   }
+  // Stage 8: each data type's interval (absent on older devices: the defaults).
   for (int i = 0; i < 4; i++)
-    data_interval[i] = (uint16_t)datastore::intervalOr(preferences.getUShort(INTERVAL_KEYS[i], INTERVAL_DEFAULTS[i]),
-                                                       INTERVAL_DEFAULTS[i]);
+    data_interval[i] = (uint16_t)datastore::intervalOr(
+        preferences.getUShort(INTERVAL_KEYS[i], datastore::DEFAULT_INTERVALS[i]), datastore::DEFAULT_INTERVALS[i]);
   ics_month_mask = preferences.getUChar("ics_mon", 0) & ((1 << ICS_MAX_FEEDS) - 1);
   cal_birthdays = preferences.getBool("cal_bday", true);
   user_content = preferences.getUChar("user_flags", 0);
@@ -241,13 +238,9 @@ void configSave() {
   preferences.putUChar("ics_every", every);
   preferences.putUChar("prn_idle", printer_idle);
   preferences.putUChar("scr_n", screen_count);
-  preferences.putUChar("scr_tap", screen_tap);
   preferences.putBool("sleep_on", sleep_on);
   preferences.putBool("pic_on", picture_on);
-  preferences.putUShort("int_wx", data_interval[0]);
-  preferences.putUShort("int_stk", data_interval[1]);
-  preferences.putUShort("int_cal", data_interval[2]);
-  preferences.putUShort("int_trk", data_interval[3]);
+  for (int i = 0; i < 4; i++) preferences.putUShort(INTERVAL_KEYS[i], data_interval[i]);
   preferences.putUChar("ics_mon", ics_month_mask);
   preferences.putBool("cal_bday", cal_birthdays);
   preferences.putString("pin_preset", pinPresetValue(activePinPreset));

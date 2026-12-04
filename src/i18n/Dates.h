@@ -8,6 +8,16 @@
 
 namespace i18n {
 
+// A calendar day as struct tm for formatStatusDate(): year, month 1-12, day, weekday with 0 = Monday.
+inline std::tm dateTm(int y, int m, int d, int weekdayMon0) {
+  std::tm t{};
+  t.tm_year = y - 1900;
+  t.tm_mon = m - 1;
+  t.tm_mday = d;
+  t.tm_wday = (weekdayMon0 + 1) % 7;  // tm: 0 = Sunday
+  return t;
+}
+
 namespace names {
 // Index: tm_wday (0 = Sunday) and tm_mon (0 = January).
 inline const char* const WEEKDAY_SHORT[2][7] = {{"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"},

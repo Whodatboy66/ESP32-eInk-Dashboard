@@ -56,8 +56,6 @@ enum class Lang : uint8_t { De, En };
   X(MwPrints,          "Drucke:",                          "Prints :") \
   X(MwCollections,     "Sammlungen:",                      "Collections :") \
   X(MwBoosts,          "Boosts:",                          "Boosts :") \
-  X(PrinterDone,       "F: %d%%",                          "C: %d%%") \
-  X(PrinterEmpty,      "LEER",                             "EMPTY") \
   X(PrinterSlotEmpty,  "Leer",                             "Empty") \
   X(PrinterOff,        "aus",                              "off") \
   X(PrinterMessage,    "Meldung",                          "Message") \
@@ -78,7 +76,6 @@ enum class Lang : uint8_t { De, En };
   X(WxDew,            "Taupunkt",                          "Dew point") \
   X(WxWind,           "Wind",                              "Wind") \
   X(WxUv,             "UV",                                "UV") \
-  X(WxRainChance,     "Regen",                             "Rain") \
   X(WxToday,          "Heute",                             "Today") \
   X(WxTomorrow,       "Morgen",                            "Tomorrow") \
   X(WxCloud,          "Wolken",                            "Clouds") \

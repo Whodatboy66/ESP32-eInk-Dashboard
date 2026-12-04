@@ -18,17 +18,16 @@ constexpr uint16_t CLOCK = 1, AGENDA = 2, STOCKS = 4, WEATHER = 8, TRACKING = 16
 }
 
 // Where a widget draws on the screen.
+constexpr int LIST_LINE_H = 22;  // a line of the list widgets (agenda, stocks, parcels, MakerWorld, personal)
+
 struct LayoutItem {
   int ID;          // the widget's layout id (Registry.h): 1 clock, 2 agenda, 256 month, ...
   int PosY;
   int PosX;
   int Width;
   int Height;
-  int RowHeight;   // line height of list widgets
-  int ColWidth;    // column width (weather: one day)
-  int Refresh;     // minutes between downloads of its data
-  char Option[64]; // the clock: a time zone (empty = the device's); the printer: its name
-  bool Active;
+  int Refresh;     // the widget table's minutes (Registry.cpp): the status bar's hour, the printer's
+                   // poll while printing; the data's own intervals are settings (DataStore.h)
   bool Grid;       // a box of the grid layouts (not Classic's pixel places): list widgets get a heading
 };
 
@@ -52,8 +51,6 @@ extern uint16_t bootCount;
 extern LayoutItem layout[MAXLAYOUTS];
 extern int layoutCount;
 LayoutItem* getLayout(uint16_t id);  // nullptr if the widget isn't on the screen
-int findLayoutIndexByID(int id);
-void loadDefaultLayout();
 
 // ---- Widgets ----
 void gCalWidget(LayoutItem*);  // "Heute und morgen"

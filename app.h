@@ -75,10 +75,11 @@ extern char layout_template[CFG_LAYOUT_MAX];     // "classic", "planner", ... or
 extern char layout_boxes[CFG_LAYOUT_BOXES_MAX];  // the own layout's boxes (stage 5)
 extern uint16_t widget_show_mask;                // the widgets switched on (layouts::widgetBit)
 // Stage 8 part C, several screens (src/core/Screens.h): screen 1 is the layout above; screens 2-4 a
-// ready-made template key ("planner"), own boxes ("v1;..."), or "sleep" (the sleep screen). Each a
-// time window "HH:MM-HH:MM" ("" = none), separated by ';' in screen_windows. A tap shows the next
-// screen for screen_tap minutes. screen_count 1 = one screen, as before stage 8.
-extern uint8_t screen_count, screen_tap;
+// ready-made template key ("planner"), own boxes ("v1;..."), or "privacy" (the privacy screen; build
+// 89's "sleep" reads as it). Each a time window "HH:MM-HH:MM" ("" = none), separated by ';' in
+// screen_windows. A tap shows the next screen; it stays until the next tap or a window starts or ends.
+// screen_count 1 = one screen, as before stage 8.
+extern uint8_t screen_count;
 extern char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 constexpr unsigned CFG_SCREEN_WINDOWS_MAX = 48;
 extern char screen_windows[CFG_SCREEN_WINDOWS_MAX];

@@ -17,6 +17,7 @@
 #include "SecureClient.h"
 #include "../core/AppState.h"
 #include "../core/Problems.h"
+#include "../core/SortedInsert.h"
 #include "../personal/UserStore.h"
 
 static_assert(ics::TITLE_MAX == CFG_CAL_TITLE_MAX, "calendar titles: the parser's and the widgets' size");
@@ -241,17 +242,13 @@ uint8_t readingLink = 0;  // the link being read (its entries carry it: CalEvent
 // "Heute und morgen": sorted by start, at most as many as fit.
 void addUpcoming(const ics::Event& ev, time_t s, time_t e) {
   const int cap = sizeof(cal.next24hEvents) / sizeof(cal.next24hEvents[0]);
-  int pos = cal.eventCount;
-  while (pos > 0 && cal.next24hEvents[pos - 1].start > s) pos--;
-  if (pos >= cap) return;
-  for (int i = (cal.eventCount < cap ? cal.eventCount : cap - 1); i > pos; i--) cal.next24hEvents[i] = cal.next24hEvents[i - 1];
-  CalEventItem& item = cal.next24hEvents[pos];
+  CalEventItem item = {};
   snprintf(item.title, sizeof(item.title), "%s", ev.summary);
   item.start = s;
   item.end = e;
   item.allDay = ev.allDay;
   item.link = readingLink;
-  if (cal.eventCount < cap) cal.eventCount++;
+  cal.eventCount = sortedInsert(cal.next24hEvents, cal.eventCount, cap, item, startsBefore);
 }
 
 // The month view: the days of this month an occurrence covers, from today on.

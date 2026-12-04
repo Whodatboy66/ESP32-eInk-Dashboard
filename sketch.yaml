@@ -4,8 +4,8 @@
 # arduino-cli ignores build properties in profiles, so compile flags go on the command line:
 # - The pin preset follows the board (configure.h). esp32 and esp32_waveshare are the same board,
 #   so esp32_waveshare needs --build-property "compiler.cpp.extra_flags=-DDEFAULT_PIN_PRESET_ESP32_WAVESHARE".
-# - PartitionScheme=custom (partitions.csv) leaves the size limit at the flash size: CI checks the
-#   real limits (app0 and the planned OTA slot), local builds don't.
+# - PartitionScheme=custom (partitions.csv) leaves the size limit at the flash size: CI and
+#   tools/dev/build_all.sh check the real limit (one OTA slot, 1,966,080 bytes), a plain local build doesn't.
 profiles:
   esp32:
     fqbn: esp32:esp32:esp32:PartitionScheme=custom

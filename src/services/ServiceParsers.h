@@ -12,6 +12,7 @@
 #include <ctime>
 
 #include "../core/CivilDate.h"
+#include "../core/SortedInsert.h"
 #include "ServiceData.h"
 #include "../i18n/Strings.h"
 
@@ -210,8 +211,6 @@ inline bool readQuote(JsonVariantConst doc, StockItem& s) {
   s.prevClose = m["chartPreviousClose"] | (m["previousClose"] | 0.0f);
   s.dayHigh = m["regularMarketDayHigh"] | 0.0f;
   s.dayLow = m["regularMarketDayLow"] | 0.0f;
-  s.fiftyTwoWeekHigh = m["fiftyTwoWeekHigh"] | 0.0f;
-  s.fiftyTwoWeekLow = m["fiftyTwoWeekLow"] | 0.0f;
   return true;
 }
 
@@ -241,12 +240,7 @@ inline int readParcels(JsonVariantConst doc, time_t now, TrackingItem* out, int 
     it.lastDate = parseIsoUtc(p["last_status_date"] | "");
     it.estDelivery = parseIsoUtc(p["est_delivery_date_to"] | (p["est_delivery_date_from"] | ""));
     if (parcelExpired(it, now)) continue;
-    int pos = n;
-    while (pos > 0 && parcelBefore(it, out[pos - 1])) pos--;
-    if (pos >= max) continue;
-    for (int i = (n < max ? n : max - 1); i > pos; i--) out[i] = out[i - 1];
-    out[pos] = it;
-    if (n < max) n++;
+    n = sortedInsert(out, n, max, it, parcelBefore);
   }
   if (seen) *seen = all;
   return n;

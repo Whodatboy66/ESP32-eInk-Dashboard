@@ -27,7 +27,7 @@ extern int8_t screenShown;            // stage 8: the screen on the display (0-3
 extern uint32_t cpuFullMhz;           // the board's default CPU clock, restored for Wi-Fi work
 
 // RTC memory: kept across deep sleep.
-extern uint16_t bootCount;            // wakes since the last full refresh cycle
+extern uint16_t bootCount;            // minutes since the daily full refresh (src/core/WakePlan.h)
 extern bool pendingBambuRetry;
 extern time_t lastNtpSync;
 // After a failed Wi-Fi connection wait before trying again, longer after each failure.

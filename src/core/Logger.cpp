@@ -1,4 +1,5 @@
 #include "Logger.h"
+#include "RealTime.h"
 
 #include <Arduino.h>
 #include <esp_attr.h>
@@ -37,7 +38,7 @@ constexpr size_t LOG_MAX = 16 * 1024;
 constexpr const char* BATTERY_FILE = "/battery.csv";
 constexpr int BATTERY_KEEP = 7 * 24;
 
-bool clockSet(time_t now) { return now > 1700000000; }
+bool clockSet(time_t now) { return now > REAL_TIME; }
 
 // "09:41:20 ", or "+12.345 s " before the clock is set. A date line first when the day changed.
 void linePrefix(char* out, size_t cap) {

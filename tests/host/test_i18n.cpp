@@ -226,8 +226,6 @@ void test_fits_on_screen() {
   // MakerWorld (stage 7b): a label, then its number right-aligned at the end of a 196 px half.
   for (S k : {S::MwLikes, S::MwDownloads, S::MwPrints, S::MwCollections, S::MwBoosts})
     fits(k, 196 - 8 - width("99999") - 8);
-  fits(S::PrinterDone, 72, 100);  // the bed temperature follows 75 px further
-  fits(S::PrinterEmpty, 60);
   fits(S::BdayToday, 92 - 10);  // birthday names start at 92 px; "Heute" in a black box (+6)
   fits(S::BdayTomorrow, 92 - 6);
   fits(S::BdayInDays, 92 - 6, 14);

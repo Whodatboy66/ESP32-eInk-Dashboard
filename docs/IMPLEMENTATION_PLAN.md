@@ -161,12 +161,14 @@ handed out. Every stage ends with a `FW_BUILD` bump, a line in [CHANGELOG.md](..
 on the device is decided in [DEVICE_TESTS.md](DEVICE_TESTS.md): each stage names its test block
 ("Confirmed by"), and the results are recorded there, not here.
 
-**Where we are (2026-11-23, build 80):** stages 0-5, stage 6 part 1 (clock interval, night quiet
+**Where we are (2026-12-04, build 92):** stages 0-5, stage 6 part 1 (clock interval, night quiet
 hours, battery saver), German / English ([plans/LOOK_AND_LANGUAGE.md](plans/LOOK_AND_LANGUAGE.md)
 part 1), stage 7 (new look, holidays, school holidays, calendar birthdays,
-[plans/STAGE7_NEW_LOOK.md](plans/STAGE7_NEW_LOOK.md)) and stage 7b (own code base, build 80,
-[plans/STAGE7B_OWN_CODE.md](plans/STAGE7B_OWN_CODE.md)) are implemented. Releases: build 70 (stable),
-76 and 78 (beta; 78 automatically on push), 79 and 80 (beta on push).
+[plans/STAGE7_NEW_LOOK.md](plans/STAGE7_NEW_LOOK.md)), stage 7b (own code base, build 80,
+[plans/STAGE7B_OWN_CODE.md](plans/STAGE7B_OWN_CODE.md)) and stage 8 (data store, printer box, several
+screens, sleep screen, picture of the day, builds 87-91) are implemented; build 92 is a tidy-up
+([plans/TIDY_UP_92.md](plans/TIDY_UP_92.md)). Releases: build 70 (stable), every build since 78 as a
+beta on push.
 Next: **the gift edition** (stages 7-11, planned 2026-11-23 for the Christmas handover, design:
 [plans/GIFT_EDITION.md](plans/GIFT_EDITION.md)): new look, several screens, profiles, gift mode, help,
 extras. The current build is already deliverable; these stages are improvements, each coming to the
@@ -331,23 +333,25 @@ fork network and gets the owner's licence.
 ### Stage 8: Data store and several screens (week 2, until 2026-12-07)
 Implementation plan: [plans/STAGE8_DATA_AND_SCREENS.md](plans/STAGE8_DATA_AND_SCREENS.md) (four parts, builds 87-90).
 
-- [ ] Data store: each service keeps its last result in RTC memory; screens draw from it; downloads
-  only when due
-- [ ] Refresh interval per data type (moved from stage 6)
-- [ ] Per calendar link: a name ("Familie", "Arbeit") and its own interval (the 2.9 MB work calendar
-  not at every refresh) (owner, 2026-11-25)
-- [ ] Printer box per box size: every AMS, filament per spool (brand, type, fill level, colour), the
+- [x] Data store: each service keeps its last result in RTC memory; screens draw from it; downloads
+  only when due (build 87)
+- [x] Refresh interval per data type (moved from stage 6) (build 87)
+- [x] Per calendar link: a name ("Familie", "Arbeit") and its own interval (the 2.9 MB work calendar
+  not at every refresh) (owner, 2026-11-25) (build 87)
+- [x] Printer box per box size: every AMS, filament per spool (brand, type, fill level, colour), the
   idle view, later the printer's messages; a look pass over stocks, parcels, weather, MakerWorld.
   Mockups first (brought forward from stage 10, owner 2026-11-25: "love the functionality, hate the looks")
-- [ ] Printer switched off (owner, 2026-11-25): no "not reachable" warning; its box merges into a neighbour
-  (automatic or chosen in the app) and comes back when the printer answers (a tap checks at once)
-- [ ] Several screens (opt-in, up to 4): time windows (opt-in), tap = next screen for 2 / 5 / 10 min,
-  hold 2 s = restart and refresh, screen dots in the status bar, presets in the app
-- [ ] Night sleep screen (opt-in, built-in graphic, "Schläft bis …", optional line for tomorrow)
-- [ ] Battery use measured by the device from its hourly readings (moved here from stage 10, owner
-  2026-11-30): Diagnostics shows "gemessen: x % pro Tag", the estimates are scaled by it
-- [ ] Picture of the day: GitHub Action (public-domain art + own folder), the device draws it without
-  storing it
+  (build 88)
+- [x] Printer switched off (owner, 2026-11-25): no "not reachable" warning; its box merges into a neighbour
+  (automatic or chosen in the app) and comes back when the printer answers (a tap checks at once) (build 88)
+- [x] Several screens (opt-in, up to 4): time windows (opt-in), tap = next screen (since build 90 it
+  stays until the next tap or a window), hold 2 s = restart and refresh, screen dots in the status bar,
+  own layouts per screen in the editor (builds 89-90)
+- [x] Night sleep screen (opt-in, built-in graphic, "Schläft bis …", optional line for tomorrow) (build 89)
+- [x] Battery use measured by the device from its hourly readings (moved here from stage 10, owner
+  2026-11-30): Diagnostics shows "gemessen: x % pro Tag", the estimates are scaled by it (build 89)
+- [x] Picture of the day: GitHub Action (public-domain art + own folder), the device draws it without
+  storing it (build 91)
 
 **Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) block 10.
 
@@ -367,14 +371,13 @@ Implementation plan: [plans/STAGE8_DATA_AND_SCREENS.md](plans/STAGE8_DATA_AND_SC
 - [ ] Waste collection box (town calendar link, icons, "Morgen: Gelbe Tonne" the evening before)
 - [ ] Countdown box (up to 3 entries)
 - [ ] **Estimates from measured values** (moved from stage 6): the cost model in `src/core/PowerPlan.h`
-  and `docs/POWER.md` from [DEVICE_TESTS.md](DEVICE_TESTS.md) block 8. First numbers (2026-11-20):
-  3 % in 13 hours, about 2-4 weeks per charge with every minute. No USB meter needed (owner,
-  2026-11-25): the device measures itself from its hourly battery readings over 2-3 days on battery
-  only; Diagnostics shows "gemessen: x % pro Tag ≈ y Tage" next to the estimate (block 8 rewritten
-  for that when built)
+  from the numbers of [DEVICE_TESTS.md](DEVICE_TESTS.md) block 8. First numbers (2026-11-20): 3 % in
+  13 hours, about 2-4 weeks per charge with every minute. The device measures itself since build 89
+  (stage 8, no USB meter needed): Diagnostics shows "gemessen: x % pro Tag ≈ y Tage" next to the
+  estimate; left here is the cost model itself
 - [ ] Experiment: setup app reachable on a charger (inferred from the battery voltage), beta first;
   to stable when reliable, otherwise to Later
-- [ ] Robustness points found so far; the old `/basic` page removed
+- [ ] Robustness points found so far
 
 **Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) blocks 8 and 12.
 

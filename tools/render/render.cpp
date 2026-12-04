@@ -1,11 +1,12 @@
 // Renders the dashboard on the PC into an image, with the firmware's own drawing code (src/widgets,
 // src/ui) drawing on an in-memory canvas (src/ui/Canvas.h). Sample data, fixed time.
 //
-//   tools/render/render.sh            -> docs/images/layouts/*.png (German)
+//   tools/render/render.sh            -> /tmp/eink-render/*.png, every case (German)
 //   tools/render/render.sh out en     -> out/*.png in English
 //   tools/render/render.sh out de screens -> also the setup, update and charge screens
+//   tools/render/render.sh --docs     -> only the pictures the docs show, into docs/images/layouts
 //
-// Used to check layouts before the device (stage 3) and, later, for the phone preview (stage 5).
+// Used to check layouts before the device and to compare a change's screens with the ones before.
 #include <Adafruit_GFX.h>
 
 #include <cstdarg>
@@ -18,6 +19,7 @@
 #include "src/widgets/Widgets.h"
 #include "src/widgets/MonthView.h"
 #include "src/core/AppState.h"
+#include "src/core/DataStore.h"
 #include "src/services/ServiceParsers.h"
 #include "src/personal/PersonalText.h"
 #include "src/core/PowerPlan.h"
@@ -54,7 +56,8 @@ char holiday_state[4] = "BY";
 bool holidays_on = true, school_on = true;
 char school_url[CFG_ICS_URL_MAX] = "";
 uint8_t ics_month_mask = 1;
-uint16_t data_interval[4] = {60, 30, 30, 120};
+uint16_t data_interval[4] = {datastore::DEFAULT_INTERVALS[0], datastore::DEFAULT_INTERVALS[1],
+                             datastore::DEFAULT_INTERVALS[2], datastore::DEFAULT_INTERVALS[3]};
 char ics_names[ICS_MAX_FEEDS][CFG_ICS_NAME_MAX] = {"Familie", "Arbeit", ""};
 uint8_t ics_every[ICS_MAX_FEEDS] = {0, 1, 0};
 bool cal_birthdays = true;
@@ -80,7 +83,7 @@ bool renderPrinting = false;  // the variants "printing" / "printer-idle" (stage
 bool printerOff = false;      // the variant "printer-off" (stage 8, B5)
 char printer_merge[CFG_PRINTER_MERGE_MAX] = "";
 uint8_t printer_idle = 0;
-uint8_t screen_count = 1, screen_tap = 5;
+uint8_t screen_count = 1;
 char screen_layout[3][CFG_LAYOUT_BOXES_MAX] = {};
 char screen_windows[CFG_SCREEN_WINDOWS_MAX] = "";
 bool sleep_on = false;
@@ -183,8 +186,6 @@ static void sampleData() {
     it.prevClose = s.prev;
     it.dayLow = s.p * 0.98f;
     it.dayHigh = s.p * 1.01f;
-    it.fiftyTwoWeekLow = s.p * 0.7f;
-    it.fiftyTwoWeekHigh = s.p * 1.2f;
   }
   trackingCount = 2;
   snprintf(tracking[0].trackNumber, sizeof(tracking[0].trackNumber), "%s", "JJD000390007712345678");
@@ -194,7 +195,7 @@ static void sampleData() {
   snprintf(tracking[1].trackNumber, sizeof(tracking[1].trackNumber), "%s", "1Z999AA10123456784");
   tracking[1].status = 5;
   tracking[1].lastDate = RENDER_TIME - 3600;
-  makerworld = MakerWorld{1240, 5230, 870, 310, 42, RENDER_TIME, true};
+  makerworld = MakerWorld{1240, 5230, 870, 310, 42, true};
   // Stage 7: Bavaria's Christmas school holidays 2026/27 (as the feed has them).
   schoolHolidays = school::SchoolList();
   schoolHolidays.count = 1;
@@ -352,7 +353,7 @@ int main(int argc, char** argv) {
   }
 
   // The full refresh of the wake cycle (src/core/App.cpp), everything due.
-  loadDefaultLayout();
+  loadLayout();
   canvas().fillScreen(GxEPD_WHITE);
   FullScreenParts parts;
   parts.printer = parts.weather = parts.agenda = parts.stocks = parts.month = parts.tracking = true;

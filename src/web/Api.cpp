@@ -2,6 +2,7 @@
 // data (stage 4), device actions. Served in setup mode (hotspot) and in edit mode on the home
 // network (session from the code on the screen).
 #include "Api.h"
+#include "../core/RealTime.h"
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -11,7 +12,6 @@
 #include <memory>
 #include <new>
 #include <WiFi.h>
-#include <new>
 
 #include "../../app.h"
 #include "../core/DataStore.h"
@@ -142,6 +142,18 @@ bool readJson(JsonDocument& doc) {
 }
 
 // ---------- state ----------
+// The time for the app: 0 while the clock isn't set.
+long appTime(time_t now) { return now > REAL_TIME ? (long)now : 0; }
+
+// The battery percent for the app (-1: no plausible reading): the last reading with Wi-Fi off (the
+// radio makes the voltage sag now), live if there's none within 3 hours. quietAt: that reading's time.
+int appBatteryPercent(bool& quiet, time_t& quietAt) {
+  float qv;
+  quiet = hasBatteryPin() && batteryQuiet(qv, quietAt, 3 * 3600);
+  if (quiet) return batteryReadingPlausible(qv) ? batteryPercent(qv) : -1;
+  return batteryPercentNow();
+}
+
 struct ProblemText {
   uint16_t flag;
   const char* key;
@@ -221,17 +233,12 @@ void handleState() {
   dev["variant"] = FW_VARIANT;
   dev["mode"] = setupKind == SetupKind::Home ? "home" : "ap";
   dev["firstRun"] = wifi_ssid[0] == '\0';
-  // The last reading with Wi-Fi off (the radio makes the voltage sag now); live if there's none.
   {
-    float qv;
+    bool quiet;
     time_t qat;
-    if (hasBatteryPin() && batteryQuiet(qv, qat, 3 * 3600)) {
-      dev["battery"] = batteryReadingPlausible(qv) ? batteryPercent(qv) : -1;
-      dev["batteryAt"] = (long)qat;
-    } else {
-      dev["battery"] = batteryPercentNow();
-      dev["batteryAt"] = nullptr;
-    }
+    dev["battery"] = appBatteryPercent(quiet, qat);
+    if (quiet) dev["batteryAt"] = (long)qat;
+    else dev["batteryAt"] = nullptr;
   }
   dev["usb"] = false;  // no USB detection yet (stage 6)
   JsonObject wifi = dev["wifi"].to<JsonObject>();
@@ -239,7 +246,7 @@ void handleState() {
   wifi["connected"] = setupOnline();
   wifi["rssi"] = setupOnline() ? WiFi.RSSI() : 0;
   time_t now = time(nullptr);
-  dev["time"] = now > 1700000000 ? (long)now : 0;
+  dev["time"] = appTime(now);
   JsonArray probs = dev["problems"].to<JsonArray>();
   for (const ProblemText& p : PROBLEM_TEXTS) {
     if (!(problems & p.flag)) continue;
@@ -303,7 +310,6 @@ void handleState() {
   s["printer_idle"] = printer_idle;    // stage 8: idle with a MakerWorld id: 0 = MakerWorld, 1 = the printer
   // Stage 8 part C: several screens and the night sleep screen.
   s["screen_count"] = screen_count;
-  s["screen_tap"] = screen_tap;
   s["sleep_on"] = sleep_on;
   s["picture_on"] = picture_on;  // part D: the privacy screen shows the picture of the day
   {
@@ -423,18 +429,14 @@ void handleState() {
   {
     // Setup / edit mode doesn't run the wake's power decision: the same decision for "now".
     power::Inputs pin;
-    time_t t = time(nullptr);
-    struct tm lt;
-    pin.minuteOfDay = (t > 1700000000 && localtime_r(&t, &lt)) ? lt.tm_hour * 60 + lt.tm_min : -1;
+    pin.minuteOfDay = localMinuteOfDay(time(nullptr));
     pin.clockInterval = clock_interval;
     pin.quietOn = quiet_on;
     pin.quietFrom = quiet_from;
     pin.quietTo = quiet_to;
-    float qv;
+    bool quiet;
     time_t qat;
-    pin.batteryPct = (hasBatteryPin() && batteryQuiet(qv, qat, 3 * 3600))
-                         ? (batteryReadingPlausible(qv) ? batteryPercent(qv) : -1)
-                         : batteryPercentNow();
+    pin.batteryPct = appBatteryPercent(quiet, qat);
     pin.usb = usbPowered();
     pin.buttonWake = true;  // the screen shows the dashboard now
     power::Plan pp = power::decide(pin);
@@ -529,37 +531,38 @@ void handleSettings() {
     }
     copyStr(out, cap, v.as<const char*>());
   };
+  // An array of names (screen_names, ics_names): each entry a string that fits, else an error
+  // under its field ("screen_names.1"); out holds the current names.
+  auto names = [&](const char* key, const char* const* fields, S label, auto& out) {
+    if (!o[key].is<JsonArrayConst>()) return;
+    JsonArrayConst arr = o[key].as<JsonArrayConst>();
+    constexpr int n = sizeof(out) / sizeof(out[0]);
+    constexpr size_t cap = sizeof(out[0]);
+    for (int i = 0; i < n && i < (int)arr.size(); i++) {
+      if (!arr[i].is<const char*>() || !fits(arr[i].as<const char*>(), cap)) {
+        char msg[80];
+        snprintf(msg, sizeof(msg), tr(S::FieldMaxChars), tr(label), (unsigned)(cap - 1));
+        fail(fields[i], msg);
+      } else {
+        copyStr(out[i], cap, arr[i].as<const char*>());
+      }
+    }
+  };
   plainText("device_name", name, sizeof(name), device_name, S::LabelName);
   plainText("wifi_ssid", ssid, sizeof(ssid), wifi_ssid, S::LabelWifiName);
   plainText("weather_loc", loc, sizeof(loc), weather_location, S::LabelPlace);
   plainText("mqtt_sn", mqttSn, sizeof(mqttSn), mqtt_sn, S::LabelSerial);
   plainText("printer_name", pname, sizeof(pname), printer_name, S::LabelPrinterName);
-  // Stage 8 part C: screens (count 1-4, tap 2 / 5 / 10 min, layouts, windows that don't overlap).
-  uint8_t scrCount = screen_count, scrTap = screen_tap;
+  // Stage 8 part C: screens (count 1-4, layouts, windows that don't overlap).
+  uint8_t scrCount = screen_count;
   char scrNames[4][CFG_SCREEN_NAME_MAX];
   for (int i = 0; i < 4; i++) copyStr(scrNames[i], sizeof(scrNames[i]), screen_names[i]);
-  if (o["screen_names"].is<JsonArrayConst>()) {
-    JsonArrayConst arr = o["screen_names"].as<JsonArrayConst>();
-    static const char* const NAME_KEYS[4] = {"screen_names.0", "screen_names.1", "screen_names.2", "screen_names.3"};
-    for (int i = 0; i < 4 && i < (int)arr.size(); i++) {
-      if (!arr[i].is<const char*>() || !fits(arr[i].as<const char*>(), CFG_SCREEN_NAME_MAX)) {
-        char msg[80];
-        snprintf(msg, sizeof(msg), tr(S::FieldMaxChars), tr(S::LabelName), (unsigned)(CFG_SCREEN_NAME_MAX - 1));
-        fail(NAME_KEYS[i], msg);
-      } else {
-        copyStr(scrNames[i], sizeof(scrNames[i]), arr[i].as<const char*>());
-      }
-    }
-  }
+  static const char* const SCREEN_NAME_FIELDS[4] = {"screen_names.0", "screen_names.1", "screen_names.2", "screen_names.3"};
+  names("screen_names", SCREEN_NAME_FIELDS, S::LabelName, scrNames);
   if (!o["screen_count"].isUnbound()) {
     const int v = o["screen_count"] | 0;
     if (v >= 1 && v <= screens::MAX_SCREENS) scrCount = (uint8_t)v;
     else fail("screen_count", tr(S::ErrScreens));
-  }
-  if (!o["screen_tap"].isUnbound()) {
-    const int v = o["screen_tap"] | 0;
-    if (v == 2 || v == 5 || v == 10) scrTap = (uint8_t)v;
-    else fail("screen_tap", tr(S::ErrScreens));
   }
   char scrLayouts[3][CFG_LAYOUT_BOXES_MAX];
   for (int i = 0; i < 3; i++) copyStr(scrLayouts[i], sizeof(scrLayouts[i]), screen_layout[i]);
@@ -641,13 +644,14 @@ void handleSettings() {
     fail("stocks", tr(S::ErrStocks));
 
   for (int i = 0; i < ICS_MAX_FEEDS; i++) copyStr(ics[i], sizeof(ics[i]), ics_urls[i]);
+  static const char* const ICS_FIELDS[ICS_MAX_FEEDS] = {"ics.0", "ics.1", "ics.2"};
   if (!o["ics"].isUnbound()) {
     JsonArrayConst arr = o["ics"].as<JsonArrayConst>();
     for (int i = 0; i < ICS_MAX_FEEDS && i < (int)arr.size(); i++) {
       SecretOp op = secretOp(arr[i]);
       if (op == SecretOp::Clear) ics[i][0] = '\0';
       else if (op == SecretOp::Set && !validateIcsUrl(arr[i].as<const char*>(), ics[i], sizeof(ics[i])))
-        fail(i == 0 ? "ics.0" : i == 1 ? "ics.1" : "ics.2", tr(S::ErrLink));
+        fail(ICS_FIELDS[i], tr(S::ErrLink));
     }
   }
   copyStr(bday, sizeof(bday), bday_url);
@@ -677,25 +681,15 @@ void handleSettings() {
     copyStr(icsNames[i], sizeof(icsNames[i]), ics_names[i]);
     icsEvery[i] = ics_every[i];
   }
-  static const char* const NAME_FIELDS[ICS_MAX_FEEDS] = {"ics_names.0", "ics_names.1", "ics_names.2"};
-  if (o["ics_names"].is<JsonArrayConst>()) {
-    JsonArrayConst arr = o["ics_names"].as<JsonArrayConst>();
-    for (int i = 0; i < ICS_MAX_FEEDS && i < (int)arr.size(); i++) {
-      if (!arr[i].is<const char*>() || !fits(arr[i].as<const char*>(), CFG_ICS_NAME_MAX)) {
-        char msg[80];
-        snprintf(msg, sizeof(msg), tr(S::FieldMaxChars), tr(S::LabelCalName), (unsigned)(CFG_ICS_NAME_MAX - 1));
-        fail(NAME_FIELDS[i], msg);
-      } else {
-        copyStr(icsNames[i], sizeof(icsNames[i]), arr[i].as<const char*>());
-      }
-    }
-  }
+  static const char* const ICS_NAME_FIELDS[ICS_MAX_FEEDS] = {"ics_names.0", "ics_names.1", "ics_names.2"};
+  names("ics_names", ICS_NAME_FIELDS, S::LabelCalName, icsNames);
+  static const char* const ICS_EVERY_FIELDS[ICS_MAX_FEEDS] = {"ics_every.0", "ics_every.1", "ics_every.2"};
   if (o["ics_every"].is<JsonArrayConst>()) {
     JsonArrayConst arr = o["ics_every"].as<JsonArrayConst>();
     for (int i = 0; i < ICS_MAX_FEEDS && i < (int)arr.size(); i++) {
       const int v = arr[i] | -1;
       if (v >= icslinks::EVERY_CALENDAR && v <= icslinks::EVERY_MORNING) icsEvery[i] = (uint8_t)v;
-      else fail(i == 0 ? "ics_every.0" : i == 1 ? "ics_every.1" : "ics_every.2", tr(S::ErrIcsEvery));
+      else fail(ICS_EVERY_FIELDS[i], tr(S::ErrIcsEvery));
     }
   }
   uint8_t monthMask = ics_month_mask;
@@ -783,7 +777,15 @@ void handleSettings() {
     return;
   }
 
-  // 2. Apply.
+  // 2. Apply. The switches: a bool sets it, anything else keeps it (the keys are the app's names).
+  const struct {
+    const char* key;
+    bool* target;
+  } SWITCHES[] = {{"sleep_on", &sleep_on},           {"picture_on", &picture_on}, {"holidays_on", &holidays_on},
+                  {"school_on", &school_on},         {"cal_birthdays", &cal_birthdays}, {"ota_auto", &otaAutoInstall},
+                  {"ota_beta", &otaBeta},            {"clock_24h", &clock_24h}, {"quiet_enabled", &quiet_on}};
+  for (const auto& sw : SWITCHES)
+    if (o[sw.key].is<bool>()) *sw.target = o[sw.key];
   copyStr(device_name, sizeof(device_name), name);
   if (ssid[0]) copyStr(wifi_ssid, sizeof(wifi_ssid), ssid);
   copyStr(weather_location, sizeof(weather_location), loc);
@@ -794,9 +796,6 @@ void handleSettings() {
   for (int i = 0; i < 3; i++) copyStr(screen_layout[i], sizeof(screen_layout[i]), scrLayouts[i]);
   screen_count = scrCount;
   for (int i = 0; i < 4; i++) copyStr(screen_names[i], sizeof(screen_names[i]), scrNames[i]);
-  screen_tap = scrTap;
-  if (o["sleep_on"].is<bool>()) sleep_on = o["sleep_on"];
-  if (o["picture_on"].is<bool>()) picture_on = o["picture_on"];
   if (o["printer_idle"].is<int>() && (o["printer_idle"].as<int>() == 0 || o["printer_idle"].as<int>() == 1))
     printer_idle = (uint8_t)o["printer_idle"].as<int>();
   copyStr(makerworld_uid, sizeof(makerworld_uid), mw);
@@ -811,9 +810,6 @@ void handleSettings() {
     copyStr(ics_names[i], sizeof(ics_names[i]), icsNames[i]);
     ics_every[i] = icsEvery[i];
   }
-  if (o["holidays_on"].is<bool>()) holidays_on = o["holidays_on"];
-  if (o["school_on"].is<bool>()) school_on = o["school_on"];
-  if (o["cal_birthdays"].is<bool>()) cal_birthdays = o["cal_birthdays"];
   copyStr(mqtt_ip, sizeof(mqtt_ip), mqttIp);
   mqtt_port = port;
   for (const SecretField& f : secrets) {
@@ -821,12 +817,8 @@ void handleSettings() {
     if (op == SecretOp::Clear) f.target[0] = '\0';
     else if (op == SecretOp::Set && o[f.key].as<const char*>()[0]) copyStr(f.target, f.cap, o[f.key].as<const char*>());
   }
-  if (o["ota_auto"].is<bool>()) otaAutoInstall = o["ota_auto"];
-  if (o["ota_beta"].is<bool>()) otaBeta = o["ota_beta"];
-  if (o["clock_24h"].is<bool>()) clock_24h = o["clock_24h"];
   clock_interval = (uint8_t)clockInt;
   for (int i = 0; i < 4; i++) data_interval[i] = intervals[i];
-  if (o["quiet_enabled"].is<bool>()) quiet_on = o["quiet_enabled"];
   quiet_from = (uint16_t)qFrom;
   quiet_to = (uint16_t)qTo;
   battery_mah = (uint16_t)batMah;
@@ -897,7 +889,7 @@ bool parseLayoutRequest(const JsonDocument& in, char* tpl, size_t tplCap, char* 
   }
   copyStr(tpl, tplCap, key);
   if (in["show"].is<JsonArrayConst>()) {
-    mask = layouts::widgetBit(WidgetId::StatusBar) | layouts::widgetBit(WidgetId::Clock);
+    mask = alwaysShown();
     for (JsonVariantConst v : in["show"].as<JsonArrayConst>()) {
       const char* wk = v | "";
       int id = layouts::widgetFromKey(wk, strlen(wk));
@@ -1251,7 +1243,7 @@ void handleDiagnostics() {
   if (!allow()) return;
   JsonDocument doc;
   time_t now = time(nullptr);
-  doc["time"] = now > 1700000000 ? (long)now : 0;
+  doc["time"] = appTime(now);
   doc["version"] = FW_VERSION;
   doc["bootCount"] = bootCount;
 

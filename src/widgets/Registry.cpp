@@ -12,21 +12,21 @@
 using layouts::WidgetId;
 
 namespace {
-// Indexed by WidgetId. Metrics and refresh as in the original fixed layout.
+// Indexed by WidgetId. Refresh in minutes, as in the original fixed layout.
 using i18n::S;
 const WidgetInfo WIDGETS[layouts::WIDGET_COUNT] = {
-    {WidgetId::StatusBar, layouts::WIDGET_KEYS[0], S::WStatusBar, box::STATUS, 0, 0, 60, NO_HINT},
-    {WidgetId::Clock, layouts::WIDGET_KEYS[1], S::WClock, box::CLOCK, 10, 10, 1, NO_HINT},
-    {WidgetId::Weather, layouts::WIDGET_KEYS[2], S::WWeather, box::WEATHER, 0, 100, 360, S::HintWeather},
-    {WidgetId::Agenda, layouts::WIDGET_KEYS[3], S::WAgenda, box::AGENDA, 22, 10, 60, S::HintAgenda},
-    {WidgetId::Month, layouts::WIDGET_KEYS[4], S::WMonth, box::MONTH, 28, 210, 60, NO_HINT},
-    {WidgetId::Stocks, layouts::WIDGET_KEYS[5], S::WStocks, box::STOCKS, 22, 10, 60, S::HintStocks},
-    {WidgetId::Tracking, layouts::WIDGET_KEYS[6], S::WTracking, box::TRACKING, 22, 0, 120, S::HintTracking},
-    {WidgetId::Printer, layouts::WIDGET_KEYS[7], S::WPrinter, box::PRINTER, 22, 70, 4, S::HintPrinter},
+    {WidgetId::StatusBar, layouts::WIDGET_KEYS[0], S::WStatusBar, box::STATUS, 60, NO_HINT},
+    {WidgetId::Clock, layouts::WIDGET_KEYS[1], S::WClock, box::CLOCK, 1, NO_HINT},
+    {WidgetId::Weather, layouts::WIDGET_KEYS[2], S::WWeather, box::WEATHER, 360, S::HintWeather},
+    {WidgetId::Agenda, layouts::WIDGET_KEYS[3], S::WAgenda, box::AGENDA, 60, S::HintAgenda},
+    {WidgetId::Month, layouts::WIDGET_KEYS[4], S::WMonth, box::MONTH, 60, NO_HINT},
+    {WidgetId::Stocks, layouts::WIDGET_KEYS[5], S::WStocks, box::STOCKS, 60, S::HintStocks},
+    {WidgetId::Tracking, layouts::WIDGET_KEYS[6], S::WTracking, box::TRACKING, 120, S::HintTracking},
+    {WidgetId::Printer, layouts::WIDGET_KEYS[7], S::WPrinter, box::PRINTER, 4, S::HintPrinter},
     // Personal widgets (stage 4): local data, drawn on full refreshes and when the date changes.
-    {WidgetId::Tasks, layouts::WIDGET_KEYS[8], S::WTasks, box::TASKS, 22, 0, 1440, S::HintTasks},
-    {WidgetId::Notes, layouts::WIDGET_KEYS[9], S::WNote, box::NOTE, 22, 0, 1440, S::HintNote},
-    {WidgetId::Birthdays, layouts::WIDGET_KEYS[10], S::WBirthdays, box::BIRTHDAYS, 22, 0, 1440, S::HintBirthdays},
+    {WidgetId::Tasks, layouts::WIDGET_KEYS[8], S::WTasks, box::TASKS, 1440, S::HintTasks},
+    {WidgetId::Notes, layouts::WIDGET_KEYS[9], S::WNote, box::NOTE, 1440, S::HintNote},
+    {WidgetId::Birthdays, layouts::WIDGET_KEYS[10], S::WBirthdays, box::BIRTHDAYS, 1440, S::HintBirthdays},
 };
 }  // namespace
 
@@ -35,7 +35,7 @@ const WidgetInfo& widgetInfo(WidgetId id) {
 }
 
 uint16_t configuredWidgets() {
-  uint16_t m = layouts::widgetBit(WidgetId::StatusBar) | layouts::widgetBit(WidgetId::Clock) | layouts::widgetBit(WidgetId::Month);
+  uint16_t m = alwaysShown() | layouts::widgetBit(WidgetId::Month);
   if (weather_location[0]) m |= layouts::widgetBit(WidgetId::Weather);
   if (hasIcsFeeds()) m |= layouts::widgetBit(WidgetId::Agenda);
   if (stock_symbols[0]) m |= layouts::widgetBit(WidgetId::Stocks);
@@ -49,8 +49,7 @@ uint16_t configuredWidgets() {
 }
 
 uint16_t enabledWidgets() {
-  uint16_t always = layouts::widgetBit(WidgetId::StatusBar) | layouts::widgetBit(WidgetId::Clock);
-  return configuredWidgets() & (widget_show_mask | always);
+  return configuredWidgets() & (widget_show_mask | alwaysShown());
 }
 
 uint32_t layoutBaseSignature = 0;
@@ -82,14 +81,8 @@ static void fillTable(const layouts::Result& r) {
       l.PosX += PAD_LEFT;
       l.Width -= PAD_LEFT;
     }
-    l.RowHeight = w.rowHeight;
-    l.ColWidth = w.colWidth;
     l.Refresh = w.refresh;
-    l.Active = true;
     l.Grid = r.items[i].grid;
-    // Clock Option left empty: updateClock() then uses the Timezone from the setup page.
-    if (r.items[i].id == WidgetId::Printer)
-      snprintf(l.Option, sizeof(l.Option), "%s", printer_name[0] ? printer_name : "Bambu");
   }
 }
 
@@ -110,13 +103,11 @@ layouts::Result loadLayoutFrom(const char* tpl, const char* boxes, uint16_t show
         missingHints[missingHintCount++] = MissingHint{id, layouts::boxRect(*b, box.statusBar)};
       }
     } else {
-      uint16_t always = layouts::widgetBit(WidgetId::StatusBar) | layouts::widgetBit(WidgetId::Clock);
-      r = layouts::buildLayout(layouts::classicTemplate(), configuredWidgets() & (showMask | always));
+      r = layouts::buildLayout(layouts::classicTemplate(), configuredWidgets() & (showMask | alwaysShown()));
       r.fellBack = true;
     }
   } else {
-    uint16_t always = layouts::widgetBit(WidgetId::StatusBar) | layouts::widgetBit(WidgetId::Clock);
-    r = layouts::buildLayout(layouts::templateByKey(tpl), configuredWidgets() & (showMask | always));
+    r = layouts::buildLayout(layouts::templateByKey(tpl), configuredWidgets() & (showMask | alwaysShown()));
   }
   layoutBaseSignature = layouts::signature(r);
   // Stage 8 (B5): a switched-off printer whose box would show the printer's own view gives the box to

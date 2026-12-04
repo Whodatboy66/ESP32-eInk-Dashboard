@@ -7,16 +7,16 @@
 #include "../ui/Canvas.h"
 #include "../ui/SparseFont.h"
 #include "BirthdayText.h"
+#include "TextFit.h"
 #include "Widgets.h"
 
 using namespace personal;
 
 namespace {
 
-constexpr int LINE_H = 22;     // text line height (as the agenda)
 constexpr int FIRST_LINE = 18; // baseline of the first line below the top
 
-int textWidth(const char* s, int len) {
+int spanWidth(const char* s, int len) {  // the width of the first len bytes of s
   char buf[256];
   if (len >= (int)sizeof(buf)) len = sizeof(buf) - 1;
   memcpy(buf, s, len);
@@ -24,49 +24,12 @@ int textWidth(const char* s, int len) {
   return getSparseStringWidth(&epaperFont, buf);
 }
 
-// Black box with white text (overdue date, "Today").
-int drawInverted(int16_t xRight, int16_t y, const char* text) {
-  int w = getSparseStringWidth(&epaperFont, text);
-  int x = xRight - w;
-  canvas().fillRect(x - 3, y - 15, w + 6, 19, GxEPD_BLACK);
-  drawSparseString(&epaperFont, x, y, text, GxEPD_WHITE);
-  return w + 6;
-}
-
 int linesThatFit(const LayoutItem* item) {
-  int n = (item->Height - FIRST_LINE + LINE_H - 4) / LINE_H;
+  int n = (item->Height - FIRST_LINE + LIST_LINE_H - 4) / LIST_LINE_H;
   return n < 1 ? 1 : n;
 }
 
 }  // namespace
-
-void drawFittedString(int16_t x, int16_t y, int maxWidth, const char* text, uint16_t color) {
-  if (maxWidth <= 0) return;
-  if (getSparseStringWidth(&epaperFont, text) <= maxWidth) {
-    drawSparseString(&epaperFont, x, y, text, color);
-    return;
-  }
-  static const char* const ELLIPSIS = "\xE2\x80\xA6";  // …
-  int ellW = getSparseStringWidth(&epaperFont, ELLIPSIS);
-  char buf[256];
-  size_t used = 0;
-  for (const char* p = text; *p;) {
-    int len;
-    utf8Decode(p, &len);
-    if (used + len + 4 >= sizeof(buf)) break;
-    memcpy(buf + used, p, len);
-    buf[used + len] = '\0';
-    if (getSparseStringWidth(&epaperFont, buf) + ellW > maxWidth) {
-      buf[used] = '\0';
-      break;
-    }
-    used += len;
-    p += len;
-  }
-  while (used && buf[used - 1] == ' ') buf[--used] = '\0';
-  strcat(buf, ELLIPSIS);
-  drawSparseString(&epaperFont, x, y, buf, color);
-}
 
 void tasksWidget(LayoutItem* item) {
   if (!item) return;
@@ -102,7 +65,7 @@ void tasksWidget(LayoutItem* item) {
       labelW += 8;
     }
     drawFittedString(x + 20, y, right - labelW - (x + 20), t.title, GxEPD_BLACK);
-    y += LINE_H;
+    y += LIST_LINE_H;
   }
   if (shown < open) {
     char more[24];
@@ -127,7 +90,7 @@ void noteWidget(LayoutItem* item) {
   int maxLines = linesThatFit(item);
   if (maxLines > MAX_LINES) maxLines = MAX_LINES;
   bool cut = false;
-  int n = wrapText(text, maxWidth, textWidth, lines, maxLines, &cut);
+  int n = wrapText(text, maxWidth, spanWidth, lines, maxLines, &cut);
   for (int i = 0; i < n; i++) {
     char buf[256];
     int len = lines[i].len < (int)sizeof(buf) - 4 ? lines[i].len : (int)sizeof(buf) - 4;
@@ -140,7 +103,7 @@ void noteWidget(LayoutItem* item) {
     } else {
       drawSparseString(&epaperFont, x, y, buf, GxEPD_BLACK);
     }
-    y += LINE_H;
+    y += LIST_LINE_H;
   }
 }
 
@@ -178,6 +141,6 @@ void birthdaysWidget(LayoutItem* item) {
     bdaytext::fit(up[i].who->name, up[i].age, nullptr, right - (x + labelCol),
                   [](const char* s) { return static_cast<int>(getSparseStringWidth(&epaperFont, s)); }, name, sizeof(name));
     drawFittedString(x + labelCol, y, right - (x + labelCol), name, GxEPD_BLACK);
-    y += LINE_H;
+    y += LIST_LINE_H;
   }
 }

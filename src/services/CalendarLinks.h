@@ -8,6 +8,8 @@
 
 #include "../core/DataStore.h"
 #include "ServiceData.h"
+#include "../core/RealTime.h"
+#include "../core/SortedInsert.h"
 
 namespace icslinks {
 
@@ -28,7 +30,7 @@ inline long localDay(time_t t) {
 // never read (lastRead 0, after a reset) is due at once.
 inline bool linkDue(uint8_t every, time_t lastRead, time_t now, bool calendarDue, int stepMin) {
   if (every == EVERY_CALENDAR) return calendarDue;
-  if (lastRead == 0 || now < datastore::REAL_TIME) return true;
+  if (lastRead == 0 || now < REAL_TIME) return true;
   if (every == EVERY_3H) return datastore::dueByAge(lastRead, now, 180, stepMin, false);
   std::tm lt{};
   localtime_r(&now, &lt);
@@ -41,14 +43,7 @@ inline bool linkDue(uint8_t every, time_t lastRead, time_t now, bool calendarDue
 inline int mergeAgenda(const CalEventItem* kept, int keptCount, uint8_t replaced, const CalEventItem* fresh,
                        int freshCount, time_t now, CalEventItem* out, int cap) {
   int n = 0;
-  auto insert = [&](const CalEventItem& e) {
-    int pos = n;
-    while (pos > 0 && out[pos - 1].start > e.start) pos--;
-    if (pos >= cap) return;
-    for (int j = (n < cap ? n : cap - 1); j > pos; j--) out[j] = out[j - 1];
-    out[pos] = e;
-    if (n < cap) n++;
-  };
+  auto insert = [&](const CalEventItem& e) { n = sortedInsert(out, n, cap, e, startsBefore); };
   for (int i = 0; i < keptCount; i++)
     if (!(replaced & (1u << kept[i].link)) && kept[i].end > now) insert(kept[i]);
   for (int i = 0; i < freshCount; i++)

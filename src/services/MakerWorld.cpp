@@ -19,7 +19,6 @@ bool fetchMakerWorldDirect() {
   JsonDocument doc;
   MakerWorld totals;
   if (!httpGetJson(url, doc, opt) || !svc::readMakerWorld(doc, totals)) return false;
-  totals.lastUpdated = time(nullptr);
   makerworld = totals;
   saveMakerWorld();
   DBGF("[MakerWorld] %u designs in %lu ms: likes %d downloads %d prints %d boosts %d",

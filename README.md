@@ -77,13 +77,14 @@ The first firmware with updates (build 64) has to be flashed once over USB; sett
 | `src/widgets/`, `src/ui/` | Drawing of the dashboard (widget registry, full-screen drawing); fonts (`src/ui/fonts/`, conversion notes there), QR codes (`src/ui/qr/`) and the canvas everything draws on |
 | `src/web/` | Setup and edit mode: serves the setup app and its JSON API; `generated/WebApp.h` is the built app |
 | `src/update/`, `src/input/` | Over-the-air updates; button gestures |
-| `web/` | Source of the setup app (`index.html`, `app.js`, `layout.js`, `app.css`); `web/dev/` runs it on the PC against a fake device |
-| `tests/host/`, `tests/web/` | Tests that run on the PC (`tests/host/run.sh`, `node --test tests/web/*.test.cjs`) |
+| `web/` | Source of the setup app (`index.html`, `app.js`, `layout.js`, `i18n.js`, `app.css`); `web/dev/` runs it on the PC against a fake device |
+| `tests/host/`, `tests/web/` | Tests that run on the PC (`tests/host/run.sh`, `node --test tests/web/`); the Python tools have their own next to them (`tools/*/test_*.py`) |
 | `tools/web/build.py` | Builds `web/` into `src/web/generated/WebApp.h` (run it after every change in `web/`) |
-| `tools/render/` | Renders the dashboard on the PC into PNG images (`render.sh`) |
+| `tools/render/` | Renders the dashboard on the PC into PNG images (`render.sh`: every case, `--docs` the pictures in the docs) |
+| `tools/feeds/`, `tools/picture/` | The data feeds (school holidays, weekly) and the picture of the day (daily), run by GitHub Actions |
 | `tools/` | Display bring-up test (`epd_test/`), font converter, VS Code IntelliSense setup, release manifest and signing key (`ota/`), local build of all profiles (`dev/build_all.sh`) |
-| `docs/` | Documentation and images |
-| `.github/workflows/` | CI: tests, builds every profile on each push, size check, manual releases, OTA test releases |
+| `docs/` | Documentation and the pictures it shows; `docs/plans/` the stage plans |
+| `.github/workflows/` | CI: tests, builds every profile on each push, size check, manual releases, OTA test releases; the data feeds and the picture of the day |
 
 ## Credits and licenses
 

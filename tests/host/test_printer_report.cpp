@@ -26,7 +26,6 @@ void test_full_report() {
   CHECK_STR(p.gcode_state, "RUNNING");
   CHECK(p.percent == 42 && p.remainTime == 95 && p.layer_num == 12 && p.total_layer_num == 180);
   CHECK(p.bed_temp > 60.3f && p.nozzle_temp > 219.5f);
-  CHECK(p.cooling_fan_speed == 15 && p.big_fan1_speed == 10 && p.big_fan2_speed == 0);  // numbers in strings
   CHECK_EQ(p.amsCount, 1);
   CHECK(p.ams[0].humidity == 38 && p.ams[0].temp > 24.4f && p.ams[0].trayCount == 3);
   CHECK(p.ams[0].trays[0].remain == 80 && p.ams[0].trays[1].remain == -1);
@@ -94,12 +93,6 @@ void test_printing_states() {
   CHECK(bambu::isPrinting(p));
 }
 
-void test_fan_percent() {
-  CHECK_EQ(bambu::fanPercent(15), 100);  // the printer reports 0-15
-  CHECK_EQ(bambu::fanPercent(10), 70);   // rounded up to tens, as the printer's screen
-  CHECK_EQ(bambu::fanPercent(0), 0);
-}
-
 }  // namespace
 
 int main() {
@@ -107,6 +100,5 @@ int main() {
   test_every_ams_and_filament();
   test_delta_ignored();
   test_printing_states();
-  test_fan_percent();
   return finish("printer report");
 }

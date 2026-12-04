@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-# Renders the dashboard on the PC (tools/render/render.cpp) into PNG images.
+# Renders the dashboard on the PC (tools/render/render.cpp) into PNG images: every case, the check that
+# a change keeps the screen as it was.
 # Usage: tools/render/render.sh [out-dir] [de|en] [screens]
-#   default docs/images/layouts in German; "screens" adds the setup, update and charge screens
-#   (screen-*.png). Needs g++, python3.
+#   default /tmp/eink-render in German; "screens" adds the setup, update and charge screens
+#   (screen-*.png).
+#        tools/render/render.sh --docs
+#   only the pictures the docs show, into docs/images/layouts (German). Needs g++, python3.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 CXX="${CXX:-g++}"
-OUT="${1:-docs/images/layouts}"
+DOCS_ONLY=""
+if [[ "${1:-}" == "--docs" ]]; then
+  DOCS_ONLY="classic planner minimal technical personal custom-top-agenda custom-no-status-bar weather-full printer-2x2 privacy-picture"
+  set -- docs/images/layouts de
+fi
+OUT="${1:-/tmp/eink-render}"
 LANG_ARG="${2:-de}"
 SCREENS="${3:-}"
 GFX="$(ls -d "$HOME"/.arduino15/internal/Adafruit_GFX_Library_*/"Adafruit GFX Library" | head -1)"
@@ -20,13 +28,14 @@ mkdir -p "$OUT"
   tools/render/render.cpp "$GFX/Adafruit_GFX.cpp" \
   src/ui/SparseFont.cpp src/ui/Fonts.cpp src/widgets/Widgets.cpp src/widgets/MonthView.cpp \
   src/widgets/Clock.cpp src/widgets/StatusBar.cpp src/widgets/Printer.cpp src/widgets/Registry.cpp \
-  src/widgets/Dashboard.cpp src/widgets/Personal.cpp src/widgets/SleepScreen.cpp src/widgets/PictureView.cpp tools/render/UserStoreSample.cpp \
+  src/widgets/Dashboard.cpp src/widgets/Personal.cpp src/widgets/SleepScreen.cpp src/widgets/PictureView.cpp src/widgets/TextFit.cpp tools/render/UserStoreSample.cpp \
   src/ui/Canvas.cpp src/core/Problems.cpp src/core/DataStore.cpp src/update/UpdateScreens.cpp src/web/SetupScreen.cpp \
   -x c src/ui/qr/qrcodegen.c -x none \
   -Wl,--wrap=time -o "$BUILD/render"
 # name template hidden-widgets
 while read -r name tpl hide variant; do
   [[ -z "$name" ]] && continue
+  [[ -n "$DOCS_ONLY" && " $DOCS_ONLY " != *" $name "* ]] && continue
   [[ "$hide" == "-" ]] && hide=""
   "$BUILD/render" "$BUILD/$name.pbm" "$tpl" "$hide" "${variant:-}" "$LANG_ARG" 2>/dev/null
   python3 -I tools/render/pbm_to_png.py "$BUILD/$name.pbm" "$OUT/$name.png"

@@ -12,7 +12,7 @@
 // Firmware build number: an integer that only goes up with each release. The update client only
 // installs a release with a higher build. FW_VERSION (status bar, release name) follows from it.
 #ifndef FW_BUILD
-#define FW_BUILD            91
+#define FW_BUILD            92
 #endif
 #define FW_STR_(x)          #x
 #define FW_STR(x)           FW_STR_(x)
@@ -36,13 +36,9 @@
 #if DEBUG
   #define DBG(x)            logPrintln(x)
   #define DBGF(fmt, ...)    logPrintf(fmt "\n", ##__VA_ARGS__)
-  #define DBGV(label, val)  do { logPrint(label "="); logPrintln(String(val)); } while(0)
-  #define DBG_SEP()         logPrintln("---")
 #else
   #define DBG(x)
   #define DBGF(fmt, ...)
-  #define DBGV(label, val)
-  #define DBG_SEP()
 #endif
 
 #define DBG_ERROR(x)         logPrintln(x)

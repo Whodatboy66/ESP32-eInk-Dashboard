@@ -10,7 +10,7 @@ drawing function plus a few facts the engine and the wake cycle need.
    `src/web/Api.cpp` ([SETUP_API.md](SETUP_API.md)).
 2. **Drawing.** `void myWidget(LayoutItem* item)` in `src/widgets/`: draw with `canvas()` and the
    sparse fonts (`src/ui/SparseFont.h`) inside `item->PosX/PosY/Width/Height`. Drawing is clipped
-   to that rectangle; use the size to decide how much to show (rows = `Height / RowHeight`, …).
+   to that rectangle; use the size to decide how much to show (rows = `Height / 22` for a list, …).
    Call `drawStaleMark(item, Service::...)` at the end if the data can get old.
 
    **Texts** (German and English): user content (titles, names) is drawn as it is; every other text
@@ -27,7 +27,7 @@ drawing function plus a few facts the engine and the wake cycle need.
    stored in NVS `show_mask`, at most 16 widgets) with its size limits in cells (`limitsOf`) and
    its key in `WIDGET_KEYS` (used by the setup app, saved box layouts and the registry: never rename
    a key, saved layouts refer to it), and a line in `src/widgets/Registry.cpp`: name (a text key),
-   layout ID, row height, column width, refresh interval in minutes, and the hint (a text key, or
+   layout ID, refresh interval in minutes, and the hint (a text key, or
    `NO_HINT`) shown in its box when its settings are missing ("Wetter: Ort in der App eintragen" /
    "Weather: set a place in the app"); in `configuredWidgets()` say when it
    counts as set up. The setup app gets it automatically (`/api/state` lists every widget with its
@@ -43,5 +43,5 @@ drawing function plus a few facts the engine and the wake cycle need.
    `drawFullScreen()` (`src/widgets/Dashboard.cpp`).
 6. **Check it.** `tests/host/run.sh` (the layout tests check every template with every widget on and
    off), then render on the PC: add sample data in `tools/render/render.cpp`, run
-   `tools/render/render.sh` (German, into `docs/images/layouts/`) and `tools/render/render.sh /tmp/en en`
-   (English), look at the images. Classic must not change.
+   `tools/render/render.sh` (German, every case into `/tmp/eink-render/`) and
+   `tools/render/render.sh /tmp/en en` (English), look at the images. Classic must not change.

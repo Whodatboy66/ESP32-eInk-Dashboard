@@ -5,6 +5,7 @@
 // (tests/host/test_service_state.cpp).
 #include <cstdint>
 #include <ctime>
+#include "RealTime.h"
 
 enum class Service : uint8_t { Weather, Stocks, Calendar, Tracking };
 constexpr int SERVICE_COUNT = 4;
@@ -16,14 +17,13 @@ struct ServiceState {
 };
 
 constexpr int SERVICE_MAX_RETRIES = 4;
-constexpr time_t SERVICE_REAL_TIME = 1700000000;  // before this the clock isn't set yet
 
 // After a fetch. A failure is retried after 2, 4, 8 and 16 minutes (never later than the service's
 // normal interval); after that only the regular schedule tries again, so a permanent error (a
 // misspelled city, a wrong key) doesn't keep Wi-Fi on every few minutes. Without real time (right
 // after power-on, before NTP) nothing is recorded.
 inline void recordResult(ServiceState& s, bool ok, time_t now, time_t intervalS) {
-  if (now <= SERVICE_REAL_TIME) return;
+  if (now <= REAL_TIME) return;
   if (ok) {
     s.lastOk = now;
     s.failures = 0;
@@ -47,7 +47,7 @@ inline bool retryDue(const ServiceState& s, time_t now) {
 // The data shown is old: no success for two intervals (at least 30 minutes). Never fetched is not
 // "old" (the widget shows "not available"); a clock moved back by NTP is not either.
 inline bool isStale(const ServiceState& s, time_t now, time_t intervalS) {
-  if (!s.lastOk || now <= s.lastOk || now <= SERVICE_REAL_TIME) return false;
+  if (!s.lastOk || now <= s.lastOk || now <= REAL_TIME) return false;
   time_t limit = 2 * intervalS < 30 * 60 ? 30 * 60 : 2 * intervalS;
   return now - s.lastOk > limit;
 }

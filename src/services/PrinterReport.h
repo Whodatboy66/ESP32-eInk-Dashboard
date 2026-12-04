@@ -4,7 +4,6 @@
 // the MQTT connection is in Bambu.cpp.
 #include <ArduinoJson.h>
 
-#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -40,7 +39,6 @@ struct PrinterStatus {
   unsigned remainTime;   // minutes
   int layer_num, total_layer_num;
   float bed_temp, nozzle_temp;
-  int cooling_fan_speed, big_fan1_speed, big_fan2_speed;  // 0-15 (the printer's steps)
   int amsCount;
   Ams ams[MAX_AMS];
   int hmsCount;  // stage 8
@@ -66,9 +64,6 @@ inline bool readReport(JsonVariantConst print, PrinterStatus& p) {
   p.total_layer_num = static_cast<int>(number(print["3D"]["total_layer_num"]));
   p.bed_temp = number(print["bed_temper"]);
   p.nozzle_temp = number(print["nozzle_temper"]);
-  p.cooling_fan_speed = static_cast<int>(number(print["cooling_fan_speed"]));
-  p.big_fan1_speed = static_cast<int>(number(print["big_fan1_speed"]));
-  p.big_fan2_speed = static_cast<int>(number(print["big_fan2_speed"]));
   for (JsonVariantConst a : print["ams"]["ams"].as<JsonArrayConst>()) {
     if (p.amsCount >= MAX_AMS) break;
     Ams& ams = p.ams[p.amsCount++];
@@ -105,8 +100,5 @@ inline bool isPrinting(const PrinterStatus& p) {
     return true;
   return p.percent > 0 && p.percent < 100;
 }
-
-// The printer's fan step (0-15) as percent, rounded up to tens like the printer's own screen.
-inline int fanPercent(int raw) { return static_cast<int>(std::ceil(raw * 10.0f / 15.0f) * 10); }
 
 }  // namespace bambu

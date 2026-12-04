@@ -1,8 +1,9 @@
 #pragma once
-// The weather box (stage 8, C8): a design per box size, like the printer box. Mini: now (icon,
-// temperature, condition, min / max). Row (one row high): now on the left, the days across the rest.
-// Panel (two rows): now, its details (feels like, humidity, dew point, wind, UV, rain, sunrise,
-// sunset), the days below when wide. Full (three rows): a large now, the details, the days.
+// The weather box (stage 8, builds 90-91): a design per box size, like the printer box. Mini: now
+// (icon, temperature, condition, min / max). Row (one row high): now on the left, the days across the
+// rest. Panel (two rows): now, its details (feels like, humidity, dew point, wind, UV, rain, sunrise,
+// sunset), the days below when wide. Full (three rows, arranged like TRMNL's weather since build 91):
+// a large now with sunrise, sunset and wind, a side column of large values, today and tomorrow as rows.
 // Plain C++, tested on the PC (tests/host/test_weather_layout.cpp); Widgets.cpp draws into it.
 
 #include <cstdio>

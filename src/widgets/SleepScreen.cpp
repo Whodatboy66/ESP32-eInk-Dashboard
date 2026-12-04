@@ -1,6 +1,7 @@
 // The sleep screen (stage 8 part C): original artwork from simple shapes (no bitmap in flash): a
 // crescent moon with a closed eye, "z z Z" and a few stars; below it the wake-up time and tomorrow.
 #include "SleepScreen.h"
+#include "../core/RealTime.h"
 
 #include <time.h>
 
@@ -9,7 +10,7 @@
 #include "../i18n/Dates.h"
 #include "../ui/Canvas.h"
 #include "../ui/SparseFont.h"
-#include "Personal.h"
+#include "TextFit.h"
 #include "Widgets.h"
 
 namespace {
@@ -46,7 +47,7 @@ void drawMoon(int cx, int cy) {
 void tomorrowLine(char* out, size_t cap) {
   out[0] = '\0';
   const time_t now = time(nullptr);
-  if (now < 1700000000) return;
+  if (now < REAL_TIME) return;
   struct tm t;
   time_t next = now + 86400;
   localtime_r(&next, &t);

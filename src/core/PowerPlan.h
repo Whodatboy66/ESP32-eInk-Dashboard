@@ -8,11 +8,11 @@
 #include <ctime>
 
 #include "../i18n/Strings.h"
+#include "RealTime.h"
 
 namespace power {
 
 constexpr int CLOCK_CHOICES[] = {1, 2, 5, 10, 15, 30};  // minutes; all divide 60 and 1440
-constexpr int CLOCK_CHOICE_COUNT = sizeof(CLOCK_CHOICES) / sizeof(CLOCK_CHOICES[0]);
 constexpr int SAVER_INTERVAL_MIN = 15;
 constexpr int SAVER_ON_PCT = 20;    // below: battery saver
 constexpr int SAVER_OFF_PCT = 30;   // above (or on a computer's USB): back to normal
@@ -62,7 +62,6 @@ struct Plan {
   int stepMin = 1;            // wake interval while awake hours
   bool saverOn = false;       // to remember for the next wake
   bool night = false;         // inside the quiet window (and not woken by the button)
-  int nightMinutesLeft = 0;   // until the window ends
 };
 
 inline Plan decide(const Inputs& in) {
@@ -78,7 +77,6 @@ inline Plan decide(const Inputs& in) {
   }
   if (in.minuteOfDay >= 0 && in.quietOn && inQuietWindow(in.minuteOfDay, in.quietFrom, in.quietTo)) {
     p.night = true;
-    p.nightMinutesLeft = minutesUntil(in.minuteOfDay, in.quietTo);
     if (!in.buttonWake) {
       p.mode = Mode::Night;
       return p;
@@ -91,7 +89,7 @@ inline Plan decide(const Inputs& in) {
 // Deep sleep until wakeAfterMs after the next wall-clock boundary of `step` minutes (every 5 min:
 // :00, :05, ...). Without real time: 60 s.
 inline int64_t alignedSleepMicros(time_t sec, long usec, int step, uint32_t wakeAfterMs) {
-  if (sec <= 1700000000) return 60LL * 1000000LL;
+  if (sec <= REAL_TIME) return 60LL * 1000000LL;
   if (step < 1) step = 1;
   int64_t periodUs = (int64_t)step * 60 * 1000000LL;
   int64_t intoUs = (int64_t)(sec % (step * 60)) * 1000000LL + usec;

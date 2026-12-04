@@ -1,8 +1,9 @@
-# Project info (fork: Whodatboy66/ESP32-eInk-Dashboard)
+# Project info (Whodatboy66/ESP32-eInk-Dashboard)
 
-Fork of [VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard).
-The user manual ([USER_GUIDE.md](USER_GUIDE.md)) describes the features and the setup app. This file
-covers our hardware, our workflow and what is still open from bringing it up.
+Started from [VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard) (own
+repository since 2026-11-24). The user manual ([USER_GUIDE.md](USER_GUIDE.md)) describes the features
+and the setup app. This file covers our hardware and our workflow. Fixed findings are in the
+[CHANGELOG](../CHANGELOG.md) and the [results log](DEVICE_TESTS.md#results-log).
 
 Requirements: "Development Specification: Modular E-Ink Smart Dashboard Platform" (Google Doc, Jonas).
 Related: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (assessment + staged upgrades),
@@ -52,6 +53,12 @@ Remote in the WSL clone: `origin` = this repository (own since 2026-11-24: left 
 holidays of the 16 states as `ferien-<STATE>.ics` on the fixed pre-release **`feeds`** (never
 "latest": stable devices read `releases/latest` for updates). Source: OpenHolidays API, ODbL 1.0;
 script and tests in `tools/feeds/`. A state whose download fails keeps its last published file.
+
+**Picture of the day (build 91):** `.github/workflows/picture.yml` (daily 03:37 UTC, or by hand) makes
+the privacy screen's picture (`tools/picture/make_picture.py`: a public-domain print or drawing from
+the Art Institute of Chicago, CC0, or one of `pictures/own/`; settings in `pictures/config.json`) and
+publishes `picture.bin` and `picture.json` on the fixed pre-release **`picture`** (never "latest"). A
+failed run keeps yesterday's picture.
 
 ## Build and flash (personal PC, Windows)
 
@@ -108,11 +115,16 @@ address: `?first=1` first start, `?home=1` home network (code 123456), `?offline
 
 Hardware-independent logic is tested on the PC, also in CI: wake plan, power plan, layout and box
 layouts, button gestures, config validation, time zones, manifest and signature, update policy,
-personal data, log buffer, redaction, LAN rule, battery curve, service state (`tests/host/test_*.cpp`).
+personal data, log buffer, redaction, LAN rule, battery curve, service state, the data store, screens,
+weather and printer layouts, the picture, the icon fonts (`tests/host/test_*.cpp`).
 
 ```bash
 tests/host/run.sh                    # needs g++ (WSL: sudo apt install g++), or CXX=/path/to/g++
-node --test tests/web/*.test.cjs     # the setup app's editor logic (needs Node.js)
+node --test tests/web/               # the setup app's editor logic (needs Node.js)
+python3 tools/web/build.py --check   # the built app is up to date and fits
+python3 -m unittest discover -s tools/feeds     # the data feeds; the same for tools/fonts and
+                                                # tools/picture (needs Pillow)
+tools/render/render.sh               # every screen as a PNG in /tmp/eink-render, to compare before / after
 ```
 
 `run.sh` also needs mbedTLS (`sudo apt install libmbedtls-dev`, or `MBEDTLS_PREFIX=...`) and the
@@ -136,9 +148,3 @@ arduino-cli compile --profile esp32c6_firebeetle -u -p COM3 tools/epd_test
 ```
 LED blinks 4x/s, the BUSY line is probed, and a test pattern is redrawn every 20 s. A good refresh
 logs `took ~3400 ms -> DISPLAY RESPONDED`.
-
-## Open points
-
-Fixed findings are in the [CHANGELOG](../CHANGELOG.md) and the [results log](DEVICE_TESTS.md#results-log).
-
-None at the moment.

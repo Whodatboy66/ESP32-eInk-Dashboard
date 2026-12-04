@@ -1,6 +1,7 @@
 // The dashboard's over-the-air update flow (docs/OTA_UPDATES.md): triggers (double tap, setup page,
 // night-time check), the interactive session with its screens, install, confirm or roll back.
 #include "OtaFlow.h"
+#include "../core/RealTime.h"
 
 #include <Arduino.h>
 #include <Preferences.h>
@@ -25,16 +26,6 @@
 
 using i18n::Lang;
 using i18n::S;
-
-// File-internal functions, in the order they are defined below.
-static bool otaBatteryOk();
-static void otaText(Lang lang, S key, char* out, size_t cap, ...);
-static void otaSetAvailable(const ota::Manifest* m);
-static void otaProgress(ota::InstallStage stage, int quarter);
-static void otaInstallAndRestart(const ota::Manifest& m);
-static bool waitForConfirmTap(uint32_t timeoutMs);
-static void describeFetchFailure(const ota::FetchOutcome& f, Lang lang, char* out, size_t cap);
-static void otaMarkValid(const char* why);
 
 
 // Over-the-air updates (docs/OTA_UPDATES.md). Settings and results are kept in NVS ("config").
@@ -89,7 +80,7 @@ struct LocalTimezone {
 };
 
 void formatDate(uint32_t t, char* out, size_t cap) {
-  if (t < 1700000000UL) {
+  if (t < REAL_TIME) {
     snprintf(out, cap, "%s", tr(S::UpdNever));
     return;
   }
@@ -316,7 +307,7 @@ void runUpdateSession(OtaTrigger trigger) {
 // Night-time check due (OTA_NIGHT_HOUR, once per day)? Needs the real time.
 bool otaNightCheckDue(int* todayKey) {
   time_t now = time(nullptr);
-  if (now < 1700000000) return false;
+  if (now < REAL_TIME) return false;
   LocalTimezone tz;
   struct tm t;
   localtime_r(&now, &t);

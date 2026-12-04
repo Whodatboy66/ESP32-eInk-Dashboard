@@ -21,6 +21,6 @@ constexpr long PRINT_FINISHED_HOLD_S = 5 * 60;
 bool showPrintView();
 
 // Reads the printer's status (mqtt_ip, mqtt_sn, mqtt_pass, mqtt_port). False without a full report.
-bool fetchBambu(LayoutItem* item);
+bool fetchBambu();
 // The printer widget (layout id 64) while printing and shortly after.
 void bambuWidget(LayoutItem* item);

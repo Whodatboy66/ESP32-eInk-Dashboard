@@ -14,7 +14,7 @@ bool fetchStocksDirect(int* failed) {
   JsonDocument filter;  // only the quote, not the chart
   JsonObject meta = filter["chart"]["result"][0]["meta"].to<JsonObject>();
   for (const char* k : {"regularMarketPrice", "chartPreviousClose", "previousClose", "regularMarketDayHigh",
-                        "regularMarketDayLow", "fiftyTwoWeekHigh", "fiftyTwoWeekLow"})
+                        "regularMarketDayLow"})
     meta[k] = true;
   HttpJsonOptions opt;
   opt.filter = &filter;

@@ -3,10 +3,11 @@
 
 #include "HttpJson.h"
 #include "ServiceParsers.h"
+#include "../core/RealTime.h"
 
 bool trackingDropExpired() {
   time_t now = time(nullptr);
-  if (now < 1700000000) return false;  // clock not set yet
+  if (now < REAL_TIME) return false;  // clock not set yet
   int kept = 0;
   for (int i = 0; i < trackingCount; i++)
     if (!svc::parcelExpired(tracking[i], now)) tracking[kept++] = tracking[i];

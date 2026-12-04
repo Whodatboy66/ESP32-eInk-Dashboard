@@ -358,14 +358,14 @@ described in the app.
       (über z Std.)": ____ % per day, ____ days per charge, over ____ h, clock every ____ min
 - [ ] Screen tab → clock refresh: the days per choice now say "Aus der Messung des Geräts: …"
 - [ ] The same with the clock every 5 minutes for a day (optional): ____ % per day
-- [ ] Send the numbers: they go into `docs/POWER.md` and the cost model
+- [ ] Send the numbers: they go into the cost model (`src/core/PowerPlan.h`, stage 10)
 
 ## 9. Stage 7: new look (build 79)
 
 **Confirms stage 7:** the screen looks like the app's sketch; holidays, school holidays and birthdays
 show where planned; a device-tested beta is on stable.
 
-PC renders of every case (German): [docs/images/layouts/](images/layouts/) (`month-*.png`, `clock-*.png`,
+PC renders of every case: `tools/render/render.sh` (into `/tmp/eink-render`: `month-*.png`, `clock-*.png`,
 `holiday*.png`, January 2027 in Bavaria as the test date).
 
 **Before the device test:** block M (after every push, Data feeds run once, the Google birthday question).
@@ -553,7 +553,7 @@ Replaces the screen checks of build 89 above where they differ (tap minutes, tem
 - [x] Privacy screen: large clock with the date and the weather row, no status bar, nothing personal;
       the clock still updates every minute
 - [ ] Night sleep screen (Night card only): a tap at night shows the day screen for 5 minutes
-- [x] Weather box in every size ([renders](images/layouts/weather-2x2.png)): now with icon, temperature,
+- [x] Weather box in every size (renders: `tools/render/render.sh`): now with icon, temperature,
       condition, max / min; from 2 × 2: feels like, humidity, rain chance, wind, UV, dew point (and
       sunrise / sunset / clouds in the full one); the days across a full-width row start tomorrow
 - [x] Classic keeps its weather row as before
@@ -575,10 +575,30 @@ Replaces the screen checks of build 89 above where they differ (tap minutes, tem
       tomorrow as rows (condition, UV, rain, min / max); 4 × 2 and 2 × 2 with today / tomorrow rows
 - [ ] No "-0°" anywhere (a temperature just below zero is "0°")
 
+### Build 92: tidy-up, nothing may look or work differently (2026-12-04)
+
+The PC renders of every screen are pixel-identical to build 91; these check what the renders can't
+reach (the wake cycle, the app and its settings). A photo of the screen with build 91 helps.
+
+- [ ] Update 91 → 92 over the air; the status bar shows `.92`; the screen looks as before (an open edit
+      session and the "quiet" battery reading are gone once after this restart: that's expected)
+- [ ] Every box as before: clock, weather, agenda, month (holidays, school holidays), stocks, parcels,
+      printer (printing, idle, switched off: its box goes to the neighbour and comes back), tasks, note,
+      birthdays; the privacy screen with the picture of the day
+- [ ] Button: a tap (one screen: everything new; several: the next screen), double tap (update screen),
+      hold 2 s (restart), hold 4 s (edit mode)
+- [ ] Night: the note "Nacht bis 06:00" (or the sleep screen), a tap at night, the morning's full refresh
+- [ ] App, edit mode: every tab opens; save once on each tab and the device restarts into edit mode
+- [ ] App: a too long screen name or calendar name, a wrong calendar link, overlapping time windows
+      each show their error at the field and nothing is saved; the layout editor's box errors as before
+- [ ] App → Device → Diagnostics: log, battery history, the data intervals as before
+- [ ] Log of a wake with Wi-Fi: `Plan: ...`, the downloads, `Finished wake ...` as in build 91
+
+### Stage 8 as a whole (after the last part)
 
 - [ ] One screen (default): a tap refreshes like before
 - [ ] Two screens: a tap shows the next one within a few seconds (no Wi-Fi in the log unless data is
-      due), back to the scheduled one after the chosen 2 / 5 / 10 min; dots in the status bar
+      due); it stays until the next tap or until a time window starts or ends; dots in the status bar
 - [ ] Time windows: the screen changes at the window's start on the normal clock wake
 - [ ] Hold 2 s: restart with fresh data
 - [ ] Refresh interval per data type: e.g. the calendar every 2 h, visible in Diagnostics

@@ -6,6 +6,8 @@
 #include <cstdio>
 #include <cstring>
 
+#include "../core/SortedInsert.h"
+
 namespace school {
 
 constexpr int MAX_RANGES = 8;
@@ -42,15 +44,11 @@ inline void addRange(SchoolList& l, long today, long fromDay, long toDay, const 
   if (toDay < fromDay || toDay < today - 31) return;
   for (int i = 0; i < l.count; i++)
     if (l.r[i].fromDay == fromDay && l.r[i].toDay == toDay) return;
-  int pos = l.count;
-  while (pos > 0 && l.r[pos - 1].fromDay > fromDay) pos--;
-  if (pos >= MAX_RANGES) return;
-  int last = l.count < MAX_RANGES ? l.count : MAX_RANGES - 1;
-  for (int i = last; i > pos; i--) l.r[i] = l.r[i - 1];
-  l.r[pos].fromDay = fromDay;
-  l.r[pos].toDay = toDay;
-  std::snprintf(l.r[pos].name, sizeof(l.r[pos].name), "%s", name ? name : "");
-  if (l.count < MAX_RANGES) l.count++;
+  Range r;
+  r.fromDay = fromDay;
+  r.toDay = toDay;
+  std::snprintf(r.name, sizeof(r.name), "%s", name ? name : "");
+  l.count = (uint8_t)sortedInsert(l.r, l.count, MAX_RANGES, r, [](const Range& a, const Range& b) { return a.fromDay < b.fromDay; });
 }
 
 inline bool sameList(const SchoolList& a, const SchoolList& b) {

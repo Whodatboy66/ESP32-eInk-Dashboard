@@ -1,6 +1,6 @@
 # ESP32 ePaper Desk Dashboard: user guide
 
-The full user manual, originally the upstream project's README ([VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard)), kept up to date for this fork. Overview and quick links: [README](../README.md).
+The full user manual. It started as the README of [VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard), where this project began. Overview and quick links: [README](../README.md).
 
 ![Dashboard (Planner layout)](images/layouts/planner.png)
 
@@ -30,17 +30,17 @@ The ESP32 fetches every widget's data itself, directly from each service:
 | --- | --- | --- | --- |
 | Clock | internal clock, synced over NTP | time zone | every 1-30 minutes (**Clock refresh**, default every minute) |
 | Status bar: date, battery, problems, firmware version | battery pin, fetch results | — | every hour, and whenever a problem appears or clears |
-| Month calendar | your iCal feeds (marks days with events) | iCal URL | every hour |
-| Upcoming events (next 24 h), flights highlighted | up to 3 iCal feeds, merged | iCal URL | every hour (flight countdown: every 10 min) |
-| Weather (4 days) | [Open-Meteo](https://open-meteo.com/) | city or coordinates | every 6 hours |
-| Stocks (up to 5) | Yahoo Finance | ticker symbols, optionally with your own names | every hour |
+| Month calendar | your iCal feeds (marks days with events) | iCal URL | with the calendars (default every 30 min) |
+| Upcoming events (next 24 h), flights highlighted | up to 3 iCal feeds, merged | iCal URL | default every 30 min (flight countdown: every 10 min) |
+| Weather | [Open-Meteo](https://open-meteo.com/) | city or coordinates | default every hour |
+| Stocks (up to 5) | Yahoo Finance | ticker symbols, optionally with your own names | default every 30 min |
 | Bambu Lab printer | the printer, over local MQTT | printer address, serial number, access code | every 4 min while printing, 10 min idle |
 | MakerWorld stats | Bambu's MakerWorld API | MakerWorld user ID | every hour (idle only) |
-| Package tracking (up to 3 lines) | [PKGE](https://business.pkge.net) | PKGE API key | every 2 hours |
+| Package tracking (up to 3 lines) | [PKGE](https://business.pkge.net) | PKGE API key | default every 2 hours |
 | Live flight status (optional) | [AeroDataBox](https://rapid.aerodatabox.com) via RapidAPI | RapidAPI key | on the day of a flight: every 30 min, every 10 min around departure and landing |
 | Tasks, note, birthdays | typed in the setup app; birthdays also from a birthday calendar link | — | when they change, and when the date changes (birthday link: once a day) |
 
-The refresh times are rounded up to the clock refresh interval (with the clock every 5 minutes, the printer's 4 minutes become 5). Nothing is fetched during the night quiet hours, and the battery saver wakes only every 15 minutes (see [Battery and power](#battery-and-power)).
+The defaults are set per kind of data under **Load new data** on the Data tab. The refresh times are rounded up to the clock refresh interval (with the clock every 5 minutes, the printer's 4 minutes become 5). Nothing is fetched during the night quiet hours, and the battery saver wakes only every 15 minutes (see [Battery and power](#battery-and-power)).
 
 Only package tracking (a PKGE Business account) and the optional live flight status (a free RapidAPI account) need an account; everything else works without keys or accounts. In the ready-made layouts a widget only appears when its settings are filled in; in your own layouts its box says what to set up.
 
@@ -265,10 +265,7 @@ Minimal, Technical, Personal), the second row empty structures to start your own
 | ![Personal](images/layouts/personal.png) | |
 
 The grid layouts use 4 × 3 cells below the status bar. A widget that isn't set up leaves no gap:
-its neighbor grows into the free space. Examples: [Planner without weather](images/layouts/planner-no-weather.png),
-[Minimal with only the clock](images/layouts/minimal-clock-only.png),
-[Technical without stocks and parcels](images/layouts/technical-no-stocks-tracking.png),
-[12-hour clock](images/layouts/minimal-12h.png).
+its neighbor grows into the free space.
 
 **Classic** keeps the original fixed screen; its **Show on Classic** switches choose the widgets, and
 a missing widget leaves its place empty:
@@ -318,8 +315,7 @@ Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
 - If a download fails, the widget keeps its last data and the device tries again after 2, 4, 8 and
   16 minutes (never later than its normal refresh); after that only at its normal refresh, so a
   permanent error (a misspelled city, a wrong key) doesn't keep Wi-Fi busy. When the data is older than
-  two refresh intervals (at least 30 minutes), the widget shows a small **old** badge in its corner
-  ([example](images/layouts/planner-stale.png), [Classic](images/layouts/classic-stale.png)).
+  two refresh intervals (at least 30 minutes), the widget shows a small **old** badge in its corner.
   The printer has its own wait (10, 20, 40, then 60 minutes, see the [printer address](#data-and-device-tab-fields)).
 - Widgets are updated with partial refreshes. A full screen refresh, which removes ghosting, happens once a day, after setup, after a button wake, after a layout change, in the morning after the quiet hours, and when the battery is charged again after the "please charge" screen. New data is loaded for all widgets on a button wake, after a layout change, in the morning after the quiet hours and after the "please charge" screen; the daily full refresh draws from the kept data.
 
@@ -337,7 +333,8 @@ Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
   Art Institute of Chicago, or one of your own pictures in `pictures/own/` of your repository), title and
   artist under it, a small clock bottom right; a new picture each morning from 06:00, loaded straight
   onto the screen and not stored (a few seconds of Wi-Fi when the screen is drawn); if it can't be
-  loaded the last one stays. Off: a large clock with the date and the weather. For guests.
+  loaded the last one stays ([example](images/layouts/privacy-picture.png)). Off: a large clock with the
+  date and the weather. For guests.
 - **Night → Nachts: Schlafbildschirm:** at the start of the quiet hours a sleeping moon, "Schläft bis
   06:00" and a line for tomorrow are drawn once; the device then sleeps until the morning. A tap shows
   the day screen for 5 minutes, then the sleep screen again.
@@ -347,7 +344,7 @@ Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
   rows below (condition, UV, rain chance, min / max). Smaller sizes: the weather now (icon, temperature,
   condition, today's max / min), from 2 × 2 the details (feels like, humidity, rain chance, wind and its
   direction, UV, dew point, in the full screen also sunrise, sunset, clouds), and the days across the
-  rest of the box ([examples](images/layouts/weather-full.png)). Classic keeps its row of days.
+  rest of the box ([full screen](images/layouts/weather-full.png)). Classic keeps its row of days.
 
 ### Status bar and problem indicator
 
@@ -356,7 +353,7 @@ it), the battery in percent, a note when something is special ("Night until 06:0
 every 15 min", "Clock every 5 min"), any **current problems**, the firmware version, and icons for
 printing and the battery level.
 
-The battery level comes from a typical LiPo discharge curve (about 4.15 V = 100 %, 3.83 V = 50 %, 3.3 V = 0 %), not a straight line. The voltage is read with the chip's factory ADC calibration and averaged over 16 samples; the voltage itself is in the log and in Diagnostics. While USB is plugged in, the charger holds the voltage high, so the icon reads full. If the voltage differs from a multimeter, set `BAT_CALIBRATION` in [src/hardware/BatteryMonitor.cpp](../src/hardware/BatteryMonitor.cpp) to *multimeter ÷ measured* (for example 4.12 ÷ 4.05 = 1.017). The debug log prints `[Battery] 4.05 V, 90%` on each status-bar refresh. A reading below 3.0 V (or above 4.4 V) can't be a LiPo running the board: the status bar then shows `USB` instead of a percentage (no battery connected, or the battery pin can't measure it), and updates are allowed.
+The battery level comes from a typical LiPo discharge curve (about 4.15 V = 100 %, 3.83 V = 50 %, 3.3 V = 0 %), not a straight line. The voltage is read with the chip's factory ADC calibration and averaged over 16 samples; the voltage itself is in the log and in Diagnostics. While USB is plugged in, the charger holds the voltage high, so the icon reads full. If the voltage differs from a multimeter, multiply `DIVIDER` (2.0) in [src/hardware/BatteryMonitor.cpp](../src/hardware/BatteryMonitor.cpp) by *multimeter ÷ measured* (for example 2.0 × 4.12 ÷ 4.05 = 2.035). The debug log prints `[Battery] 4.05 V, 90%` on each status-bar refresh. A reading below 3.0 V (or above 4.4 V) can't be a LiPo running the board: the status bar then shows `USB` instead of a percentage (no battery connected, or the battery pin can't measure it), and updates are allowed.
 
 When a data source fails, a ⚠ icon appears, followed by the names of what is failing:
 
@@ -380,7 +377,7 @@ Each problem clears by itself the next time that source loads successfully. If t
 
 The printer panel switches automatically:
 
-- **While printing:** state, progress (percentage, layers, time left, a bar), bed and nozzle temperature, the AMS humidity and temperature, and **every AMS's spools** (build 88): type and brand ("PLA Basic"), fill level and colour. The colour is a word plus a swatch (dark colours filled, middle ones hatched, light ones an outline: the screen is black and white). Since build 88 the panel has a design for every box size, like the clock and the month: one line per spool in a low box, brand / fill bar / level / colour in a larger one ([examples](images/layouts/printer-2x2.png)).
+- **While printing:** state, progress (percentage, layers, time left, a bar), bed and nozzle temperature, the AMS humidity and temperature, and **every AMS's spools** (build 88): type and brand ("PLA Basic"), fill level and colour. The colour is a word plus a swatch (dark colours filled, middle ones hatched, light ones an outline: the screen is black and white). Since build 88 the panel has a design for every box size, like the clock and the month: one line per spool in a low box, brand / fill bar / level / colour in a larger one ([2 × 2 box](images/layouts/printer-2x2.png)).
 - **For 5 minutes after a print ends:** printer status, so you can see the finished state.
 - **Otherwise:** MakerWorld totals (likes, downloads, prints, collections, boosts), or the idle printer status: setting **When the printer is idle** under the printer on the Data tab (build 88). Without a MakerWorld ID always the printer.
 - **Messages:** a printer message (HMS) is shown with its unit and code, e.g. "Meldung (AMS): 0700_2000_0002_0001"; look it up on the printer's screen or in Bambu's wiki. In a low box the state says "Meldung (1)".
@@ -410,8 +407,7 @@ Set in the setup app (Screen tab):
 - **Battery capacity** (Device tab, default 3000 mAh): only used for the estimates.
 
 The estimates come from the first measured battery use (about 20 days per charge with every minute,
-no quiet hours, 3000 mAh) and will be replaced by real current measurements.
-[Status bar at night](images/layouts/planner-night.png), [battery saver](images/layouts/classic-saver.png).
+no quiet hours, 3000 mAh); since build 89 the device also measures its own use (Diagnostics in the app).
 
 ## Tasks, note and birthdays
 
@@ -430,7 +426,6 @@ them, as soon as there is something to show.
 
 They are edited on the app's Data tab (setup or edit mode). The screen font shows German umlauts, ß,
 € and common punctuation; other characters (emoji, for example) are removed when saving.
-[Example with long texts](images/layouts/personal-long.png).
 
 ## Wake button
 
@@ -440,7 +435,7 @@ It is an active-HIGH input with the internal pull-down: a `TTP223` module with i
 
 | Action | Result |
 | --- | --- |
-| Short tap | Wakes the device and does a full refresh (at night: shows the current dashboard) |
+| Short tap | With one screen: wakes the device and does a full refresh. With several screens: shows the next one (see [Several screens](#several-screens-privacy-screen-sleep-screen-builds-89-90)). At night: shows the current dashboard (with the sleep screen: the day screen for 5 minutes) |
 | Double tap | Device info and update check (see [Firmware updates](#firmware-updates)) |
 | Hold 2 seconds, then release | Reboots the dashboard |
 | Hold 4 seconds, then release | Edit mode on the home network (code on the screen); setup mode (`Dashboard-Setup`) when Wi-Fi doesn't work |
@@ -520,8 +515,8 @@ Timing constants you can adjust:
 | `BUTTON_FAULT_MS` | 15 s | configure.h | A longer "press" is a sensor fault and is ignored |
 | `BOOT_SETUP_WINDOW_MS` / `BOOT_SETUP_HOLD_MS` | 3 s / 1 s | configure.h | BOOT backup: time after a reset to press BOOT, and how long to hold it |
 | `BUTTON_DOUBLE_TAP_MS` | 0.4 s | configure.h | Time for the second tap of a double tap |
-| `FW_BUILD` | e.g. `76` | configure.h | Firmware build number; `FW_VERSION` (".76") follows from it. Raise it for every release |
-| `OTA_REPO` | this fork | configure.h | GitHub repository whose releases the device installs |
+| `FW_BUILD` | e.g. `92` | configure.h | Firmware build number; `FW_VERSION` (".92") follows from it. Raise it for every release |
+| `OTA_REPO` | this repository | configure.h | GitHub repository whose releases the device installs |
 | `OTA_BATTERY_MIN_PCT` / `OTA_NIGHT_HOUR` / `OTA_CONFIRM_MS` | 30 % / 3 / 15 s | configure.h | Battery guard, start of the daily check window (until noon), time for the confirm tap |
 | `AP_TIMEOUT_MS` / `EDIT_TIMEOUT_MS` | 5 min / 10 min | [src/web/SetupServer.cpp](../src/web/SetupServer.cpp) | Setup mode / edit mode closes after this long without use |
 | `SAVER_ON_PCT` / `SAVER_OFF_PCT` / `SAVER_INTERVAL_MIN` | 20 % / 30 % / 15 min | [src/core/PowerPlan.h](../src/core/PowerPlan.h) | Battery saver on, off again, and its wake interval |
@@ -532,10 +527,10 @@ Timing constants you can adjust:
 | `FLIGHT_LIVE_BEFORE_S` / `FLIGHT_LIVE_REFRESH_S` / `FLIGHT_LIVE_FAST_S` | 6 h / 30 min / 10 min | WakePlan.h | When live flight status starts, its normal refresh, and the refresh in the hour around departure and landing |
 | `FLIGHT_LIVE_AFTER_MAX_S` / `FLIGHT_LIVE_MAX_REQUESTS` | 3 h / 30 | WakePlan.h | Safety limits: live tracking stops at the latest this long after the scheduled landing, or after this many requests for one flight |
 | `PRINT_FINISHED_HOLD_S` | 5 min | [src/services/Bambu.h](../src/services/Bambu.h) | Printer status stays on screen after a print ends |
-| `ICS_FLIGHT_LOOKAHEAD_S` | 7 days | [src/services/Calendar.cpp](../src/services/Calendar.cpp) | How far ahead a flight is pinned with a countdown |
-| `TRACKING_KEEP_DELIVERED_S` | 1 day | [src/services/Tracking.cpp](../src/services/Tracking.cpp) | How long delivered packages stay visible |
+| `FLIGHT_LOOKAHEAD_S` | 7 days | [src/services/Calendar.cpp](../src/services/Calendar.cpp) | How far ahead a flight is pinned with a countdown |
+| `KEEP_DELIVERED_S` | 1 day | [src/services/ServiceParsers.h](../src/services/ServiceParsers.h) | How long delivered packages stay visible |
 
-The refresh interval of each widget (in minutes) is the `refresh` column of the `WIDGETS` table in [src/widgets/Registry.cpp](../src/widgets/Registry.cpp).
+How often the data is loaded is a setting (**Load new data**, Data tab; defaults in [src/core/DataStore.h](../src/core/DataStore.h)). The `refresh` column of the `WIDGETS` table in [src/widgets/Registry.cpp](../src/widgets/Registry.cpp) is used for the status bar (60 min), the printer (4 min while printing) and the app's "old data" note.
 
 ### CI builds
 
