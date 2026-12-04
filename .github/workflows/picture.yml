@@ -1,0 +1,45 @@
+# The picture of the day (stage 8 part D, docs/plans/STAGE8_DATA_AND_SCREENS.md): a public-domain print or
+# drawing from the Art Institute of Chicago (open access, CC0) or one of pictures/own/, made into the
+# e-paper's 800 x 452 black and white (tools/picture/make_picture.py). Published on the fixed
+# pre-release "picture"; it must never become GitHub's "latest" release (stable devices read
+# releases/latest for firmware updates). A failed run keeps yesterday's picture.
+name: Picture of the day
+
+on:
+  schedule:
+    - cron: "37 3 * * *"  # daily 03:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: picture
+  cancel-in-progress: false
+
+jobs:
+  picture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python -m pip install --quiet pillow==11.3.0
+      - name: Test the picture script
+        run: python -m unittest discover -s tools/picture
+      - name: Make the picture
+        run: python tools/picture/make_picture.py "$RUNNER_TEMP/picture"
+      - name: Publish on the "picture" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view picture --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create picture --repo "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --title "Picture of the day (not a firmware release)" \
+              --notes "The dashboards' picture of the day: picture.bin (800 x 452, 1 bit, 1 = black) and picture.json (title, artist). Works from the Art Institute of Chicago's open access collection (CC0, https://www.artic.edu/open-access/open-access-images) or the repository's own pictures. Not a firmware release."
+          fi
+          gh release upload picture "$RUNNER_TEMP"/picture/picture.bin "$RUNNER_TEMP"/picture/picture.json \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit picture --repo "$GITHUB_REPOSITORY" --prerelease --latest=false

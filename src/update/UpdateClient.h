@@ -47,4 +47,9 @@ InstallResult install(const Manifest& m, ProgressFn progress);
 
 const char* describe(InstallResult r, i18n::Lang lang);
 
+// GET a file from GitHub (release assets: the redirect and its certificates) into buf; the HTTP code
+// (200 = all of it in buf, *len bytes), a negative HTTPClient error, or -100 when it doesn't fit.
+// Used by the picture of the day (stage 8, src/services/Picture.cpp).
+int downloadFile(const char* url, uint8_t* buf, size_t cap, size_t* len);
+
 }  // namespace ota

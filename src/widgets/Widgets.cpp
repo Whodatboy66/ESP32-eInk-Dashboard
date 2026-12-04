@@ -312,7 +312,7 @@ namespace {
 // A temperature in the clock digits ("5°", "-3°"): the digits have no minus or degree sign, drawn here.
 // Returns the x after it.
 int drawBigTemp(const SparseGFXfont* font, int x, int baseline, float value, int size) {
-  const int v = (int)lroundf(value);
+  int v = (int)lroundf(value);
   if (v < 0) {
     canvas().fillRect(x, baseline - size * 45 / 100, size * 30 / 100, size / 10 + 1, GxEPD_BLACK);
     x += size * 38 / 100;
@@ -321,42 +321,95 @@ int drawBigTemp(const SparseGFXfont* font, int x, int baseline, float value, int
   snprintf(num, sizeof(num), "%d", v < 0 ? -v : v);
   drawSparseString(font, x, baseline, num, GxEPD_BLACK);
   x += getSparseStringWidth(font, num) + size / 14;
-  const int r = size / 9 + 2;
-  for (int k = 0; k < size / 22 + 2; k++) canvas().drawCircle(x + r, baseline - size + r + 2, r - k, GxEPD_BLACK);
+  // The ring at the digits' cap height (about 0.73 of the size), its stroke about a 28th of it.
+  const int r = size / 10 + 2, cy = baseline - size * 73 / 100 + r;
+  for (int k = 0; k < size / 28 + 2; k++) canvas().drawCircle(x + r, cy, r - k, GxEPD_BLACK);
   return x + 2 * r + 4;
 }
 
-// "heute" min / max with the arrows' meaning in words: "5° / 2°".
-void minMax(const WeatherDay& d, char* out, size_t cap) { snprintf(out, cap, "%.0f° / %.0f°", d.temp_max, d.temp_min); }
+const char* wxCondition(int code) { return tr(svc::weatherText(code)); }
 
-// The weather now in area a: icon, temperature, condition, today's max / min (and in larger areas the
-// feeling, the rain chance).
-void drawWeatherNow(const LayoutItem* item, const wxlayout::Area& a, bool big, bool withDetails) {
+// A text in a larger font when it fits maxW, else in the text font cut with "…".
+void fitText(const SparseGFXfont* font, int x, int y, int maxW, const char* text) {
+  if (getSparseStringWidth(font, text) <= maxW) drawSparseString(font, x, y, text, GxEPD_BLACK);
+  else drawFittedString(x, y, maxW, text, GxEPD_BLACK);
+}
+
+// "9° / 2°" (max / min).
+void maxMin(const WeatherDay& d, char* out, size_t cap) {
+  char a[8], b[8];
+  wxlayout::tempText(d.temp_max, a, sizeof(a));
+  wxlayout::tempText(d.temp_min, b, sizeof(b));
+  snprintf(out, cap, "%s / %s", a, b);
+}
+
+// "08:04".
+void hmText(int minutes, char* out, size_t cap) { snprintf(out, cap, "%02d:%02d", minutes / 60, minutes % 60); }
+
+// A large value (WxValue_44) with its label under it; returns the x after the wider of both.
+int bigValue(int x, int base, const char* value, const char* label) {
+  drawSparseString(&WxValue_44, x, base, value, GxEPD_BLACK);
+  drawSparseString(&epaperFont, x, base + 22, label, GxEPD_BLACK);
+  const int a = getSparseStringWidth(&WxValue_44, value), b = getSparseStringWidth(&epaperFont, label);
+  return x + (a > b ? a : b);
+}
+
+// The sunrise / sunset and the wind line under a large temperature (Full, wide Panel).
+void sunAndWind(int x, int y) {
+  const WeatherNow& n = weather.now;
+  const WeatherDay& d = weather.day[0];
+  char buf[48];
+  int cx = x;
+  if (d.sunrise >= 0) {
+    hmText(d.sunrise, buf, sizeof(buf));
+    drawSparseChar(&MDI_22_Sparse, cx, y + 2, MDI_SUNRISE, GxEPD_BLACK);
+    cx = drawText(cx + 26, y, buf) + 18;
+  }
+  if (d.sunset >= 0) {
+    hmText(d.sunset, buf, sizeof(buf));
+    drawSparseChar(&MDI_22_Sparse, cx, y + 2, MDI_SUNSET, GxEPD_BLACK);
+    drawText(cx + 26, y, buf);
+  }
+  if (!n.valid) return;
+  snprintf(buf, sizeof(buf), "%.0f km/h %s  \xC2\xB7  %s %.0f", n.wind, wxlayout::compass(n.windDir, ui_lang == i18n::Lang::De),
+           tr(i18n::S::WxGusts), n.gust);
+  drawSparseChar(&MDI_22_Sparse, x, y + 30, MDI_WIND, GxEPD_BLACK);
+  drawText(x + 26, y + 28, buf);
+}
+
+// The weather now in area a. Huge / big: the temperature in 180 / 110 px digits, the condition in the
+// larger text, sunrise / sunset and wind under it. Otherwise (Mini, Row, the narrow Panel): icon,
+// 64 px temperature, the feeling and rain chance next to it where there is room, condition, max / min.
+void drawWeatherNow(const LayoutItem* item, const wxlayout::Geometry& g) {
+  const wxlayout::Area& a = g.now;
   const int x = item->PosX + a.x, y = item->PosY + a.y;
   const WeatherNow& n = weather.now;
   const WeatherDay& today = weather.day[0];
   const uint32_t icon = n.valid ? n.icon : today.icon;
   const float temp = n.valid ? n.temp : today.temp_max;
+  const int code = n.valid ? n.code : today.weather_code;
   char buf[48];
-  if (big) {  // the whole-screen view: large icon area, 110 px digits
-    drawSparseChar(&MDI_80_Sparse, x + 10, y + 120, icon, GxEPD_BLACK);
-    drawBigTemp(&ClockDigits_110, x + 110, y + 125, temp, 110);
-    drawSparseString(&Heading_22, x + 12, y + 180, tr(svc::weatherText(n.valid ? n.code : today.weather_code)), GxEPD_BLACK);
-    minMax(today, buf, sizeof(buf));
-    char line[80];
-    snprintf(line, sizeof(line), "%s  %s", tr(i18n::S::WxToday), buf);
-    drawSparseString(&epaperFont, x + 12, y + 222, line, GxEPD_BLACK);
-    if (weather.count > 1) {
-      minMax(weather.day[1], buf, sizeof(buf));
-      snprintf(line, sizeof(line), "%s  %s", tr(i18n::S::WxTomorrow), buf);
-      drawSparseString(&epaperFont, x + 12, y + 248, line, GxEPD_BLACK);
-    }
+  if (g.hugeDigits) {
+    drawSparseChar(&MDI_80_Sparse, x + 20, y + 140, icon, GxEPD_BLACK);
+    drawBigTemp(&ClockDigits_180, x + 130, y + 170, temp, 180);
+    sunAndWind(x + 24, y + 218);
+    canvas().drawFastVLine(item->PosX + g.side.x - 8, y + 16, a.h - 32, GxEPD_BLACK);
+    return;
+  }
+  if (g.bigDigits) {
+    drawSparseChar(&MDI_80_Sparse, x + 6, y + 100, icon, GxEPD_BLACK);
+    drawBigTemp(&ClockDigits_110, x + 100, y + 108, temp, 110);
+    fitText(&WxText_30, x + 8, y + 160, a.w - 16, wxCondition(code));
+    sunAndWind(x + 8, y + 196);
+    canvas().drawFastVLine(x + a.w - 6, y + 12, a.h - 24, GxEPD_BLACK);
     return;
   }
   drawSparseChar(&MDI_80_Sparse, x, y + 88, icon, GxEPD_BLACK);
   const int tx = drawBigTemp(&ClockDigits_64, x + 88, y + 80, temp, 64);
-  if (!withDetails && a.w - (tx - x) >= 120 && n.valid) {  // room right of the temperature: the feeling
-    snprintf(buf, sizeof(buf), "%s %.0f°", tr(i18n::S::WxFeels), n.feels);
+  if (!g.details.h && a.w - (tx - x) >= 120 && n.valid) {  // room right of it (no details below): feeling, rain
+    char t1[8];
+    wxlayout::tempText(n.feels, t1, sizeof(t1));
+    snprintf(buf, sizeof(buf), "%s %s", tr(i18n::S::WxFeels), t1);
     drawSparseString(&epaperFont, tx + 4, y + 52, buf, GxEPD_BLACK);
     if (today.rainChance >= 0) {
       snprintf(buf, sizeof(buf), "%d %%", today.rainChance);
@@ -364,61 +417,133 @@ void drawWeatherNow(const LayoutItem* item, const wxlayout::Area& a, bool big, b
       drawSparseString(&epaperFont, tx + 30, y + 78, buf, GxEPD_BLACK);
     }
   }
-  drawFittedString(x + 4, y + 114, a.w - 8, tr(svc::weatherText(n.valid ? n.code : today.weather_code)), GxEPD_BLACK);
-  minMax(today, buf, sizeof(buf));
+  drawFittedString(x + 4, y + 114, a.w - 8, wxCondition(code), GxEPD_BLACK);
+  maxMin(today, buf, sizeof(buf));
   drawSparseString(&epaperFont, x + 4, y + 138, buf, GxEPD_BLACK);
 }
 
-// The details as icon, value and label, in columns, by importance; as many as fit.
+// Full: the column right of the temperature: feels like; humidity and dew point; the condition now.
+void drawWeatherSide(const LayoutItem* item, const wxlayout::Area& a) {
+  const WeatherNow& n = weather.now;
+  const int x = item->PosX + a.x + 4, y = item->PosY + a.y;
+  char v[16];
+  if (n.valid) {
+    drawSparseChar(&MDI_22_Sparse, x, y + 52, MDI_THERMOMETER, GxEPD_BLACK);
+    wxlayout::tempText(n.feels, v, sizeof(v));
+    bigValue(x + 28, y + 52, v, tr(i18n::S::WxFeels));
+    drawSparseChar(&MDI_22_Sparse, x, y + 144, MDI_HUMIDITY, GxEPD_BLACK);
+    snprintf(v, sizeof(v), "%d%%", (int)n.humidity);
+    const int ex = bigValue(x + 28, y + 144, v, tr(i18n::S::WxHumidity));
+    wxlayout::tempText(n.dew, v, sizeof(v));
+    bigValue(ex + 18, y + 144, v, tr(i18n::S::WxDew));
+  }
+  const int code = n.valid ? n.code : weather.day[0].weather_code;
+  drawSparseChar(&MDI_22_Sparse, x, y + 226, n.valid ? weather.now.icon : weather.day[0].icon, GxEPD_BLACK);
+  fitText(&Heading_22, x + 28, y + 222, a.w - 36, wxCondition(code));  // "jetzt" under it
+  drawSparseString(&epaperFont, x + 28, y + 244, tr(i18n::S::WxNow), GxEPD_BLACK);
+}
+
+// The details grid: icon, value, label, in columns; what the now block and the outlook don't show.
 void drawWeatherDetails(const LayoutItem* item, const wxlayout::Geometry& g) {
   const WeatherNow& n = weather.now;
   const WeatherDay& d = weather.day[0];
   struct Item {
     uint32_t icon;
-    char value[20];
+    char value[24];
     i18n::S label;
-  } items[9];
+  } items[8];
   int count = 0;
-  auto add = [&](uint32_t icon, i18n::S label, const char* fmt, auto v) {
-    if (count >= 9) return;
+  auto add = [&](uint32_t icon, i18n::S label, const char* value) {
+    if (count >= 8) return;
     items[count].icon = icon;
     items[count].label = label;
-    snprintf(items[count].value, sizeof(items[count].value), fmt, v);
+    snprintf(items[count].value, sizeof(items[count].value), "%s", value);
     count++;
   };
+  char v[24];
   if (n.valid) {
-    add(MDI_THERMOMETER, i18n::S::WxFeels, "%.0f°", n.feels);
-    add(MDI_HUMIDITY, i18n::S::WxHumidity, "%d %%", (int)n.humidity);
+    wxlayout::tempText(n.feels, v, sizeof(v));
+    add(MDI_THERMOMETER, i18n::S::WxFeels, v);
+    snprintf(v, sizeof(v), "%d %%", (int)n.humidity);
+    add(MDI_HUMIDITY, i18n::S::WxHumidity, v);
+    wxlayout::tempText(n.dew, v, sizeof(v));
+    add(MDI_WATER, i18n::S::WxDew, v);
   }
-  if (d.rainChance >= 0) add(MDI_UMBRELLA, i18n::S::WxRainChance, "%d %%", (int)d.rainChance);
+  const bool nowHasSunWind = g.bigDigits;  // the wide Panel's now block shows them already
+  if (n.valid && !nowHasSunWind) {
+    snprintf(v, sizeof(v), "%.0f %s", n.wind, wxlayout::compass(n.windDir, ui_lang == i18n::Lang::De));
+    add(MDI_WIND, i18n::S::WxWind, v);
+  }
+  if (!nowHasSunWind && d.sunrise >= 0) {
+    hmText(d.sunrise, v, sizeof(v));
+    add(MDI_SUNRISE, i18n::S::WxSunrise, v);
+  }
+  if (!nowHasSunWind && d.sunset >= 0) {
+    hmText(d.sunset, v, sizeof(v));
+    add(MDI_SUNSET, i18n::S::WxSunset, v);
+  }
   if (n.valid) {
-    char wind[20];
-    snprintf(wind, sizeof(wind), "%.0f %s", n.wind, wxlayout::compass(n.windDir, ui_lang == i18n::Lang::De));
-    add(MDI_WIND, i18n::S::WxWind, "%s", wind);
+    snprintf(v, sizeof(v), "%d %%", (int)n.cloud);
+    add(MDI_CLOUDY, i18n::S::WxCloud, v);
   }
-  add(MDI_UV, i18n::S::WxUv, "%.0f", d.uv);
-  if (n.valid) add(MDI_WATER, i18n::S::WxDew, "%.0f°", n.dew);
-  char hm[8];
-  if (d.sunrise >= 0) {
-    snprintf(hm, sizeof(hm), "%02d:%02d", d.sunrise / 60, d.sunrise % 60);
-    add(MDI_SUNRISE, i18n::S::WxSunrise, "%s", hm);
-  }
-  if (d.sunset >= 0) {
-    snprintf(hm, sizeof(hm), "%02d:%02d", d.sunset / 60, d.sunset % 60);
-    add(MDI_SUNSET, i18n::S::WxSunset, "%s", hm);
-  }
-  if (n.valid) add(MDI_CLOUDY, i18n::S::WxCloud, "%d %%", (int)n.cloud);
   const int cap = wxlayout::detailCapacity(g), colW = g.details.w / g.detailCols;
   for (int i = 0; i < count && i < cap; i++) {
     const int col = i % g.detailCols, row = i / g.detailCols;
-    const int x = item->PosX + g.details.x + col * colW, y = item->PosY + g.details.y + row * wxlayout::DETAIL_ROW;
+    const int x = item->PosX + g.details.x + 8 + col * colW, y = item->PosY + g.details.y + 6 + row * wxlayout::DETAIL_ROW;
     drawSparseChar(&MDI_22_Sparse, x, y + 26, items[i].icon, GxEPD_BLACK);
     drawSparseString(&Heading_22, x + 28, y + 22, items[i].value, GxEPD_BLACK);
     drawSparseString(&epaperFont, x + 28, y + 40, tr(items[i].label), GxEPD_BLACK);
   }
 }
 
-// The forecast days across area a: weekday, icon, max / min (the rain chance where there is room).
+// Today and tomorrow as two rows. Wide (Full): condition in the large text, then UV, rain and min / max
+// as large values in columns with lines between; narrow: condition, then one line with the values.
+void drawWeatherOutlook(const LayoutItem* item, const wxlayout::Area& a) {
+  const int x0 = item->PosX + a.x, y0 = item->PosY + a.y, rowH = a.h / 2;
+  const bool wide = a.w >= 600;
+  char v[24], w2[24];
+  for (int r = 0; r < 2 && r < weather.count; r++) {
+    const WeatherDay& d = weather.day[r];
+    const int y = y0 + r * rowH;
+    const i18n::S label = r == 0 ? i18n::S::WxToday : i18n::S::WxTomorrow;
+    canvas().drawFastHLine(x0 + 4, y + 2, a.w - 10, GxEPD_BLACK);
+    if (wide) {
+      drawSparseChar(&MDI_22_Sparse, x0 + 8, y + 40, d.icon, GxEPD_BLACK);
+      fitText(&WxText_30, x0 + 38, y + 42, 290, wxCondition(d.weather_code));
+      drawSparseString(&epaperFont, x0 + 38, y + 64, tr(label), GxEPD_BLACK);
+      const int cols[3] = {x0 + 350, x0 + 480, x0 + 620};
+      for (int c : cols) canvas().drawFastVLine(c - 14, y + 12, rowH - 20, GxEPD_BLACK);
+      drawSparseChar(&MDI_22_Sparse, cols[0], y + 42, MDI_UV, GxEPD_BLACK);
+      snprintf(v, sizeof(v), "%.0f", d.uv);
+      bigValue(cols[0] + 28, y + 44, v, tr(i18n::S::WxUv));
+      drawSparseChar(&MDI_22_Sparse, cols[1], y + 42, MDI_UMBRELLA, GxEPD_BLACK);
+      snprintf(v, sizeof(v), "%d%%", d.rainChance < 0 ? 0 : d.rainChance);
+      bigValue(cols[1] + 28, y + 44, v, tr(i18n::S::WxChance));
+      drawSparseChar(&MDI_22_Sparse, cols[2], y + 42, MDI_THERMOMETER, GxEPD_BLACK);
+      wxlayout::tempText(d.temp_min, v, sizeof(v));
+      wxlayout::tempText(d.temp_max, w2, sizeof(w2));
+      const int mx = bigValue(cols[2] + 26, y + 44, v, tr(i18n::S::WxMin));
+      bigValue(mx + 14, y + 44, w2, tr(i18n::S::WxMax));
+    } else {
+      drawSparseChar(&MDI_22_Sparse, x0 + 6, y + 28, d.icon, GxEPD_BLACK);
+      char head[64];
+      snprintf(head, sizeof(head), "%s: %s", tr(label), wxCondition(d.weather_code));
+      drawFittedString(x0 + 34, y + 26, a.w - 40, head, GxEPD_BLACK);
+      int cx = x0 + 34;
+      snprintf(v, sizeof(v), "%.0f", d.uv);
+      drawSparseChar(&MDI_22_Sparse, cx, y + 54, MDI_UV, GxEPD_BLACK);
+      cx = drawText(cx + 24, y + 52, v) + 16;
+      snprintf(v, sizeof(v), "%d %%", d.rainChance < 0 ? 0 : d.rainChance);
+      drawSparseChar(&MDI_22_Sparse, cx, y + 54, MDI_UMBRELLA, GxEPD_BLACK);
+      cx = drawText(cx + 24, y + 52, v) + 16;
+      maxMin(d, v, sizeof(v));
+      drawSparseChar(&MDI_22_Sparse, cx, y + 54, MDI_THERMOMETER, GxEPD_BLACK);
+      drawText(cx + 22, y + 52, v);
+    }
+  }
+}
+
+// The forecast days across a row: weekday, icon, max / min, the rain chance where there is room.
 void drawWeatherDays(const LayoutItem* item, const wxlayout::Geometry& g) {
   const int avail = weather.count - g.firstDay;
   const int n = g.dayCount < avail ? g.dayCount : avail;
@@ -440,7 +565,7 @@ void drawWeatherDays(const LayoutItem* item, const wxlayout::Geometry& g) {
       drawSparseStringCentered(&epaperFont, cx, top + 18, i ? i18n::weekdayShort(d.tm_wday, ui_lang) : tr(i18n::S::WxToday), GxEPD_BLACK);
     }
     drawSparseChar(&MDI_80_Sparse, cx - 40, top + 104, w.icon, GxEPD_BLACK);
-    snprintf(buf, sizeof(buf), "%.0f° / %.0f°", w.temp_max, w.temp_min);
+    maxMin(w, buf, sizeof(buf));
     drawSparseStringCentered(&epaperFont, cx, top + 128, buf, GxEPD_BLACK);
     if (g.days.h >= 150 && w.rainChance > 0) {
       snprintf(buf, sizeof(buf), "%d %%", w.rainChance);
@@ -451,7 +576,7 @@ void drawWeatherDays(const LayoutItem* item, const wxlayout::Geometry& g) {
 
 }  // namespace
 
-// The weather box (stage 8, C8): a design per size (WeatherLayout.h); Classic keeps its row of days.
+// The weather box (stage 8, builds 90-91): a design per size (WeatherLayout.h); Classic keeps its row.
 void weatherWidget(LayoutItem* item) {
   if (!item) return;
   if (weather.count <= 0) {
@@ -462,8 +587,10 @@ void weatherWidget(LayoutItem* item) {
     weatherDaysClassic(item);
   } else {
     const wxlayout::Geometry g = wxlayout::layoutFor(item->Width, item->Height);
-    drawWeatherNow(item, g.now, g.bigDigits, g.details.h > 0);
+    drawWeatherNow(item, g);
+    if (g.side.h) drawWeatherSide(item, g.side);
     if (g.details.h) drawWeatherDetails(item, g);
+    if (g.outlook.h) drawWeatherOutlook(item, g.outlook);
     if (g.days.h) drawWeatherDays(item, g);
   }
   drawStaleMark(item, Service::Weather, true);

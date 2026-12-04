@@ -41,6 +41,16 @@ var Layout = (function () {
   function copyBox(b) { return { c: b.c, r: b.r, w: b.w, h: b.h, widget: b.widget || null }; }
   function copyBoxes(boxes) { return (boxes || []).map(copyBox); }
 
+  // A screen's layout as the device stores it (BoxLayout.h writeBoxes): "v1;sb1;c,r,w,h,widget;...",
+  // an empty box "-"; "privacy" / "classic" for those screens (build 91).
+  function deviceString(l) {
+    if (l.privacy) return 'privacy';
+    if (l.classic) return 'classic';
+    return 'v1;sb' + (l.statusBar ? 1 : 0) + (l.boxes || []).map(function (x) {
+      return ';' + [x.c, x.r, x.w, x.h, x.widget || '-'].join(',');
+    }).join('');
+  }
+
   // Does this widget ({minW, minH}) fit into this box ({w, h})?
   function fits(widget, box) {
     if (!widget || !box) return false;
@@ -230,6 +240,7 @@ var Layout = (function () {
     GENERIC: GENERIC,
     table: table,
     copyBoxes: copyBoxes,
+    deviceString: deviceString,
     fits: fits,
     fromStructure: fromStructure,
     structures: structures,

@@ -13,3 +13,4 @@
 88: Drucker: alle AMS, Filament mit Marke, Füllstand und Farbe | Drucker aus: keine Warnung, sein Feld geht an den Nachbarn | Aktien mit Tagesänderung; Feld-Designs je Größe
 89: Mehrere Bildschirme: Tippen wechselt, Zeitfenster nach der Uhr | Nachts: Schlafbildschirm mit Mond und Hinweis auf morgen | Akkuverbrauch wird gemessen (Diagnose), Schätzung danach
 90: Bis zu 4 eigene Bildschirme im Layout-Editor; Tippen wechselt | Privat-Bildschirm: große Uhr und Wetter, nichts Persönliches | Wetter neu: gefühlt, Feuchte, Wind, UV, Regen, Tage je Größe
+91: Bild des Tages auf dem Privat-Bildschirm, jeden Morgen neu | Wetter-Ganzseite wie TRMNL: groß, gefühlt, Wind, heute und morgen | Speichern mit mehreren Bildschirmen geht wieder

@@ -143,11 +143,18 @@ layouts::Result loadLayout() {
 // or "privacy" (build 90; build 89's "sleep" reads as it): a large clock with the date and the weather,
 // no status bar, nothing personal (part D adds the picture of the day).
 const char* const PRIVACY_BOXES = "v1;sb0;0,0,4,2,clock;0,2,4,1,weather";
+// Part D: with the picture of the day only the clock's box at the bottom right (Picture.cpp draws the rest).
+const char* const PRIVACY_PICTURE_BOXES = "v1;sb0;0,0,3,3,-;3,0,1,2,-;3,2,1,1,clock";  // empty boxes: no gaps
+bool screenPicture = false;
 
 layouts::Result loadScreen(int index) {
+  screenPicture = false;
   if (index <= 0 || index >= screen_count || index > 3) return loadLayout();
   const char* spec = screen_layout[index - 1];
-  if (!strcmp(spec, "privacy") || !strcmp(spec, "sleep")) return loadLayoutFrom("custom", PRIVACY_BOXES, widget_show_mask);
+  if (!strcmp(spec, "privacy") || !strcmp(spec, "sleep")) {
+    screenPicture = picture_on;
+    return loadLayoutFrom("custom", picture_on ? PRIVACY_PICTURE_BOXES : PRIVACY_BOXES, widget_show_mask);
+  }
   if (!strncmp(spec, "v1;", 3)) return loadLayoutFrom("custom", spec, widget_show_mask);
   return loadLayoutFrom(spec[0] ? spec : layout_template, layout_boxes, widget_show_mask);
 }

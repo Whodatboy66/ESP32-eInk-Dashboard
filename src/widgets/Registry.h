@@ -40,6 +40,8 @@ extern uint32_t layoutBaseSignature;
 // Stage 8 part C: the layout of screen `index` (0 = the configured one); "privacy" is PRIVACY_BOXES.
 layouts::Result loadScreen(int index);
 extern const char* const PRIVACY_BOXES;
+extern const char* const PRIVACY_PICTURE_BOXES;
+extern bool screenPicture;  // part D: the shown screen is the privacy screen with the picture of the day
 extern bool layoutMerged;
 // The same for a layout that isn't saved (the setup app's exact preview): template key, box string
 // (for "custom") and the widgets switched on (templates).

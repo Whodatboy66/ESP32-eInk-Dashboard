@@ -9,6 +9,8 @@
 #include "fonts/DigitsBold_22.h"
 #include "fonts/Digits_22.h"
 #include "fonts/Heading_22.h"
+#include "fonts/WxText_30.h"
+#include "fonts/WxValue_44.h"
 #include "fonts/MDI_22_Sparse.h"
 #include "fonts/MDI_80_Sparse.h"
 #include "fonts/epaperFont.h"

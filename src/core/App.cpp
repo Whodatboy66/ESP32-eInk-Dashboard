@@ -4,6 +4,8 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <memory>
+#include <new>
 #include <driver/rtc_io.h>
 #include <esp_sleep.h>
 #include <string.h>
@@ -38,6 +40,7 @@
 #include "DataStore.h"
 #include "Screens.h"
 #include "../widgets/SleepScreen.h"
+#include "../services/Picture.h"
 #include "../widgets/PrinterLayout.h"
 #include "WakePlan.h"
 #include "PowerPlan.h"
@@ -114,7 +117,10 @@ RTC_DATA_ATTR static bool nightShown = false;
 // Several screens (stage 8 part C, Screens.h): the one shown, a tapped one and until when.
 RTC_DATA_ATTR int8_t screenShown = 0;
 RTC_DATA_ATTR static int8_t tapScreen = -1;
-RTC_DATA_ATTR static int8_t tapScheduled = -1;  // the scheduled screen when it was tapped (build 90)
+RTC_DATA_ATTR static int8_t tapScheduled = -1;
+// The picture of the day (part D): the day it was loaded, and when to try again after a failure.
+RTC_DATA_ATTR static long pictureDay = 0;
+RTC_DATA_ATTR static time_t pictureRetryAt = 0;  // the scheduled screen when it was tapped (build 90)
 constexpr int NIGHT_TAP_MIN = 5;  // a tap at night shows the day screen this long (sleep screen on)
 RTC_DATA_ATTR static bool criticalShown = false;
 
@@ -571,6 +577,19 @@ void appSetup() {
   bool schoolFeedDue = schoolSet && infoCalendar && feedDue(schoolFeed, schoolHash, todayNum, 7, nowTs);
   if (schoolFeedDue && !plan.wifiBackoff) needWiFi = true;
   else schoolFeedDue = false;
+  // The picture of the day (part D): not stored, so every full redraw of its screen loads it; a new
+  // day's picture from 06:00 brings a full redraw (PictureRules.h).
+  bool needPicture = false;
+  if (screenPicture) {
+    struct tm plt;
+    const int pictureMinute = (nowTs > 1700000000 && localtime_r(&nowTs, &plt)) ? plt.tm_hour * 60 + plt.tm_min : -1;
+    if (picture::pictureDue(todayNum, pictureDay, pictureMinute, nowTs, pictureRetryAt)) fullRefresh = true;
+    needPicture = fullRefresh && !plan.wifiBackoff;
+    if (needPicture) needWiFi = true;
+  }
+  std::unique_ptr<uint8_t[]> pictureBuf;
+  picture::Meta pictureMeta;
+  bool pictureOk = false;
   if (needWiFi) logKeepThisWake();  // stored for the diagnostics view (quiet clock wakes aren't)
   bool makerworldRedraw = false;
   // A parcel delivered more than a day ago is still on screen: remove it without a download
@@ -671,6 +690,11 @@ void appSetup() {
         // A failure: again after 6 hours, no problem mark (the month view keeps the last list).
         feedResult(schoolFeed, schoolHash, ok, todayNum, time(nullptr), 6 * 3600);
       }
+      if (needPicture) {
+        pictureBuf.reset(new (std::nothrow) uint8_t[picture::BYTES]);
+        pictureOk = pictureBuf && fetchPicture(pictureBuf.get(), pictureMeta);
+        if (!pictureBuf) DBG(F("[Picture] no memory for the picture"));
+      }
       if (trackingIf)
         trackingIf = afterFetch(Service::Tracking, fetchTrackingDirect(), false, PROBLEM_TRACKING, infoTracking);
       if (flightStatusDue) {
@@ -708,6 +732,17 @@ void appSetup() {
   }
 
 
+  // The picture of the day (part D): loaded, or the e-paper keeps the last one (only the clock is drawn)
+  // and it is tried again in an hour; a screen just switched to says so instead.
+  if (needPicture) {
+    if (pictureOk) {
+      pictureDay = todayNum;
+      pictureRetryAt = 0;
+    } else {
+      pictureRetryAt = time(nullptr) + picture::RETRY_S;
+      if (!screenChanged && pictureDay) fullRefresh = false;
+    }
+  }
   DBGF("Minute %d since the last full refresh", bootCount);
   // Without a status bar the problems are a mark in a corner, drawn over a widget: a change of
   // them is drawn with a full refresh (rare), not as a partial window.
@@ -739,6 +774,10 @@ void appSetup() {
     parts.month = calendarIf;
     parts.tracking = trackingIf || trackingRedraw;
     do {
+      if (screenPicture) {  // part D: the picture under the clock's box
+        if (pictureOk) drawPicture(pictureBuf.get(), pictureMeta);
+        else drawSparseStringCentered(&Heading_22, 400, 220, tr(i18n::S::PictureLater), GxEPD_BLACK);
+      }
       drawFullScreen(parts);
     } while (display.nextPage());
     personalDrawnDay = todayNum;

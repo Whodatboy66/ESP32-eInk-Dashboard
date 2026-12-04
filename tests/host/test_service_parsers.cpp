@@ -66,7 +66,7 @@ void test_weather() {
 
   // Stage 8 (C8): the current weather and more per day (Open-Meteo "current" and "daily").
   JsonDocument full = json(R"({"current":{"temperature_2m":5.2,"apparent_temperature":2.6,"relative_humidity_2m":79,
-      "dew_point_2m":1.4,"weather_code":2,"wind_speed_10m":7.9,"wind_direction_10m":225,"cloud_cover":64},
+      "dew_point_2m":1.4,"weather_code":2,"wind_speed_10m":7.9,"wind_gusts_10m":21.2,"wind_direction_10m":225,"cloud_cover":64},
     "daily":{"time":["2026-11-30","2026-12-01"],"weather_code":[2,3],"temperature_2m_max":[5.4,6.1],
       "temperature_2m_min":[1.8,0.2],"precipitation_probability_max":[0,35],"uv_index_max":[1.6,0.9],
       "sunrise":["2026-11-30T07:59","2026-12-01T08:01"],"sunset":["2026-11-30T16:29","2026-12-01T16:28"]}})");
@@ -74,6 +74,7 @@ void test_weather() {
   CHECK(svc::readCurrent(full, now));
   CHECK(now.valid && now.temp > 5.1f && now.feels < 2.7f && now.humidity == 79 && now.cloud == 64);
   CHECK(now.dew > 1.3f && now.wind > 7.8f && now.windDir == 225 && now.code == 2 && now.icon == 0xF0595);
+  CHECK(now.gust > 21.1f);  // build 91
   CHECK_EQ(svc::readForecast(full, days, 7), 2);
   CHECK(days[0].rainChance == 0 && days[1].rainChance == 35 && days[0].uv > 1.5f);
   CHECK(days[0].sunrise == 7 * 60 + 59 && days[0].sunset == 16 * 60 + 29);

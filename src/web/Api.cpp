@@ -305,6 +305,7 @@ void handleState() {
   s["screen_count"] = screen_count;
   s["screen_tap"] = screen_tap;
   s["sleep_on"] = sleep_on;
+  s["picture_on"] = picture_on;  // part D: the privacy screen shows the picture of the day
   {
     JsonArray layouts = s["screen_layouts"].to<JsonArray>();
     for (int i = 0; i < 3; i++) layouts.add(!strcmp(screen_layout[i], "sleep") ? "privacy" : screen_layout[i]);
@@ -795,6 +796,7 @@ void handleSettings() {
   for (int i = 0; i < 4; i++) copyStr(screen_names[i], sizeof(screen_names[i]), scrNames[i]);
   screen_tap = scrTap;
   if (o["sleep_on"].is<bool>()) sleep_on = o["sleep_on"];
+  if (o["picture_on"].is<bool>()) picture_on = o["picture_on"];
   if (o["printer_idle"].is<int>() && (o["printer_idle"].as<int>() == 0 || o["printer_idle"].as<int>() == 1))
     printer_idle = (uint8_t)o["printer_idle"].as<int>();
   copyStr(makerworld_uid, sizeof(makerworld_uid), mw);
@@ -927,9 +929,11 @@ void handlePreview() {
   if (!readJson(in)) return;
   char tpl[CFG_LAYOUT_MAX], boxes[CFG_LAYOUT_BOXES_MAX];
   uint16_t mask = widget_show_mask;
-  if (!strcmp(in["template"] | "", "privacy")) {  // build 90: the privacy screen of screens 2-4
+  const bool privacy = !strcmp(in["template"] | "", "privacy");
+  const bool privacyPicture = privacy && (in["picture"] | picture_on);
+  if (privacy) {  // build 90: the privacy screen of screens 2-4 (part D: with the picture's place)
     copyStr(tpl, sizeof(tpl), "custom");
-    copyStr(boxes, sizeof(boxes), PRIVACY_BOXES);
+    copyStr(boxes, sizeof(boxes), privacyPicture ? PRIVACY_PICTURE_BOXES : PRIVACY_BOXES);
   } else if (!parseLayoutRequest(in, tpl, sizeof(tpl), boxes, sizeof(boxes), mask)) {
     return;
   }
@@ -946,6 +950,7 @@ void handlePreview() {
   setCanvas(img);
   img->fillScreen(GxEPD_WHITE);
   loadLayoutFrom(tpl, boxes, mask);
+  if (privacyPicture) drawSparseStringCentered(&Heading_22, 400, 220, tr(S::PicturePreview), GxEPD_BLACK);
   FullScreenParts parts;
   parts.printer = parts.weather = parts.agenda = parts.stocks = parts.month = parts.tracking = true;
   drawFullScreen(parts);

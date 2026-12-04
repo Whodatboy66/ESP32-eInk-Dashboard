@@ -115,6 +115,11 @@ its own password).
   for a privacy screen); `/api/preview.bmp` takes `{"template": "privacy"}`.
   `screen_windows` (4 strings `"HH:MM-HH:MM"`, `""` = none; overlapping windows are a field error under
   `screen_windows`), `sleep_on` (bool: the night quiet hours show the sleep screen).
+- **Picture of the day (build 91):** setting `picture_on` (bool, default true): the privacy screen shows
+  it. The files come from the pre-release `picture` (`picture.bin`: 800 x 452, 1 bit, rows of 100 bytes,
+  1 = black; `picture.json`: `{"title", "artist", "date", "source", "build"}`), made daily by
+  `.github/workflows/picture.yml`. `/api/preview.bmp` with `{"template": "privacy", "picture": true}`
+  shows where it goes.
 - **Measured battery use (build 89):** `/api/diagnostics` `battery.measured` = `{"valid": true,
   "pctPerDay": 4.1, "days": 24, "hours": 52, "interval": 1}` (`valid: false` until about 12 h on
   battery); `/api/state` `power.measured` (bool) and the estimates scaled by it, `power.estimateNote`

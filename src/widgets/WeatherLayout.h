@@ -5,6 +5,8 @@
 // sunset), the days below when wide. Full (three rows): a large now, the details, the days.
 // Plain C++, tested on the PC (tests/host/test_weather_layout.cpp); Widgets.cpp draws into it.
 
+#include <cstdio>
+
 namespace wxlayout {
 
 // The wind's direction (degrees it comes from) as a compass word: N, NO / NE, O / E, ...
@@ -23,10 +25,15 @@ struct Area {
 
 struct Geometry {
   Design design = Design::Mini;
-  Area now, details, days;
+  Area now;      // icon, temperature, condition (Full / wide Panel: also sunrise, sunset, wind)
+  Area side;     // Full: feels like, humidity, dew point, the condition now (large values)
+  Area details;  // the details grid (icon, value, label)
+  Area days;     // Row: the days from tomorrow
+  Area outlook;  // today and tomorrow as rows: condition, UV, rain, min / max
   int detailCols = 0, dayCount = 0;
-  int firstDay = 0;  // Row: 1 (today is the now block on the left)
-  bool bigDigits = false;  // the temperature in the 110 px clock digits (else 64 px)
+  int firstDay = 0;          // Row: 1 (today is the now block on the left)
+  bool bigDigits = false;    // the temperature in the 110 px digits
+  bool hugeDigits = false;   // ... in the 180 px digits (Full)
 };
 
 constexpr int ROW = 150;         // one grid row
@@ -34,10 +41,17 @@ constexpr int DAY_W = 96;        // a forecast day: its 80 px icon, weekday and 
 constexpr int DETAIL_ROW = 44;   // a detail: value line and its label
 constexpr int ROW_NOW_W = 260;   // Row: the now block in a wide box (180 in a half one)
 constexpr int MAX_DAYS = 7;
+constexpr int FULL_TOP = 290;    // Full: the now part, then today / tomorrow
 
 inline int daysIn(int w) {
   const int n = w / DAY_W;
   return n > MAX_DAYS ? MAX_DAYS : n;
+}
+
+// "5°", "-3°", "0°" (never "-0°").
+inline void tempText(float c, char* out, unsigned cap) {
+  int v = (int)(c < 0 ? c - 0.5f : c + 0.5f);
+  std::snprintf(out, cap, "%d\xC2\xB0", v);
 }
 
 inline Geometry layoutFor(int w, int h) {
@@ -56,25 +70,30 @@ inline Geometry layoutFor(int w, int h) {
     g.firstDay = 1;
     return g;
   }
-  const bool full = h >= 420;
-  g.design = full ? Design::Full : Design::Panel;
   g.detailCols = 2;
-  if (w >= 600) {
-    const int topH = full ? 2 * ROW : ROW;
-    g.bigDigits = full;
-    g.now = Area{0, 0, w / 2, topH};
-    g.details = Area{w / 2, 0, w - w / 2, topH};
-    g.dayCount = daysIn(w);
-    g.days = Area{0, topH, w, h - topH};
+  if (w >= 600 && h >= 420) {  // TRMNL's arrangement
+    g.design = Design::Full;
+    g.hugeDigits = true;
+    g.now = Area{0, 0, w * 2 / 3, FULL_TOP};
+    g.side = Area{w * 2 / 3, 0, w - w * 2 / 3, FULL_TOP};
+    g.outlook = Area{0, FULL_TOP, w, h - FULL_TOP};
+    return g;
+  }
+  g.design = h >= 420 ? Design::Full : Design::Panel;
+  if (w >= 600) {  // 4 x 2: now on the left, details and today / tomorrow on the right
+    g.design = Design::Panel;
+    g.bigDigits = true;
+    g.now = Area{0, 0, w / 2, h};
+    g.details = Area{w / 2, 0, w - w / 2, ROW};
+    g.outlook = Area{w / 2, ROW, w - w / 2, h - ROW};
     return g;
   }
   g.now = Area{0, 0, w, ROW};
-  if (full) {
+  if (h >= 420) {  // 2 x 3: now, details, today / tomorrow
     g.details = Area{0, ROW, w, ROW};
-    g.dayCount = daysIn(w);
-    g.days = Area{0, 2 * ROW, w, h - 2 * ROW};
+    g.outlook = Area{0, 2 * ROW, w, h - 2 * ROW};
   } else {
-    g.details = Area{0, ROW, w, h - ROW};
+    g.outlook = Area{0, ROW, w, h - ROW};
   }
   return g;
 }

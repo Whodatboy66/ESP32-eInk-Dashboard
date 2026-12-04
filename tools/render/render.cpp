@@ -28,6 +28,7 @@
 #include "src/widgets/Dashboard.h"
 #include "src/widgets/Registry.h"
 #include "src/widgets/SleepScreen.h"
+#include "src/services/Picture.h"
 #include "src/widgets/StatusBar.h"
 #include "src/update/UpdateScreens.h"
 #include "src/web/SetupScreen.h"
@@ -85,6 +86,7 @@ char screen_windows[CFG_SCREEN_WINDOWS_MAX] = "";
 bool sleep_on = false;
 int8_t screenShown = 0;
 char screen_names[4][CFG_SCREEN_NAME_MAX] = {};
+bool picture_on = false;
 bool showPrintView() { return renderPrinting; }
 // The e-paper display of the screens that do their own refresh (setup, update): an 800 x 480
 // bitmap here; they draw on canvas(), which is the image being written.
@@ -145,7 +147,7 @@ static void sampleData() {
   weather.count = 7;
   for (int i = 0; i < 7; i++) {
     WeatherDay& d = weather.day[i];
-    d.temp_min = 2 + i % 3;
+    d.temp_min = i == 1 ? -0.3f : 2 + i % 3;
     d.temp_max = 9 + i % 4;
     d.weather_code = codes[i];
     d.icon = svc::weatherIcon(d.weather_code);
@@ -154,7 +156,7 @@ static void sampleData() {
     d.sunrise = 7 * 60 + 59 + i;
     d.sunset = 16 * 60 + 29 - i;
   }
-  weather.now = WeatherNow{true, 5.2f, 2.6f, 1.4f, 7.9f, 225, 79, 64, 2, svc::weatherIcon(2)};
+  weather.now = WeatherNow{true, 5.2f, 2.6f, 1.4f, 7.9f, 21.0f, 225, 79, 64, 2, svc::weatherIcon(2)};
   struct Ev { const char* title; int startH; int durH; bool allDay; };
   const Ev evs[] = {{"Dentist", 2, 1, false}, {"Team meeting", 5, 1, false},
                     {"Birthday Anna", 15, 24, true}, {"LH 400 FRA->JFK", 26, 8, false}};
@@ -355,6 +357,18 @@ int main(int argc, char** argv) {
   FullScreenParts parts;
   parts.printer = parts.weather = parts.agenda = parts.stocks = parts.month = parts.tracking = true;
   parts.printView = showPrintView();  // stage 8: the "printing" variants draw the printer view
+  if (argc > 4 && std::string(argv[4]) == "picture") {  // part D: a picture (RENDER_PICTURE=picture.bin) or stripes
+    static uint8_t pic[picture::BYTES];
+    const char* path = getenv("RENDER_PICTURE");
+    FILE* f = path ? fopen(path, "rb") : nullptr;
+    if (!f || fread(pic, 1, sizeof(pic), f) != sizeof(pic))
+      for (size_t i = 0; i < sizeof(pic); i++) pic[i] = ((i / 100) / 8 + i % 100) % 4 == 0 ? 0xF0 : 0x00;
+    if (f) fclose(f);
+    picture::Meta meta;
+    snprintf(meta.title, sizeof(meta.title), "Salome Dancing Before Herod");
+    snprintf(meta.artist, sizeof(meta.artist), "Jan Saenredam, 1590/1600");
+    drawPicture(pic, meta);
+  }
   if (sleepVariant) drawSleepScreen(6 * 60);  // stage 8: the night's sleep screen
   else drawFullScreen(parts);
 

@@ -33,6 +33,7 @@ char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 char screen_windows[CFG_SCREEN_WINDOWS_MAX];
 bool sleep_on = false;
 char screen_names[4][CFG_SCREEN_NAME_MAX];
+bool picture_on = true;
 uint8_t printer_idle = 0;
 // Data sources
 char device_timezone[CFG_TIMEZONE_MAX];
@@ -137,6 +138,7 @@ void configLoad() {
   screen_tap = preferences.getUChar("scr_tap", 5);
   if (screen_tap != 2 && screen_tap != 5 && screen_tap != 10) screen_tap = 5;
   sleep_on = preferences.getBool("sleep_on", false);
+  picture_on = preferences.getBool("pic_on", true);
   const uint8_t every = preferences.getUChar("ics_every", 0);  // 2 bits per link
   for (int i = 0; i < ICS_MAX_FEEDS; i++) {
     ics_every[i] = (every >> (2 * i)) & 3;
@@ -241,6 +243,7 @@ void configSave() {
   preferences.putUChar("scr_n", screen_count);
   preferences.putUChar("scr_tap", screen_tap);
   preferences.putBool("sleep_on", sleep_on);
+  preferences.putBool("pic_on", picture_on);
   preferences.putUShort("int_wx", data_interval[0]);
   preferences.putUShort("int_stk", data_interval[1]);
   preferences.putUShort("int_cal", data_interval[2]);

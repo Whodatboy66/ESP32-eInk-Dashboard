@@ -210,3 +210,13 @@ test('sameBoxes', () => {
   assert.ok(Layout.sameBoxes([box(0, 0, 4, 3, 'agenda')], [box(0, 0, 4, 3, 'agenda')]));
   assert.ok(!Layout.sameBoxes([box(0, 0, 4, 3, 'agenda')], [box(0, 0, 4, 3, null)]));
 });
+
+// Build 91: screens 2-4 go to the device as strings in its own format (BoxLayout.h writeBoxes):
+// an empty box is "-" (build 90 sent "null": every save with an extra screen was refused).
+test('screens 2-4: the device string of a layout', () => {
+  const lay = { statusBar: true, boxes: [box(0, 0, 2, 1, 'clock'), box(2, 0, 2, 1), box(0, 1, 4, 2, 'agenda')] };
+  assert.strictEqual(Layout.deviceString(lay), 'v1;sb1;0,0,2,1,clock;2,0,2,1,-;0,1,4,2,agenda');
+  assert.strictEqual(Layout.deviceString({ statusBar: false, boxes: [box(0, 0, 4, 3, 'month')] }), 'v1;sb0;0,0,4,3,month');
+  assert.strictEqual(Layout.deviceString({ privacy: true, boxes: [] }), 'privacy');
+  assert.strictEqual(Layout.deviceString({ classic: true, boxes: [] }), 'classic');
+});

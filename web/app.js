@@ -30,7 +30,7 @@ var FIELDS = {
   quiet_to: 'screen', battery_mah: 'device', lang: 'device', holiday_state: 'data', holidays_on: 'data', school_on: 'data',
   school_url: 'data', ics_month: 'data', cal_birthdays: 'data', interval_weather: 'data', interval_stocks: 'data',
   interval_calendar: 'data', interval_tracking: 'data', ics_names: 'data', ics_every: 'data', printer_merge: 'data', printer_idle: 'data', screen_count: 'screen',
-  screen_layouts: 'screen', screen_windows: 'screen', screen_names: 'screen', sleep_on: 'screen'
+  screen_layouts: 'screen', screen_windows: 'screen', screen_names: 'screen', sleep_on: 'screen', picture_on: 'screen'
 };
 
 // ---------- helpers ----------
@@ -244,12 +244,7 @@ function layoutDirty() { return JSON.stringify(layoutBody()) !== S.laySaved; }
 function layoutCheck() {
   return S.lay.classic || S.lay.privacy ? { ok: true, errors: [] } : Layout.validate(S.lay, widgetList(), grid());
 }
-// Screens 2-4 as the device stores them: "privacy", "classic" or own boxes "v1;sb1;c,r,w,h,widget;...".
-function screenString(l) {
-  if (l.privacy) return 'privacy';
-  if (l.classic) return 'classic';
-  return 'v1;sb' + (l.statusBar ? 1 : 0) + ';' + l.boxes.map(function (x) { return [x.c, x.r, x.w, x.h, x.widget].join(','); }).join(';');
-}
+function screenString(l) { return Layout.deviceString(l); }  // screens 2-4 for the device (layout.js)
 function syncScreens() {
   if (!S.lays || saved('screen_layouts') === undefined) return;
   var want = [1, 2, 3].map(function (i) { return screenString(S.lays[i]); });
@@ -1060,6 +1055,7 @@ function exactPreview() {
   S.scrollPv = true;
   render();
   var body = layoutBodyOf(S.lay);  // the screen being edited
+  if (S.lay.privacy) body.picture = cur('picture_on') !== false;
   body.clock_24h = cur('clock_24h') !== false;   // the unsaved choice counts for the preview
   api('POST', '/api/preview.bmp', body, { blob: true, timeout: 30000 }).then(function (r) {
     if (r.ok && r.blob) S.preview = { url: URL.createObjectURL(r.blob) };
@@ -1254,7 +1250,8 @@ function previewCard() {
 function screenTab() {
   var out = saved('screen_count') !== undefined ? screenBar() : [];
   if (S.lay.privacy) {  // nothing to edit: what it shows
-    out.push(card(h('p', null, t('privacyExpl'))));
+    out.push(card(h('p', null, t('privacyExpl')),
+      saved('picture_on') !== undefined ? settingSwitch('picture_on', t('picTitle'), t('picSub')) : null));
     if (S.preview) out.push(previewCard());
   } else {
     out.push(lbl(t('preview')), sketchEl(S.lay.classic ? -1 : S.sel));

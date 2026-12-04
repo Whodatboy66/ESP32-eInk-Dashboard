@@ -48,7 +48,7 @@ bool fetchWeatherDirect(LayoutItem* item) {
   snprintf(url, sizeof(url),
            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
            "&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,weather_code,"
-           "wind_speed_10m,wind_direction_10m,cloud_cover"
+           "wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover"
            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,"
            "sunrise,sunset&forecast_days=%d&timezone=auto",
            lat, lon, days);

@@ -275,4 +275,6 @@ const char* describe(InstallResult r, i18n::Lang lang) {
   return i18n::text(key, lang);
 }
 
+int downloadFile(const char* url, uint8_t* buf, size_t cap, size_t* len) { return download(url, buf, cap, len); }
+
 }  // namespace ota

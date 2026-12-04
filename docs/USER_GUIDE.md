@@ -332,12 +332,19 @@ Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
   starts or ends. Switching only draws, it loads nothing (the data are kept in sleep memory);
   **hold 2 s** restarts and loads everything. The status bar shows one dot per screen. With one screen a
   tap refreshes everything, as before.
-- **Privacy screen** (a screen's "Was er zeigt: Privat"): a large clock with the date and the weather,
-  no status bar, nothing personal (later the picture of the day). For guests.
+- **Privacy screen** (a screen's "Was er zeigt: Privat"): nothing personal, no status bar. With **Bild des
+  Tages** (on by default, build 91): the picture of the day (a public-domain print or drawing from the
+  Art Institute of Chicago, or one of your own pictures in `pictures/own/` of your repository), title and
+  artist under it, a small clock bottom right; a new picture each morning from 06:00, loaded straight
+  onto the screen and not stored (a few seconds of Wi-Fi when the screen is drawn); if it can't be
+  loaded the last one stays. Off: a large clock with the date and the weather. For guests.
 - **Night → Nachts: Schlafbildschirm:** at the start of the quiet hours a sleeping moon, "Schläft bis
   06:00" and a line for tomorrow are drawn once; the device then sleeps until the morning. A tap shows
   the day screen for 5 minutes, then the sleep screen again.
-- **The weather box** (build 90) has a design for every size: the weather now (icon, temperature,
+- **The weather box** (builds 90-91; data from Open-Meteo, no account) has a design for every size. The
+  whole screen is arranged like TRMNL's weather: a large temperature with sunrise, sunset and wind
+  (with gusts), feels like / humidity / dew point / the condition on the right, today and tomorrow as
+  rows below (condition, UV, rain chance, min / max). Smaller sizes: the weather now (icon, temperature,
   condition, today's max / min), from 2 × 2 the details (feels like, humidity, rain chance, wind and its
   direction, UV, dew point, in the full screen also sunrise, sunset, clouds), and the days across the
   rest of the box ([examples](images/layouts/weather-full.png)). Classic keeps its row of days.

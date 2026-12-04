@@ -75,6 +75,7 @@ struct WeatherDay {
 struct WeatherNow {
   bool valid;
   float temp, feels, dew, wind;  // °C, °C, °C, km/h
+  float gust;                    // km/h (build 91)
   int16_t windDir;               // degrees (from), 0 = north
   int8_t humidity, cloud;        // %
   int code;                      // WMO code

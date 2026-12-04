@@ -17,44 +17,58 @@ bool apart(const Area& a, const Area& b) {
 
 void test_designs() {
   const Geometry mini = layoutFor(196, 150);
-  CHECK(mini.design == Design::Mini && mini.days.h == 0 && mini.details.h == 0);
+  CHECK(mini.design == Design::Mini && mini.days.h == 0 && mini.details.h == 0 && mini.outlook.h == 0);
   const Geometry row = layoutFor(796, 150);  // a full-width row: now on the left, days across the rest
   CHECK(row.design == Design::Row && row.now.w < 400 && row.dayCount >= 5);
   CHECK(row.days.x >= row.now.x + row.now.w);
   CHECK_EQ(row.firstDay, 1);                    // today is the now block
-  CHECK_EQ(layoutFor(796, 452).firstDay, 0);
   const Geometry half = layoutFor(396, 150);
   CHECK(half.design == Design::Row && half.dayCount >= 2);
-  const Geometry two = layoutFor(396, 300);  // 2 x 2: now, details below
-  CHECK(two.design == Design::Panel && two.details.h > 0 && two.detailCols == 2);
-  const Geometry wide2 = layoutFor(796, 300);  // 4 x 2: now + details on top, the days below
-  CHECK(wide2.details.h > 0 && wide2.dayCount == 7 && wide2.details.x > wide2.now.x);
-  const Geometry full = layoutFor(796, 452);  // the whole screen: big now, details, days
-  CHECK(full.design == Design::Full && full.bigDigits && full.dayCount == 7);
+  // Build 91 (owner: "more into the direction of TRMNL"): today and tomorrow as rows (condition, UV,
+  // rain, min / max) instead of the week in the larger boxes.
+  const Geometry two = layoutFor(396, 300);  // 2 x 2: now on top, today / tomorrow below
+  CHECK(two.design == Design::Panel && two.outlook.h > 0 && two.details.h == 0 && two.dayCount == 0);
+  const Geometry wide2 = layoutFor(796, 300);  // 4 x 2: now on the left, details and the outlook right
+  CHECK(wide2.design == Design::Panel && wide2.details.h > 0 && wide2.outlook.h > 0 && wide2.bigDigits);
+  CHECK(wide2.details.x >= wide2.now.x + wide2.now.w);
+  const Geometry full = layoutFor(796, 452);  // the whole screen: TRMNL's arrangement
+  CHECK(full.design == Design::Full && full.hugeDigits && full.outlook.h >= 140 && full.dayCount == 0);
+  CHECK(full.side.w > 0 && full.side.x > full.now.x);  // feels like, humidity, dew point, condition
   const Geometry tall = layoutFor(396, 452);
-  CHECK(tall.details.h > 0 && tall.dayCount == 4);
+  CHECK(tall.details.h > 0 && tall.outlook.h > 0);
   for (int w : {196, 396, 596, 796})
     for (int h : {150, 300, 452}) {
       const Geometry g = layoutFor(w, h);
-      const Area parts[] = {g.now, g.details, g.days};
+      const Area parts[] = {g.now, g.side, g.details, g.days, g.outlook};
       for (const Area& a : parts) CHECK(inside(a, w, h));
-      for (int i = 0; i < 3; i++)
-        for (int j = i + 1; j < 3; j++) CHECK(apart(parts[i], parts[j]));
+      for (int i = 0; i < 5; i++)
+        for (int j = i + 1; j < 5; j++) CHECK(apart(parts[i], parts[j]));
       CHECK(g.dayCount <= 7);
       if (g.days.h) CHECK(g.dayCount * DAY_W <= g.days.w);
     }
 }
 
 void test_details() {
-  // The detail items in order of importance; as many as fit.
-  CHECK_EQ(detailCapacity(layoutFor(396, 300)), 6);
-  CHECK(detailCapacity(layoutFor(796, 452)) >= 8);
+  CHECK_EQ(detailCapacity(layoutFor(396, 452)), 6);
+  CHECK_EQ(detailCapacity(layoutFor(796, 300)), 6);
   CHECK_EQ(detailCapacity(layoutFor(196, 150)), 0);
+}
+
+// No "-0°" (build 90 printed it for -0.3 °C).
+void test_temp_text() {
+  char b[8];
+  tempText(-0.3f, b, sizeof(b));
+  CHECK_STR(b, "0°");
+  tempText(-2.6f, b, sizeof(b));
+  CHECK_STR(b, "-3°");
+  tempText(4.5f, b, sizeof(b));
+  CHECK_STR(b, "5°");
 }
 
 }  // namespace
 
 using wxlayout::compass;
+using wxlayout::tempText;
 
 void test_compass() {
   CHECK_STR(compass(0, true), "N");
@@ -66,6 +80,7 @@ void test_compass() {
 }
 
 int main() {
+  test_temp_text();
   test_compass();
   test_designs();
   test_details();

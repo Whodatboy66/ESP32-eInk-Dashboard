@@ -61,6 +61,9 @@ says so; the rest once.
 - [x] The repository stays **public**: devices download updates and the school holidays without
       logging in (a private repository would stop both)
 - [x] Licence for your own code chosen (see stage 7b) and the `LICENSE` file is on main
+- [ ] Picture of the day (build 91): **Actions → Picture of the day → Run workflow** once; the pre-release
+      "picture" holds `picture.bin` and `picture.json` and is not "latest"; from then on it runs daily
+      at 03:37 UTC. Own pictures: put them in `pictures/own/` and set `pictures/config.json` (`"own"`, `"mixed"`)
 
 ## 0. Bring the device to the current build (USB, once)
 
@@ -334,8 +337,8 @@ described in the app.
 - [ ] Quiet hours off: normal updates through the night
 - [ ] Night update check with quiet hours over 03:00: the log shows `[OTA] beta manifest` at the end of
       the quiet hours (06:00), not at 03:00
-- [ ] Battery saver: below 20 % on battery (no computer USB) the status bar says "Battery saver: every
-      15 min" and the log shows `[Power] battery saver on`; above 30 % (or with a computer's USB) off again
+- [ ] dBattery saver: below 20 % on battery (no computer USB) the status bar says "Battery saver: every
+      15 min" an the log shows `[Power] battery saver on`; above 30 % (or with a computer's USB) off again
 - [ ] Below 5 %: "Battery empty: please charge"; the log shows one short wake per hour; a tap shows the
       same screen; after charging above 10 % the dashboard comes back by itself (full refresh)
 
@@ -424,11 +427,11 @@ pixel-identical except the text font ([plans/STAGE7B_OWN_CODE.md](plans/STAGE7B_
 Reported: "Geburtstag Lennart Kempf t…" — the word and the long name pushed the age out of the line.
 The names are cleaned at the next calendar update (within the hour, or double tap).
 
-- [ ] Birthdays from the calendar links show the name only: "Geburtstag Anna", "Geburtstag von Anna",
+- [x] Birthdays from the calendar links show the name only: "Geburtstag Anna", "Geburtstag von Anna",
       "Anna hat Geburtstag", "Anna's birthday" all become "Anna" (the cake says it's a birthday)
-- [ ] The age stays visible in every month size: "Anna wird 60" where it fits, otherwise
+- [x] The age stays visible in every month size: "Anna wird 60" where it fits, otherwise
       "Lennart Kempf (30)", "Lennart K. (30)", or the name cut before the age ("Lenn… (30)")
-- [ ] The same in the birthday widget: a long name is shortened, the "(30)" stays
+- [x] The same in the birthday widget: a long name is shortened, the "(30)" stays
 - [ ] Full-screen month, side column: school holidays read "Fr 8. Jan · Ende" above the holiday's
       name (the name is no longer cut off)
 
@@ -444,31 +447,31 @@ The names are cleaned at the next calendar update (within the hour, or double ta
 
 - [ ] Log after a refresh: `[ICS] … events parsed in … ms (… KB, received packed: … KB)` for each
       calendar link; the work calendar's time well below the 15 s before (note the new number here: ____ ms)
-- [ ] Agenda, month marks and calendar birthdays show the same entries as before
-- [ ] The app's "Check" of a calendar link still counts its events
-- [ ] School holidays and the birthday link still load (their lines in the log, no problem shown)
+- [x] Agenda, month marks and calendar birthdays show the same entries as before
+- [x] The app's "Check" of a calendar link still counts its events
+- [x] School holidays and the birthday link still load (their lines in the log, no problem shown)
 - [ ] Without Wi-Fi in the middle of a download (e.g. router off for a moment): the previous calendar
       stays on screen, the log says "answer incomplete or damaged"
 
 ### Build 84: fixes from the device test of build 83 (2026-11-25)
 
-- [ ] Both calendar links load again: `[ICS] … events parsed in … ms (… KB, received packed: … KB,
+- [x] Both calendar links load again: `[ICS] … events parsed in … ms (… KB, received packed: … KB,
       longest pause … ms)`; the work calendar's time and longest pause: ____ ms / ____ ms
-- [ ] If a calendar still fails: the log line names the reason (send it), e.g. "no data for 30 s"
-- [ ] Status bar with a problem: "⚠" and the sentence of the first problem (e.g. "Kalender 2 kann
+- [x] If a calendar still fails: the log line names the reason (send it), e.g. "no data for 30 s"
+- [x] Status bar with a problem: "⚠" and the sentence of the first problem (e.g. "Kalender 2 kann
       nicht gelesen werden"), "+1" when there are more; on a holiday the problem replaces its name
-- [ ] Fonts: the text looks clean and even (no dot inside the "e", letters don't run into each other);
+- [x] Fonts: the text looks clean and even (no dot inside the "e", letters don't run into each other);
       everything still fits as before (agenda, widgets, status bar)
 - [ ] USB power without a battery: the status bar shows "USB" (not "100 %"); with a battery that isn't
       full, the percentage as before
-- [ ] No MakerWorld id: the printer box shows the printer (temperatures, AMS, spools), not old numbers
+- [x] No MakerWorld id: the printer box shows the printer (temperatures, AMS, spools), not old numbers
 
 ### Build 85: calendar downloads with the firmware's own decompressor (2026-11-25)
 
-- [ ] Both calendar links load: `[ICS] 268 events parsed in … ms (… KB, received packed: … KB, …)` and
+- [x] Both calendar links load: `[ICS] 268 events parsed in … ms (… KB, received packed: … KB, …)` and
       the same for the work calendar (1,100 entries); its time: ____ ms (was ~16,000 ms unpacked)
-- [ ] The app's "Check" of both links shows their number of entries (was "No connection")
-- [ ] No "packed downloads off" line in the log (if there is one: the line before it names the reason;
+- [x] The app's "Check" of both links shows their number of entries (was "No connection")
+- [x] No "packed downloads off" line in the log (if there is one: the line before it names the reason;
       the calendars then still load, unpacked as before)
 
 ### Build 86: the packed download itself fixed (2026-11-25)
@@ -476,11 +479,11 @@ The names are cleaned at the next calendar update (within the hour, or double ta
 Build 85's log: "inflate error" after ~7 KB, then the safety net loaded both calendars unpacked
 (15 s). The cause was in the download loop since build 84: chunked data reached the unpacker twice.
 
-- [ ] After the update: `[ICS] 268 events parsed … (87 KB, received packed: 18 KB …)` and
+- [x] After the update: `[ICS] 268 events parsed … (87 KB, received packed: 18 KB …)` and
       `[ICS] 1101 events parsed in ____ ms (2816 KB, received packed: ~440 KB …)`, no "inflate error",
       no "packed downloads off"
-- [ ] The same after a restart (setup mode and back): still packed
-- [ ] The app's "Check" of both links shows their number of entries
+- [x] The same after a restart (setup mode and back): still packed
+- [x] The app's "Check" of both links shows their number of entries
 
 ## 10. Stage 8: data store and several screens
 
@@ -510,9 +513,9 @@ use; sleep screen and picture of the day work. Plan: [plans/STAGE8_DATA_AND_SCRE
 - [x] Idle without a MakerWorld id: the printer's view (temperatures, AMS); with an id: the setting
       **When the printer is idle** switches between MakerWorld and the printer
 - [x] A printer message (HMS), if one comes: "Meldung (AMS): …" in a tall box, "Meldung (1)" in a low one
-- [ ] Printer switched off at its switch: after two checks (log `[Bambu] switched off: its box goes to a
+- [x] Printer switched off at its switch: after two checks (log `[Bambu] switched off: its box goes to a
       neighbour`) the box is gone and its neighbour is larger; **no warning** in the status bar
-- [ ] Switch it on and tap: the printer box is back at once (log `answers again`), no other downloads
+- [x] Switch it on and tap: the printer box is back at once (log `answers again`), no other downloads
 - [x] **When the printer is off** set to a box that doesn't fit: the device picks one that does
 - [x] Look: stocks show price and the day's change (+0,8 %), the range only at full width; parcels'
       arrival right-aligned; MakerWorld's columns fill the box
@@ -520,12 +523,12 @@ use; sleep screen and picture of the day work. Plan: [plans/STAGE8_DATA_AND_SCRE
 
 ### Part C, build 89: several screens, sleep screen
 
-- [ ] One screen (default): everything as before, a tap loads everything fresh
-- [ ] Screen tab → **Bildschirme** = 2: a tap shows screen 2 within a few seconds **without Wi-Fi**
+- [x] One screen (default): everything as before, a tap loads everything fresh
+- [x] Screen tab → **Bildschirme** = 2: a tap shows screen 2 within a few seconds **without Wi-Fi**
       (log `[Screens] tap: screen 2 for 5 min`, no `WiFi connected` unless data was due); after the
       chosen 2 / 5 / 10 min it goes back by itself (log `[Screens] screen 2 -> 1`)
-- [ ] Each further tap moves on (1 → 2 → 3 → 1); the dots in the status bar show which (● filled)
-- [ ] Time windows: e.g. screen 2 06:00-09:00: at 06:00 the normal clock wake switches to it (full
+- [x] Each further tap moves on (1 → 2 → 3 → 1); the dots in the status bar show which (● filled)
+- [x] Time windows: e.g. screen 2 06:00-09:00: at 06:00 the normal clock wake switches to it (full
       refresh), at 09:00 back; windows that overlap are refused in the app
 - [ ] Hold 2 s: restart, everything loaded fresh (the "reload")
 - [ ] A screen set to **Schlafbildschirm** with a window: the moon, "Schläft bis <end of the window>"
@@ -539,24 +542,39 @@ use; sleep screen and picture of the day work. Plan: [plans/STAGE8_DATA_AND_SCRE
 
 Replaces the screen checks of build 89 above where they differ (tap minutes, template dropdowns).
 
-- [ ] Screen tab: the bar **1 · … [+ Bildschirm]** on top; each screen is edited in the normal layout
+- [x] Screen tab: the bar **1 · … [+ Bildschirm]** on top; each screen is edited in the normal layout
       editor (ready-made layouts, own boxes, preview, exact preview); four own layouts are possible
-- [ ] Per screen: name, **Von / Bis** in the same style as the quiet hours, "Was er zeigt": own
+- [x] Per screen: name, **Von / Bis** in the same style as the quiet hours, "Was er zeigt": own
       layout or **Privat**; "Bildschirm n entfernen" moves the ones after it up
-- [ ] Preset: screen 2 "Morgens" (clock, weather, agenda, 06:00-09:00), screen 3 "Privat" (by a tap):
+- [x] Preset: screen 2 "Morgens" (clock, weather, agenda, 06:00-09:00), screen 3 "Privat" (by a tap):
       the preview of each shows exactly that
-- [ ] A tap shows the next screen and it **stays** (no return after minutes); the next tap or the
+- [x] A tap shows the next screen and it **stays** (no return after minutes); the next tap or the
       start / end of a time window changes it (log `[Screens] screen 2 -> 1`)
-- [ ] Privacy screen: large clock with the date and the weather row, no status bar, nothing personal;
+- [x] Privacy screen: large clock with the date and the weather row, no status bar, nothing personal;
       the clock still updates every minute
 - [ ] Night sleep screen (Night card only): a tap at night shows the day screen for 5 minutes
-- [ ] Weather box in every size ([renders](images/layouts/weather-2x2.png)): now with icon, temperature,
+- [x] Weather box in every size ([renders](images/layouts/weather-2x2.png)): now with icon, temperature,
       condition, max / min; from 2 × 2: feels like, humidity, rain chance, wind, UV, dew point (and
       sunrise / sunset / clouds in the full one); the days across a full-width row start tomorrow
-- [ ] Classic keeps its weather row as before
-- [ ] All dropdowns and time fields in the app look the same (label above, framed)
+- [x] Classic keeps its weather row as before
+- [x] All dropdowns and time fields in the app look the same (label above, framed)
 
-### Later part (D)
+### Build 91: picture of the day, weather like TRMNL, fixes (2026-12-04)
+
+- [ ] Saving with several screens works (build 90 refused "screen_layouts.1-3": empty boxes were sent as
+      "null"); then **Nachts: Schlafbildschirm** saves too and the night shows the moon
+- [ ] Block M: run **Actions → Picture of the day → Run workflow** once; the pre-release "picture" has
+      `picture.bin` and `picture.json`; it is not "latest"
+- [ ] Privacy screen with **Bild des Tages** on: the picture, title and artist below it, a small clock
+      bottom right that updates every minute; the next morning (from 06:00) a new picture
+- [ ] Router off and the privacy screen shown: the last picture stays, the log says `[Picture] …`, it
+      tries again an hour later
+- [ ] Bild des Tages off: the large clock with the date and the weather (as in build 90)
+- [ ] Weather full screen ([render](images/layouts/weather-full.png)): large temperature, sunrise /
+      sunset, wind with gusts, feels like / humidity / dew point / condition on the right, today and
+      tomorrow as rows (condition, UV, rain, min / max); 4 × 2 and 2 × 2 with today / tomorrow rows
+- [ ] No "-0°" anywhere (a temperature just below zero is "0°")
+
 
 - [ ] One screen (default): a tap refreshes like before
 - [ ] Two screens: a tap shows the next one within a few seconds (no Wi-Fi in the log unless data is

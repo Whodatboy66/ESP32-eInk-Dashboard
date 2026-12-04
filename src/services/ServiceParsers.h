@@ -174,6 +174,7 @@ inline bool readCurrent(JsonVariantConst doc, WeatherNow& now) {
   now.feels = c["apparent_temperature"] | now.temp;
   now.dew = c["dew_point_2m"] | 0.0f;
   now.wind = c["wind_speed_10m"] | 0.0f;
+  now.gust = c["wind_gusts_10m"] | now.wind;
   now.windDir = static_cast<int16_t>(c["wind_direction_10m"] | 0);
   now.humidity = static_cast<int8_t>(c["relative_humidity_2m"] | 0);
   now.cloud = static_cast<int8_t>(c["cloud_cover"] | 0);
