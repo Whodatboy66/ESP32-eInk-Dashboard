@@ -317,3 +317,13 @@ option, mixed controls, a preset that didn't match its label). Decided with the 
 ### Task D3: part D done
 
 - [ ] `FW_BUILD` 90, whats_new, CHANGELOG, DEVICE_TESTS block 10 part D, README credits (AIC open access, CC0), sizes; then the stage-8 result section in this plan and the final whole-stage review (one fresh reviewer, as in stages 7 / 7b).
+
+## Follow-up build 93 (owner feedback, 2026-12-04)
+
+- Night card: the sleep screen was a second switch next to the quiet hours, also shown with them off.
+  Now one switch; with the quiet hours on a choice "Nachts zeigt die Anzeige: Letztes Bild /
+  Schlafbildschirm" (same `sleep_on`). Default for a device being set up: the sleep screen (owner);
+  one already set up keeps its value (`power::sleepScreenDefault`, tested).
+- Estimates: the first measurement (block 8) was 6.5 × the model, beyond the factor's clamp of 3, so
+  the clock card showed 61 days against 131 in Diagnostics. Clamp now 0.1-10 (tested). Left for
+  stage 10: the cost model from the measurement, and the quiet hours of the measured stretch.

@@ -335,9 +335,11 @@ Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
   onto the screen and not stored (a few seconds of Wi-Fi when the screen is drawn); if it can't be
   loaded the last one stays ([example](images/layouts/privacy-picture.png)). Off: a large clock with the
   date and the weather. For guests.
-- **Night → Nachts: Schlafbildschirm:** at the start of the quiet hours a sleeping moon, "Schläft bis
-  06:00" and a line for tomorrow are drawn once; the device then sleeps until the morning. A tap shows
-  the day screen for 5 minutes, then the sleep screen again.
+- **Night → Nachts zeigt die Anzeige: Schlafbildschirm** (the default on a new or reset device since
+  build 93; shown only with the quiet hours on): at the start of the quiet hours a sleeping moon,
+  "Schläft bis 06:00" and a line for tomorrow are drawn once; the device then sleeps until the
+  morning. A tap shows the day screen for 5 minutes, then the sleep screen again. **Letztes Bild**:
+  the last dashboard stays, with "Nacht bis 06:00" in the status bar.
 - **The weather box** (builds 90-91; data from Open-Meteo, no account) has a design for every size. The
   whole screen is arranged like TRMNL's weather: a large temperature with sunrise, sunset and wind
   (with gusts), feels like / humidity / dew point / the condition on the right, today and tomorrow as
@@ -397,8 +399,8 @@ Set in the setup app (Screen tab):
   app shows the estimated days per charge for each choice. Most of the battery goes into these wakes:
   every 5 minutes lasts about 2.5 times as long as every minute.
 - **Quiet hours at night** (default 23:00-06:00, can be changed or switched off): no updates at all;
-  the display keeps its last picture and the status bar says "Night until 06:00". A tap shows the
-  current dashboard; in the morning everything is refreshed. If the quiet hours cover 03:00, the daily
+  the display shows the sleep screen or keeps its last picture with "Night until 06:00" in the status
+  bar (**Nachts zeigt die Anzeige**). A tap shows the current dashboard; in the morning everything is refreshed. If the quiet hours cover 03:00, the daily
   update check runs at their end.
 - **Battery saver** (automatic): below 20 % the display updates every 15 minutes ("Battery saver: every
   15 min"), until the battery is above 30 % again or a computer's USB is connected. Below 5 % it shows

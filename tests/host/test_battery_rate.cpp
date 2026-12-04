@@ -76,7 +76,12 @@ void test_calibration() {
   r.valid = true;
   r.pctPerDay = 5.0f;  // 20 days per charge measured
   CHECK(near((float)battrate::calibration(r, 40.0), 0.5f, 0.01f));
-  CHECK(near((float)battrate::calibration(r, 200.0), 0.3f, 0.01f));  // clamped
+  CHECK(near((float)battrate::calibration(r, 400.0), 0.1f, 0.01f));  // clamped
+  // Build 93: the first real measurement (2026-12-04, 0.76 % per day = 131 days) was 6.5 x the
+  // model (20 days): the factor goes through, so the clock card shows what Diagnostics shows.
+  r.pctPerDay = 100.0f / 131.0f;
+  CHECK(near((float)battrate::calibration(r, 20.0), 6.55f, 0.01f));
+  CHECK(near((float)battrate::calibration(r, 1.0), 10.0f, 0.01f));  // clamped
   r.valid = false;
   CHECK(near((float)battrate::calibration(r, 40.0), 1.0f, 0.01f));
 }

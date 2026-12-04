@@ -170,7 +170,15 @@ static void test_estimate() {
   CHECK(d1 > 7 && d1 < 30);
 }
 
+// Build 93: the night shows the sleep screen by default on a device being set up (new or reset); one
+// that is already set up keeps what it had (no stored choice there means the old default, off).
+void test_sleep_screen_default() {
+  CHECK(sleepScreenDefault(false));
+  CHECK(!sleepScreenDefault(true));
+}
+
 int main() {
+  test_sleep_screen_default();
   test_quiet_window();
   test_modes();
   test_saver_hysteresis();

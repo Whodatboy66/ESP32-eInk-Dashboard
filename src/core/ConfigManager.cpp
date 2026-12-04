@@ -31,7 +31,7 @@ char printer_merge[CFG_PRINTER_MERGE_MAX];
 uint8_t screen_count = 1;
 char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 char screen_windows[CFG_SCREEN_WINDOWS_MAX];
-bool sleep_on = false;
+bool sleep_on = true;  // build 93: on by default (power::sleepScreenDefault)
 char screen_names[4][CFG_SCREEN_NAME_MAX];
 bool picture_on = true;
 uint8_t printer_idle = 0;
@@ -133,7 +133,7 @@ void configLoad() {
   printer_idle = preferences.getUChar("prn_idle", 0) ? 1 : 0;
   screen_count = preferences.getUChar("scr_n", 1);
   if (screen_count < 1 || screen_count > screens::MAX_SCREENS) screen_count = 1;
-  sleep_on = preferences.getBool("sleep_on", false);
+  sleep_on = preferences.getBool("sleep_on", power::sleepScreenDefault(wifi_ssid[0] != '\0'));
   picture_on = preferences.getBool("pic_on", true);
   const uint8_t every = preferences.getUChar("ics_every", 0);  // 2 bits per link
   for (int i = 0; i < ICS_MAX_FEEDS; i++) {

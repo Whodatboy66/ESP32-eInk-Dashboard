@@ -82,11 +82,12 @@ inline Rate measureRate(const Sample* s, int n) {
 }
 
 // Measured days per charge against the model's at the same settings: the factor for the estimates
-// (clamped 0.3-3; 1 without a measurement).
+// (clamped 0.1-10 against a broken reading; 1 without a measurement). Build 93: was 0.3-3, but the
+// first real measurement was 6.5 x the model.
 inline double calibration(const Rate& r, double modelDays) {
   if (!r.valid || r.pctPerDay <= 0 || modelDays <= 0) return 1.0;
   const double f = (100.0 / r.pctPerDay) / modelDays;
-  return f < 0.3 ? 0.3 : f > 3.0 ? 3.0 : f;
+  return f < 0.1 ? 0.1 : f > 10.0 ? 10.0 : f;
 }
 
 }  // namespace battrate

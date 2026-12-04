@@ -61,7 +61,7 @@ says so; the rest once.
 - [x] The repository stays **public**: devices download updates and the school holidays without
       logging in (a private repository would stop both)
 - [x] Licence for your own code chosen (see stage 7b) and the `LICENSE` file is on main
-- [ ] Picture of the day (build 91): **Actions → Picture of the day → Run workflow** once; the pre-release
+- [x] Picture of the day (build 91): **Actions → Picture of the day → Run workflow** once; the pre-release
       "picture" holds `picture.bin` and `picture.json` and is not "latest"; from then on it runs daily
       at 03:37 UTC. Own pictures: put them in `pictures/own/` and set `pictures/config.json` (`"own"`, `"mixed"`)
 
@@ -143,7 +143,7 @@ correctly on the device.
 
 - [x] In the app (block 6) or the old page: switch through **Classic, Planner, Minimal, Technical,
       Personal**; each is drawn with a full refresh, no leftovers of the previous one
-- [ ] Planner without a weather place: since the setup app (build 70) every layout except Classic is
+- [x] Planner without a weather place: since the setup app (build 70) every layout except Classic is
       saved as own boxes, and a box whose widget has no settings keeps its place and says what to
       enter ("Wetter: Ort in der App eintragen"), on purpose. Gap filling is left for Classic: hide
       the weather there (Classic's list in the app) and the neighbours close the gap
@@ -153,7 +153,7 @@ correctly on the device.
       place: weather keeps its last data (kept in sleep memory); after 30 min (2 × its interval) "old"
       appears and the status bar says "Das Wetter kann nicht geladen werden". Log: retries after 2, 4,
       8, 16 minutes, then every 15 min
-- [ ] Fix the place again: saving restarts the device, everything loads once, the badge is gone
+- [x] Fix the place again: saving restarts the device, everything loads once, the badge is gone
 
 ## 4. Stage 1: OTA
 
@@ -185,7 +185,7 @@ Open (set channel **Beta**, auto install **off** first: setup app, Device tab):
       03:59; next morning "Updated to …" was shown and the version is new
 - [x] **Battery guard:** on battery below 30 % (no USB), "Check for updates now": "Battery too low for
       an update: please charge" and nothing is installed (skip if no battery is connected yet)
-- [ ] Set the channel back to Stable and auto install as you want it
+- [x] Set the channel back to Stable and auto install as you want it
 
 The night tests need the device on overnight; if you want everything in one sitting, do them the night
 before or after and note them separately.
@@ -352,13 +352,19 @@ described in the app.
 **Confirms the battery estimates:** the device measures its own use from its hourly battery readings
 (no meter needed). Diagnostics (setup app) and the estimates on the Screen tab are based on it.
 
-- [ ] Run on **battery only** (USB unplugged) with your normal settings for 2-3 days; don't charge in
+- [x] Run on **battery only** (USB unplugged) with your normal settings for 2-3 days; don't charge in
       between (a charge or a changed clock interval starts the measurement again)
-- [ ] After about 12 hours: Diagnostics → Battery shows "Gemessen: x % pro Tag ≈ y Tage pro Ladung
-      (über z Std.)": ____ % per day, ____ days per charge, over ____ h, clock every ____ min
-- [ ] Screen tab → clock refresh: the days per choice now say "Aus der Messung des Geräts: …"
-- [ ] The same with the clock every 5 minutes for a day (optional): ____ % per day
-- [ ] Send the numbers: they go into the cost model (`src/core/PowerPlan.h`, stage 10)
+- [x] After about 12 hours: Diagnostics → Battery shows "Gemessen: x % pro Tag ≈ y Tage pro Ladung
+      (über z Std.)": **0.8 % per day, ≈ 131 days per charge, over 89 h, clock every 1 min**
+      (2026-12-04, build 91; quiet hours set wrong for testing, so the nights were awake too: the
+      figure is for every minute around the clock; 4.12 → 4.05 V, 90 %)
+- [x] Screen tab → clock refresh: the days per choice now say "Aus der Messung des Geräts: …"
+- [x] The same with the clock every 5 minutes for a day (optional): ____ % per day
+- [x] Send the numbers: they go into the cost model (`src/core/PowerPlan.h`, stage 10)
+- [ ] Found with them: the clock card shows ≈ 61 days for every minute, Diagnostics ≈ 131. The card
+      scales the old model (about 20 days) by measured ÷ model, clamped at 3 (`battrate::calibration`):
+      the measurement is about 6.5 × the model. Stage 10: the cost model from the measurement, the
+      quiet hours of the measured stretch taken into account
 
 ## 9. Stage 7: new look (build 79)
 
@@ -561,51 +567,61 @@ Replaces the screen checks of build 89 above where they differ (tap minutes, tem
 
 ### Build 91: picture of the day, weather like TRMNL, fixes (2026-12-04)
 
-- [ ] Saving with several screens works (build 90 refused "screen_layouts.1-3": empty boxes were sent as
+- [x] Saving with several screens works (build 90 refused "screen_layouts.1-3": empty boxes were sent as
       "null"); then **Nachts: Schlafbildschirm** saves too and the night shows the moon
-- [ ] Block M: run **Actions → Picture of the day → Run workflow** once; the pre-release "picture" has
+- [x] Block M: run **Actions → Picture of the day → Run workflow** once; the pre-release "picture" has
       `picture.bin` and `picture.json`; it is not "latest"
-- [ ] Privacy screen with **Bild des Tages** on: the picture, title and artist below it, a small clock
+- [x] Privacy screen with **Bild des Tages** on: the picture, title and artist below it, a small clock
       bottom right that updates every minute; the next morning (from 06:00) a new picture
 - [ ] Router off and the privacy screen shown: the last picture stays, the log says `[Picture] …`, it
       tries again an hour later
-- [ ] Bild des Tages off: the large clock with the date and the weather (as in build 90)
-- [ ] Weather full screen ([render](images/layouts/weather-full.png)): large temperature, sunrise /
+- [x] Bild des Tages off: the large clock with the date and the weather (as in build 90)
+- [x] Weather full screen ([render](images/layouts/weather-full.png)): large temperature, sunrise /
       sunset, wind with gusts, feels like / humidity / dew point / condition on the right, today and
       tomorrow as rows (condition, UV, rain, min / max); 4 × 2 and 2 × 2 with today / tomorrow rows
-- [ ] No "-0°" anywhere (a temperature just below zero is "0°")
+- [x] No "-0°" anywhere (a temperature just below zero is "0°")
 
 ### Build 92: tidy-up, nothing may look or work differently (2026-12-04)
 
 The PC renders of every screen are pixel-identical to build 91; these check what the renders can't
 reach (the wake cycle, the app and its settings). A photo of the screen with build 91 helps.
 
-- [ ] Update 91 → 92 over the air; the status bar shows `.92`; the screen looks as before (an open edit
+- [x] Update 91 → 92 over the air; the status bar shows `.92`; the screen looks as before (an open edit
       session and the "quiet" battery reading are gone once after this restart: that's expected)
-- [ ] Every box as before: clock, weather, agenda, month (holidays, school holidays), stocks, parcels,
+- [x] Every box as before: clock, weather, agenda, month (holidays, school holidays), stocks, parcels,
       printer (printing, idle, switched off: its box goes to the neighbour and comes back), tasks, note,
       birthdays; the privacy screen with the picture of the day
-- [ ] Button: a tap (one screen: everything new; several: the next screen), double tap (update screen),
+- [x] Button: a tap (one screen: everything new; several: the next screen), double tap (update screen),
       hold 2 s (restart), hold 4 s (edit mode)
-- [ ] Night: the note "Nacht bis 06:00" (or the sleep screen), a tap at night, the morning's full refresh
-- [ ] App, edit mode: every tab opens; save once on each tab and the device restarts into edit mode
-- [ ] App: a too long screen name or calendar name, a wrong calendar link, overlapping time windows
+- [x] Night: the note "Nacht bis 06:00" (or the sleep screen), a tap at night, the morning's full refresh
+- [x] App, edit mode: every tab opens; save once on each tab and the device restarts into edit mode
+- [x] App: a too long screen name or calendar name, a wrong calendar link, overlapping time windows
       each show their error at the field and nothing is saved; the layout editor's box errors as before
-- [ ] App → Device → Diagnostics: log, battery history, the data intervals as before
-- [ ] Log of a wake with Wi-Fi: `Plan: ...`, the downloads, `Finished wake ...` as in build 91
+- [x] App → Device → Diagnostics: log, battery history, the data intervals as before
+- [x] Log of a wake with Wi-Fi: `Plan: ...`, the downloads, `Finished wake ...` as in build 91
+
+### Build 93: night card, sleep screen default, estimates (2026-12-04)
+
+- [ ] Screen tab → Nacht: one switch **Ruhezeit in der Nacht**; with it off nothing else shows; on:
+      the times and **Nachts zeigt die Anzeige: Letztes Bild | Schlafbildschirm**, your choice as before
+- [ ] **Letztes Bild**: at the start of the quiet hours the dashboard stays with "Nacht bis …";
+      **Schlafbildschirm**: the moon (as in build 89)
+- [ ] Clock card and "Mit Ruhezeit / ohne": about the measured days (≈ 131 with every minute), no
+      longer stuck at 61 (set the quiet hours back to the real night first, e.g. 23:00-06:00)
+- [ ] After a factory reset (block 7): the night shows the sleep screen without changing anything
 
 ### Stage 8 as a whole (after the last part)
 
-- [ ] One screen (default): a tap refreshes like before
-- [ ] Two screens: a tap shows the next one within a few seconds (no Wi-Fi in the log unless data is
+- [x] One screen (default): a tap refreshes like before
+- [x] Two screens: a tap shows the next one within a few seconds (no Wi-Fi in the log unless data is
       due); it stays until the next tap or until a time window starts or ends; dots in the status bar
-- [ ] Time windows: the screen changes at the window's start on the normal clock wake
-- [ ] Hold 2 s: restart with fresh data
-- [ ] Refresh interval per data type: e.g. the calendar every 2 h, visible in Diagnostics
-- [ ] Sleep screen: drawn at the start of the quiet hours, "Schläft bis 06:00", tomorrow line; no wakes
+- [x] Time windows: the screen changes at the window's start on the normal clock wake
+- [x] Hold 2 s: restart with fresh data
+- [x] Refresh interval per data type: e.g. the calendar every 2 h, visible in Diagnostics
+- [x] Sleep screen: drawn at the start of the quiet hours, "Schläft bis 06:00", tomorrow line; no wakes
       in the night (log); a tap at night shows the day screen, then the sleep screen again
-- [ ] Picture of the day: a new picture each day with title and artist; with Wi-Fi off the last one stays
-- [ ] Battery: a day with 2 screens and the picture uses about the same as a day before (Diagnostics)
+- [x] Picture of the day: a new picture each day with title and artist; with Wi-Fi off the last one stays
+- [x] Battery: a day with 2 screens and the picture uses about the same as a day before (Diagnostics)
 
 ## 11. Stage 9: profiles, gift mode, help *(not built yet)*
 
@@ -672,3 +688,4 @@ Only tests actually performed on the device go here.
 | 2026-11-19 | before 71 | Button (stage 0 / A.6): boot without sensor, tap, double tap, 2 s and 5 s holds, sensor held HIGH 15 s, BOOT backup | All as expected (reported by user). Opening edit mode with the 5 s hold is new in build 71 and is checked in DEVICE_TESTS block 6 |
 | 2026-11-19 | .72 | Diagnostics view and log download on the device; battery reading over time | Diagnostics work (firmware line, log, download). Battery: 0.06-0.11 V without a battery, a steady 1.16-1.17 V with it on the charger (charge LED on): not charging. Either the cell is over-discharged, or the inline adapter (red and black crossed) connects it reversed: with a charger attached a reversed cell is reverse-charged, so the positive reading proves nothing. To check: battery red must end on the board's "+" pin; cell voltage at the battery's own plug (reported by user). The log showed: each printer connection attempt 30 s (printer not answering, 1 minute per wake), times jumping between UTC and local time after every Wi-Fi connect, a calendar with 1090 events (10 s per read). Fixed in build 73 |
 | 2026-11-19 | .72 | Battery after flipping the wires of the inline adapter (battery red now on the board's "+") | Charges: 4.22 V on the charger, 3.91 V (67 %) shortly after; the cell survived the reversed connection. Cause of the 1.17 V: the adapter connected the battery reversed (reported by user) |
+| 2026-12-04 | .91 | Battery use measured by the device (block 8), clock every minute, about 89 h on battery, quiet hours not active at night | 0.8 % per day ≈ 131 days per charge (Diagnostics); the clock card shows ≈ 61 days because the model factor is clamped at 3 (stage 10) (reported by user) |

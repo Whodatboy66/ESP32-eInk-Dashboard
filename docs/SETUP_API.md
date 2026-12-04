@@ -114,7 +114,8 @@ its own password).
   window (build 90; build 89's `screen_tap` is gone since build 92). `/api/state` `screens`: screens 2-4 in the form of `layout` (`{"privacy": true}`
   for a privacy screen); `/api/preview.bmp` takes `{"template": "privacy"}`.
   `screen_windows` (4 strings `"HH:MM-HH:MM"`, `""` = none; overlapping windows are a field error under
-  `screen_windows`), `sleep_on` (bool: the night quiet hours show the sleep screen).
+  `screen_windows`), `sleep_on` (bool: the night quiet hours show the sleep screen; build 93: `true` on a device that
+  isn't set up yet, an existing one keeps its value).
 - **Picture of the day (build 91):** setting `picture_on` (bool, default true): the privacy screen shows
   it. The files come from the pre-release `picture` (`picture.bin`: 800 x 452, 1 bit, rows of 100 bytes,
   1 = black; `picture.json`: `{"title", "artist", "date", "source", "build"}`), made daily by

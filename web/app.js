@@ -1364,8 +1364,14 @@ function nightCard() {
     out.push(h('div', { class: 'grid3', style: 'grid-template-columns:1fr 1fr' },
       textField('quiet_from', t('from'), { type: 'time' }), textField('quiet_to', t('until'), { type: 'time' })));
   }
-  out.push(h('p', { class: 'note' }, t('quietExpl', { t: cur('quiet_to') || '06:00' })));
-  out.push(settingSwitch('sleep_on', t('sleepTitle'), t('sleepSub')));
+  out.push(h('p', { class: 'note' }, t('quietExpl')));
+  if (on) {  // build 93: what the night shows, only when there is a night
+    var sleep = cur('sleep_on') === true;
+    out.push(h('div', null, h('p', { class: 'fl', style: 'font-weight:650;margin-bottom:6px' }, t('nightShows')),
+      seg(t('nightShows'), [[false, t('nightLast')], [true, t('nightSleep')]], sleep,
+        function (v) { setVal('sleep_on', v); render(); }, 'ns-')));
+    out.push(h('p', { class: 'note' }, sleep ? t('sleepSub') : t('nightLastNote', { t: cur('quiet_to') || '06:00' })));
+  }
   if (P.daysWithQuietHours && P.daysWithoutQuietHours) {
     out.push(h('p', null, t('quietEffect', { a: P.daysWithQuietHours, b: P.daysWithoutQuietHours, s: has(S.draft, 'clock_interval') ? t('forSaved') : '' })));
   }

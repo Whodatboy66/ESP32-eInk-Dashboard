@@ -15,3 +15,4 @@
 90: Bis zu 4 eigene Bildschirme im Layout-Editor; Tippen wechselt | Privat-Bildschirm: große Uhr und Wetter, nichts Persönliches | Wetter neu: gefühlt, Feuchte, Wind, UV, Regen, Tage je Größe
 91: Bild des Tages auf dem Privat-Bildschirm, jeden Morgen neu | Wetter-Ganzseite wie TRMNL: groß, gefühlt, Wind, heute und morgen | Speichern mit mehreren Bildschirmen geht wieder
 92: Aufgeräumt: kleinere Firmware, Anzeige und Bedienung wie zuvor
+93: Ruhezeit mit Wahl: letztes Bild oder Schlafbildschirm | Neue Geräte zeigen nachts den Schlafbildschirm | Akku-Schätzung folgt der Messung (vorher bei 61 Tagen gedeckelt)

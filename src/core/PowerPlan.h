@@ -29,6 +29,10 @@ inline bool validClockInterval(int m) {
   return false;
 }
 
+// Build 93: the quiet hours show the sleep screen by default on a device being set up (new or after
+// a factory reset); one already set up keeps its choice (absent there: the old default, off).
+inline bool sleepScreenDefault(bool alreadySetUp) { return !alreadySetUp; }
+
 // Is this minute of the day inside the quiet window [from, to)? It may wrap past midnight;
 // from == to means no window.
 inline bool inQuietWindow(int minuteOfDay, int from, int to) {

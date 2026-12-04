@@ -83,7 +83,7 @@ extern uint8_t screen_count;
 extern char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 constexpr unsigned CFG_SCREEN_WINDOWS_MAX = 48;
 extern char screen_windows[CFG_SCREEN_WINDOWS_MAX];
-extern bool sleep_on;  // the night quiet hours show the sleep screen (stage 8, off by default)
+extern bool sleep_on;  // the night quiet hours show the sleep screen (stage 8; on by default since build 93)
 constexpr unsigned CFG_SCREEN_NAME_MAX = 21;  // build 90: a name per screen ("Morgens", "Privat")
 extern char screen_names[4][CFG_SCREEN_NAME_MAX];
 extern bool picture_on;  // part D: the privacy screen shows the picture of the day (default on)
