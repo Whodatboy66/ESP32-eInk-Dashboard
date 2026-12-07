@@ -28,6 +28,12 @@
     pins: { epd_cs: 1, epd_dc: 8, epd_rst: 14, epd_busy: 7, epd_sck: 23, epd_mosi: 22, display_power: 4, battery: 0, demo_button: 2 }
   };
   var SECRETS = ['wifi_pass', 'bday_url', 'pkge_key', 'adb_key', 'mqtt_pass'];
+  var prof = { active: 1, changed: true, own: [{ id: 11, name: 'Küche' }] };
+  function profiles() {
+    return { ok: true, active: prof.active, changed: prof.changed, max: 5, own: prof.own,
+      builtin: [[1, 'Familienplaner', 'Family planner'], [2, 'Persönlicher Planer', 'Personal planner'], [3, 'Schreibtischuhr', 'Desk clock'],
+        [4, 'Technik', 'Tech'], [5, 'Klassisch', 'Classic']].map(function (b) { return { id: b[0], name: L(b[1], b[2]) }; }) };
+  }
   var layout = CLASSIC || FIRST ?
     { template: 'classic', statusBar: true, boxes: [], show: ['weather', 'agenda', 'month', 'stocks'] } :
     { template: 'planner', statusBar: true, show: ['weather', 'agenda', 'month'],
@@ -114,7 +120,7 @@
         time: HOME ? Math.floor(Date.now() / 1000) : 0,
         problems: settings.ics[1] && /bad/.test(settings.ics[1]) || !FIRST ?
           [{ key: 'calendar', text: L('Ein Kalender kann nicht gelesen werden', 'A calendar can\'t be read'), fix: L('Prüfe die Kalender-Links im Tab Daten.', 'Check the calendar links on the Data tab.') }] : [],
-        lastUpdate: L('Aktualisiert auf .70', 'Updated to .70'), updateAvailable: FIRST ? null : '.72', layoutFallback: null
+        lastUpdate: L('Aktualisiert auf .70', 'Updated to .70'), updateAvailable: FIRST ? null : '.72', layoutFallback: null, repo: 'Whodatboy66/ESP32-eInk-Dashboard'
       },
       power: powerState(),
       settings: s,
@@ -305,6 +311,23 @@
           .map(function (x) { return { name: x[0], detail: x[1] }; }) });
       }
       case 'POST /api/settings': { var r = applySettings(body); return json(r.status, r.body); }
+      case 'POST /api/regift': return json(200, { ok: true });  // stage 9: the device would show the gift screen and sleep
+      case 'GET /api/profiles': return json(200, profiles());
+      case 'POST /api/profiles': {  // stage 9: apply restarts like a save; the others answer the list
+        if (body.action === 'apply') { prof.active = body.id; prof.changed = false; return json(200, profiles()); }
+        if (body.action === 'add') {
+          if (prof.own.length >= 5) return json(400, { ok: false, error: 'full', errors: { profiles: L('Höchstens 5 eigene Profile: lösche erst eins.', 'At most 5 own profiles: delete one first.') } });
+          if (!String(body.name || '').trim()) return json(400, { ok: false, error: 'name', errors: { name: L('Ein Name mit 1 bis 24 Zeichen, die die Anzeige zeigen kann.', 'A name of 1 to 24 characters the display can show.') } });
+          prof.own.push({ id: 11 + prof.own.length, name: body.name }); prof.active = 11 + prof.own.length - 1; prof.changed = false;
+        }
+        if (body.action === 'rename') prof.own.forEach(function (p) { if (p.id === body.id) p.name = body.name; });
+        if (body.action === 'delete') {
+          prof.own = prof.own.filter(function (p) { return p.id !== body.id; }).map(function (p, i) { return { id: 11 + i, name: p.name }; });
+          if (prof.active === body.id) prof.active = 0;
+        }
+        if (body.action === 'save') prof.changed = false;
+        return json(200, profiles());
+      }
       case 'POST /api/layout': {
         var v = Layout.validate(body.template === 'classic' ? { boxes: [{ c: 0, r: 0, w: 4, h: 3 }] } : body, state().widgets);
         if (!v.ok) return json(400, { ok: false, error: 'layout: ' + v.errors[0].code });

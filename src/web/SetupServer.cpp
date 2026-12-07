@@ -23,6 +23,8 @@
 #include "../widgets/Dashboard.h"
 #include "../widgets/Registry.h"
 #include "Api.h"
+#include "../core/App.h"
+#include "../core/GiftMode.h"
 #include "SetupMode.h"
 #include "SetupScreen.h"
 #include "generated/WebApp.h"
@@ -39,6 +41,7 @@ SetupKind setupKind = SetupKind::Off;
 static uint32_t restartAt = 0;        // millis() of a scheduled restart, 0 = none
 static bool dashboardPending = false;  // draw the dashboard after the answer (layout / data saved)
 static bool homeScreenPending = false; // new code: redraw the edit-mode screen
+static unsigned long giftAt = 0;       // stage 9: when to draw the gift screen and sleep (0: not asked)
 static char apPassword[12] = "";
 static char hostName[40] = "dashboard";
 static char sessionToken[33] = "";
@@ -75,6 +78,14 @@ void setupScheduleRestartSameMode(uint32_t delayMs) {
   setupScheduleRestart(delayMs);
 }
 void setupScheduleDashboard() { dashboardPending = true; }
+// Stage 9: the hotspot's name and password for the quick-start card (also in edit mode).
+static void loadApPassword();
+const char* setupHotspotSsid() { return AP_SSID; }
+const char* setupHotspotPassword() {
+  if (!apPassword[0]) loadApPassword();
+  return apPassword;
+}
+void setupScheduleGift(uint32_t delayMs) { giftAt = millis() + delayMs; if (!giftAt) giftAt = 1; }
 
 static void randomText(char* out, size_t len, const char* alphabet) {
   size_t n = strlen(alphabet);
@@ -286,7 +297,8 @@ void startAP() {
   registerRoutes(true);
   DBG(F("AP and setup app started"));
 
-  drawSetupScreenAp(AP_SSID, apPassword);
+  // Stage 9: a gift's welcome screen carries its greeting.
+  drawSetupScreenAp(AP_SSID, apPassword, gift_pending ? gift::greetingOr(gift_msg, ui_lang) : nullptr);
   DBG(F("Display configured"));
 }
 
@@ -346,6 +358,22 @@ void setupModeLoop() {
     snprintf(host, sizeof(host), "%s.local", hostName);
     drawSetupScreenHome(host, WiFi.localIP().toString().c_str(), loginCode);
     codeOnScreen = true;
+  }
+  if (giftAt && (long)(millis() - giftAt) >= 0) {  // stage 9: "Neu einrichten" answered
+    logPrintln("Gift: gift screen, sleeping until the button");
+    showGiftScreen(gift_msg);
+    WiFi.disconnect(true);
+    WiFi.mode(WIFI_OFF);
+    sleepUntilButton();
+  }
+  // Stage 9: a gift's hotspot sleeps after the timeout; the welcome screen stays, a tap starts again.
+  const bool hasWifi = wifi_ssid[0] != '\0' && wifi_pass[0] != '\0';
+  if (setupKind == SetupKind::Ap && gift::sleepsAfterTimeout(gift::startScreen(hasWifi, gift_pending)) &&
+      hasDemoButtonPin() && millis() - apLastActivity > AP_TIMEOUT_MS) {  // without a button: stays on
+    logPrintln("Gift: hotspot timed out -> sleeping until the button");
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(WIFI_OFF);
+    sleepUntilButton();
   }
   if (restartAt && (long)(millis() - restartAt) >= 0) {
     logPrintln("Setup: restarting");

@@ -104,7 +104,7 @@ When it closes, the dashboard comes back.
 
 | Tab | What's there |
 | --- | --- |
-| **Home** | Preview, problems with what to do about them, "Update available", battery, Wi-Fi, version, **Done** |
+| **Home** | Preview, **profiles** (see [Profiles](#profiles-build-94)), problems with what to do about them, "Update available", battery, Wi-Fi, version, **Done** |
 | **Screen** | The layout editor (see [Layouts](#layouts)), 12 / 24-hour clock, **Clock refresh**, quiet hours at night |
 | **Data** | Calendar links (with **Check**), weather place (search), stocks, parcels and flights keys, printer, MakerWorld; tasks, note and birthdays (with the birthday calendar link) |
 | **Device** | Language, name, Wi-Fi (scan, **Test the connection**; **Change Wi-Fi** in edit mode), time zone, battery capacity, updates (automatic, channel, check now), Diagnostics, board pins (advanced), factory reset |
@@ -300,6 +300,42 @@ stay in 24-hour format for now.
 
 These images are drawn on the PC with the firmware's own drawing code (`tools/render/render.sh`).
 Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
+
+### Profiles (build 94)
+
+A **profile** is the look of the dashboard: the screens with their layouts, time windows and names,
+which boxes are on, the sleep screen and the picture of the day. Wi-Fi, calendars, place, stocks,
+personal data and the power settings (clock refresh, quiet hours, data intervals) are the same for
+every profile. On the app's **Start** tab, **Profile** lists them; a tap switches (the screen redraws
+in a few seconds, the app stays open). A tap on the active profile while it says "geändert" brings back
+its saved look. Changes not yet shown or saved: the app asks first.
+
+- **Ready-made:** Familienplaner (Planner, plus a privacy screen by a tap), Persönlicher Planer,
+  Schreibtischuhr (a large clock with the weather, no status bar), Technik, Klassisch. All with the
+  sleep screen at night and the picture of the day.
+- **Own:** up to 5. Change the look as usual, then **Als neues Profil speichern …** with a name (up to
+  24 characters). "geändert" after the active profile's name: the look differs from the saved one;
+  **Speichern** (own profiles) keeps the change in it. **Umbenennen**, **Löschen**.
+- A factory reset deletes the own profiles.
+
+### Giving it away: "Neu einrichten" (build 95)
+
+Device tab → **Neu einrichten (Geschenk)**: forgets the Wi-Fi only; everything else stays (profiles,
+calendars, place, personal data). Type a greeting (up to 60 characters; empty: "Willkommen!") and
+**Geschenk-Bildschirm zeigen**: the display shows the greeting in a frame with a bow and "Antippen zum
+Starten", and sleeps until the button (unplug the battery for the journey: the picture stays). At the
+new home a tap, or connecting the battery, shows the hotspot with the greeting and three steps; the
+app asks only for the Wi-Fi, then the dashboard starts. Without use for 5 minutes the hotspot sleeps
+again; a tap starts it.
+
+### Help and the quick-start card (build 96)
+
+- The **?** at the top right of the app (every tab) shows a short help: the button, the status bar
+  marks, "Was mache ich, wenn …", and a link to the family guide ([Anleitung](ANLEITUNG.md) /
+  [Guide](GUIDE.md)).
+- Device tab → **Kurzanleitung drucken**: a postcard-size card (A6) with the device's name, the QR
+  code of its setup hotspot, the button gestures and a QR code to the guide; **Drucken** prints only
+  the card.
 
 ## How the screen behaves
 

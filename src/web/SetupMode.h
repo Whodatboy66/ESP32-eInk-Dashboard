@@ -19,6 +19,11 @@ void setupScheduleRestart(uint32_t delayMs);
 void setupScheduleRestartSameMode(uint32_t delayMs);
 // After the answer was sent: draw the dashboard with the new layout (no restart).
 void setupScheduleDashboard();
+// Stage 9: after the answer, the gift screen and sleep until the button ("Neu einrichten").
+void setupScheduleGift(uint32_t delayMs);
+// Stage 9: the setup hotspot's name and password (the quick-start card's QR code).
+const char* setupHotspotSsid();
+const char* setupHotspotPassword();
 
 // Home network: the request comes with a valid session cookie / for our own address.
 bool setupSessionOk();

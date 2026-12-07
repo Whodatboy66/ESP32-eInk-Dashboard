@@ -45,6 +45,13 @@ for test in tests/host/test_*.cpp; do
     fi
     EXTRA+=(-isystem third_party/miniz -x none "$OUT/miniz.o")
   fi
+  if grep -q '^// needs: qrcodegen' "$test"; then
+    if [[ ! -f "$OUT/qrcodegen.o" ]]; then
+      "${CC:-${CXX%++}cc}" -x c -w -O1 -c src/ui/qr/qrcodegen.c -o "$OUT/qrcodegen.o" 2>/dev/null ||
+        "$CXX" -x c -w -O1 -c src/ui/qr/qrcodegen.c -o "$OUT/qrcodegen.o"
+    fi
+    EXTRA+=(-x none "$OUT/qrcodegen.o")
+  fi
   if ! "$CXX" -std=c++17 -Wall -Wextra -Werror "${INCLUDES[@]}" "$test" "${EXTRA[@]}" -o "$OUT/$name"; then
     echo "!! $name: build failed"
     status=1

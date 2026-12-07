@@ -216,6 +216,9 @@ static bool drawScreen(const std::string& name) {
   snprintf(m.notes[2], ota::NOTE_LEN, "Agenda for today and tomorrow");
   char detail[112];
   if (name == "setup-ap") drawSetupScreenAp("Dashboard-Setup", "k7m2p9x4");
+  else if (name == "setup-gift") drawSetupScreenAp("Dashboard-Setup", "k7m2p9x4", "Frohe Weihnachten, Oma und Opa!");
+  else if (name == "gift") showGiftScreen("Frohe Weihnachten, Oma und Opa! Viel Freude damit.");
+  else if (name == "gift-default") showGiftScreen("");
   else if (name == "setup-home") drawSetupScreenHome("kuechen-display.local", "192.168.178.123", "482913");
   else if (name == "update-info")
     ota::showInfo(ota::DeviceInfo{".77", "esp32c6_firebeetle", "2026-11-17", 82, true, "Home Network 5G", false,

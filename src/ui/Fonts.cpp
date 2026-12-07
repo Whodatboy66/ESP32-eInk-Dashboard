@@ -8,6 +8,7 @@
 #include "fonts/DigitsBold_16.h"
 #include "fonts/DigitsBold_22.h"
 #include "fonts/Digits_22.h"
+#include "fonts/Greeting_36.h"
 #include "fonts/Heading_22.h"
 #include "fonts/WxText_30.h"
 #include "fonts/WxValue_44.h"

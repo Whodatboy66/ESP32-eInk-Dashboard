@@ -51,6 +51,7 @@ The first firmware with updates (build 64) has to be flashed once over USB; sett
 
 | Document | Contents |
 |---|---|
+| [Anleitung](docs/ANLEITUNG.md) / [Guide](docs/GUIDE.md) | For the family: the button, the app, what to do when … (German / English) |
 | [User guide](docs/USER_GUIDE.md) | Widgets, the setup app, layouts, battery and power, wake button, updates, building, troubleshooting |
 | [Project info](docs/PROJECT_INFO.md) | Our hardware and wiring, build/flash workflow, host and web tests |
 | [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Assessment, stages: what gets implemented |

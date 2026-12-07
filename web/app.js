@@ -1011,7 +1011,7 @@ function normErrors(errors) {
 function postLayoutFirst() {
   if (!layoutDirty() || !layoutCheck().ok) return Promise.resolve({ ok: true });
   return api('POST', '/api/layout', layoutBody(), { timeout: 20000 }).then(function (r) {
-    if (r.ok) S.laySaved = JSON.stringify(layoutBody());
+    if (r.ok) { S.laySaved = JSON.stringify(layoutBody()); S.prof = null; S.pr.loading = false; }  // "changed" again
     else if (!r.login) r.error = t('layoutNotTaken', { e: r.error || t('unknownReason') });
     return r;
   });
@@ -1044,7 +1044,7 @@ function sendLayout() {
   setBusy(t('sendingLayout'));
   api('POST', '/api/layout', layoutBody(), { timeout: 20000 }).then(function (r) {
     S.busy = '';
-    if (r.ok) { S.laySaved = JSON.stringify(layoutBody()); toast(t('layoutSent')); }
+    if (r.ok) { S.laySaved = JSON.stringify(layoutBody()); S.prof = null; S.pr.loading = false; toast(t('layoutSent')); }
     else if (!r.login) S.barMsg = t('layoutRefused', { e: r.error || t('unknownReason') });
     render();
   });
@@ -1118,9 +1118,86 @@ function batteryText(d, short) {
   if (d.batteryAt) s += short ? ' (' + clockAt(d.batteryAt, d.time) + ')' : t('measured', { t: clockAt(d.batteryAt, d.time) });
   return s;
 }
+// ---------- Start tab: profiles (stage 9 part A) ----------
+// A profile is the look (screens, layouts, boxes, sleep screen, picture); one tap applies another.
+function profileAct(body) {
+  S.pr.busy = true; S.pr.err = ''; render();
+  api('POST', '/api/profiles', body).then(function (r) {
+    S.pr.busy = false;
+    if (!r.ok) { var e = r.errors || {}; S.pr.err = e.name || e.profiles || e.id || r.error; render(); return; }
+    if (body.action === 'apply') { location.reload(); return; }  // the look changed: load it again
+    S.prof = r; S.pr.mode = ''; render();
+  });
+}
+function profileCard() {
+  var P = S.prof, pr = S.pr;
+  if (!P) {
+    if (!pr.loading) { pr.loading = true; api('GET', '/api/profiles').then(function (r) { if (r.ok) S.prof = r; else pr.err = r.error; render(); }); }
+    return card(pr.err ? h('p', { class: 'err' }, pr.err) : h('p', { class: 'note' }, t('loading')));
+  }
+  var act = null, rows = P.builtin.concat(P.own).map(function (p) {
+    var on = p.id === P.active;
+    if (on) act = p;
+    return h('button', { type: 'button', class: 'it', 'aria-pressed': String(on), disabled: pr.busy, 'data-f': 'pf' + p.id,
+      onclick: function () {  // the active one again: back to its saved look
+        if (on && !P.changed) return;
+        var go = function () { profileAct({ action: 'apply', id: p.id }); };
+        if (unsavedList().length) confirmUnsaved(p.name, t('profApplyQ'), t('profApply'), go, 'pf' + p.id);  // one tap otherwise
+        else go();
+      } },
+      h('span', { class: 't' }, p.name, on && P.changed ? h('small', null, t('profChanged')) : null),
+      on ? h('span', { 'aria-hidden': 'true' }, '✓︎') : null);
+  });
+  var own = act && act.id >= 11, out = [h('p', null, t('profExpl')), h('div', { class: 'list', role: 'group', 'aria-label': t('profiles') }, rows)];
+  if (pr.mode === 'add' || pr.mode === 'ren') {
+    out.push(h('input', { type: 'text', value: pr.name || '', maxlength: 24, 'aria-label': t('profName'), placeholder: t('profName'), 'data-f': 'pfname',
+      oninput: function (e) { pr.name = e.target.value; } }),
+      h('div', { class: 'btns' }, btn(t('cancel'), function () { pr.mode = ''; render(); }),
+        btn(t('profOk'), function () { profileAct(pr.mode === 'add' ? { action: 'add', name: pr.name || '' } : { action: 'rename', id: act.id, name: pr.name || '' }); }, 'pri', { disabled: pr.busy })));
+  } else if (pr.mode === 'del') {
+    out.push(h('p', null, t('profDelAsk', { n: act.name })), h('div', { class: 'btns' }, btn(t('cancel'), function () { pr.mode = ''; render(); }),
+      btn(t('profDelete'), function () { profileAct({ action: 'delete', id: act.id }); }, 'pri', { disabled: pr.busy })));
+  } else {
+    // A profile keeps the look the device has: edits not shown or saved yet would be missing.
+    var b = [], dirty = unsavedList().length > 0, o = { disabled: pr.busy || dirty };
+    if (own && P.changed) b.push(btn(t('profSave'), function () { profileAct({ action: 'save', id: act.id }); }, 'pri', o));
+    if (P.own.length < P.max) b.push(btn(t('profAdd'), function () { pr.mode = 'add'; pr.name = ''; render(); focusF('pfname'); }, '', o));
+    if (own) b.push(btn(t('profRename'), function () { pr.mode = 'ren'; pr.name = act.name; render(); focusF('pfname'); }, '', { disabled: pr.busy }),
+      btn(t('profDelete'), function () { pr.mode = 'del'; render(); }, '', { disabled: pr.busy }));
+    out.push(h('div', { class: 'btns' }, b));
+    if (dirty) out.push(h('p', { class: 'note' }, t('profDirty')));
+    if (P.own.length >= P.max) out.push(h('p', { class: 'note' }, t('profFull')));
+  }
+  if (pr.err) out.push(h('p', { class: 'err', role: 'alert' }, pr.err));
+  return card(out);
+}
+
+// ---------- help and the quick-start card (stage 9 part C) ----------
+function guideUrl() { return 'https://github.com/' + (S.state.device.repo || '') + '/blob/main/docs/' + (langNow() === 'en' ? 'GUIDE.md' : 'ANLEITUNG.md'); }
+function helpView() {
+  var close = btn(t('close'), function () { S.help = false; render(); focusF('help'); }, 'wide', { 'data-f': 'help-close' });
+  return [lbl(t('helpTitle')), card(h('p', { class: 'big' }, t('helpGestT')), h('p', null, t('helpGest'))),
+    card(h('p', { class: 'big' }, t('helpMarksT')), h('p', null, t('helpMarks'))),
+    lbl(t('helpWhat')), card(t('helpQ').map(function (q) { return h('div', null, h('b', null, q[0]), h('p', { class: 'note' }, q[1])); })),
+    card(h('p', null, t('helpMore'), ' ', h('a', { href: guideUrl(), target: '_blank', rel: 'noopener' }, t('helpGuide'))), close)];
+}
+function cardView() {
+  var d = S.state.device, name = cur('device_name') || d.name || t('display');
+  return [h('div', { class: 'qcard' },
+      h('h2', null, name),
+      h('div', { class: 'qrow' }, h('img', { src: '/api/qr.svg?kind=hotspot', alt: t('cardHotspot'), width: 120, height: 120 }),
+        h('div', null, h('b', null, t('cardSetupT')), h('p', null, t('cardSetup')))),
+      h('p', null, h('b', null, t('helpGestT')), ' ', t('helpGest')),
+      h('div', { class: 'qrow' }, h('img', { src: '/api/qr.svg?kind=guide&lang=' + langNow(), alt: t('helpGuide'), width: 90, height: 90 }),
+        h('p', null, t('cardHelp')))),
+    h('div', { class: 'btns noprint' }, btn(t('close'), function () { S.card = false; render(); focusF('card'); }),
+      btn(t('cardPrint'), function () { window.print(); }, 'pri'))];
+}
+
 function homeTab() {
   var d = S.state.device, out = [], w = d.wifi || {};
   out.push(lbl(t('screen')), sketchEl(-1), h('p', { class: 'cap' }, layoutDirty() ? t('editedNotShown') : t('sketchCap')));
+  out.push(lbl(t('profiles')), profileCard());
   var probs = (d.problems || []).slice();
   if (d.layoutFallback) {
     var why = d.layoutFallback;
@@ -1614,6 +1691,17 @@ function deviceTab() {
         }, 'pri', { 'data-f': 'reset-yes' }))) :
     card(h('p', null, t('resetText')),
       btn(t('resetBtn'), function () { S.resetAsk = true; render(); focusF('reset-no'); }, 'wide', { 'data-f': 'reset' }));
+  // Stage 9: "Neu einrichten" (gift mode): forget the WLAN, keep everything else, show a greeting.
+  var regift = S.giftAsk ?
+    card(h('p', { class: 'big' }, t('giftQ')), h('p', null, t('giftText')),
+      h('input', { type: 'text', value: S.giftMsg || '', maxlength: 60, placeholder: t('giftPh'), 'aria-label': t('giftLbl'), 'data-f': 'gift-msg',
+        oninput: function (e) { S.giftMsg = e.target.value; } }),
+      h('div', { class: 'btns' }, btn(t('cancel'), function () { S.giftAsk = false; render(); focusF('gift'); }, '', { 'data-f': 'gift-no' }),
+        btn(t('giftOk'), function () {
+          S.giftAsk = false;
+          postAction('/api/regift', function () { return t('giftDone'); }, function () { return [t('giftDone1'), t('giftDone2')]; }, 'gift', { greeting: S.giftMsg || '' });
+        }, 'pri', { 'data-f': 'gift-yes' }))) :
+    card(h('p', null, t('giftIntro')), btn(t('giftBtn'), function () { S.giftAsk = true; render(); focusF('gift-msg'); }, 'wide', { 'data-f': 'gift' }));
   return [
     lbl(t('language')), card(langPart()),
     lbl(t('name')), card(nameField()),
@@ -1634,6 +1722,8 @@ function deviceTab() {
       kv(t('mode'), d.mode === 'home' ? t('modeHome') : t('modeAp')), kv(t('battery'), batteryText(d))),
     h('div', { style: 'margin-top:16px' }, diagSection()),
     h('div', { style: 'margin-top:8px' }, adv),
+    lbl(t('cardTitle')), card(h('p', null, t('cardIntro')), btn(t('cardBtn'), function () { S.card = true; S.help = false; window.scrollTo(0, 0); render(); }, 'wide', { 'data-f': 'card' })),
+    lbl(t('giftTitle')), regift,
     lbl(t('factoryReset')), reset
   ];
 }
@@ -1844,7 +1934,9 @@ function diagSection() {
 // Steps: 0 language (always starts in German), 1 Wi-Fi, 2 name and place, 3 calendars, 4 screen, 5 done.
 var GUIDE_N = 6;
 function isGuide() { return !!(S.state && S.state.device.firstRun && !S.screen); }
+function giftGuide() { return !!(S.state && S.state.device.gift); }  // stage 9: only the WLAN step, then done
 function guideView() {
+  if (giftGuide()) S.guide.step = 1;
   var g = S.guide, step = g.step, body = [], steps = t('guideSteps');
   document.title = t('guideTitle');
   if (step === 0) {
@@ -1854,7 +1946,7 @@ function guideView() {
     body.push(card(h('p', null, t('wifiIntro')), wifiPart()));
     if (S.nets === null && !S.scan) setTimeout(scanNetworks, 0);
     if (g.wifiFailed) body.push(card(h('p', null, t('testFailed')),
-      btn(t('goOn'), function () { g.wifiFailed = false; g.step = 2; render(); window.scrollTo(0, 0); }, 'wide')));
+      btn(t('goOn'), function () { g.wifiFailed = false; if (giftGuide()) { guideSave(); return; } g.step = 2; render(); window.scrollTo(0, 0); }, 'wide')));
   } else if (step === 2) {
     body.push(card(nameField(), tzField(), placeField()));
   } else if (step === 3) {
@@ -1875,8 +1967,8 @@ function guideView() {
         kv(t('calendars'), n ? tn('links', n) : t('noneCap')), kv(t('screen'), st ? structName(st) : t('ownLayout')))));
   }
   var top = h('header', { class: 'top' }, h('div', { class: 'in' },
-    h('div', { class: 'head' }, h('h1', null, t('guideTitle')), h('p', { class: 'st' }, t('stepOf', { n: step + 1, m: GUIDE_N }))),
-    h('div', { class: 'steps', 'aria-hidden': 'true' }, steps.map(function (x, i) { return h('i', { class: i <= step ? 'on' : '' }); })),
+    h('div', { class: 'head' }, h('h1', null, t('guideTitle')), giftGuide() ? null : h('p', { class: 'st' }, t('stepOf', { n: step + 1, m: GUIDE_N }))),
+    giftGuide() ? null : h('div', { class: 'steps', 'aria-hidden': 'true' }, steps.map(function (x, i) { return h('i', { class: i <= step ? 'on' : '' }); })),
     h('p', { style: 'font-weight:700;padding-bottom:10px' }, steps[step])));
   S.barEl = h('div', { class: 'bar' });
   fillBar();
@@ -1884,12 +1976,12 @@ function guideView() {
 }
 var GUIDE_STEP = { lang: 0, wifi_ssid: 1, wifi_pass: 1, device_name: 2, timezone: 2, weather_loc: 2, ics: 3 };
 function guideButtons(inner) {
-  var g = S.guide, last = g.step === GUIDE_N - 1;
+  var g = S.guide, last = g.step === GUIDE_N - 1 || giftGuide();
   var errs = Object.keys(S.errors);
   if (errs.length) inner.appendChild(h('p', { class: 'err', role: 'alert' }, t('fixColon', { list: errs.map(fieldLabel).join(', ') })));
   inner.appendChild(h('div', { class: 'btns' },
-    g.step ? btn(t('back'), function () { g.step--; S.barMsg = ''; render(); window.scrollTo(0, 0); }, '', { disabled: !!S.busy, 'data-f': 'g-back' }) : null,
-    btn(last ? t('saveRestart') : t('next'), last ? guideSave : guideNext, 'pri', { disabled: !!S.busy, 'data-f': 'g-next' })));
+    g.step && !giftGuide() ? btn(t('back'), function () { g.step--; S.barMsg = ''; render(); window.scrollTo(0, 0); }, '', { disabled: !!S.busy, 'data-f': 'g-back' }) : null,
+    btn(last ? t('saveRestart') : t('next'), giftGuide() ? giftSave : last ? guideSave : guideNext, 'pri', { disabled: !!S.busy, 'data-f': 'g-next' })));
 }
 function guideNext() {
   var g = S.guide;
@@ -1912,14 +2004,30 @@ function guideNext() {
   render();
   window.scrollTo(0, 0);
 }
+// Stage 9: a gift asks only for the Wi-Fi: tested first (a typo would leave a dashboard without
+// Wi-Fi), then saved; "go on" after a failed test saves it anyway.
+function giftSave() {
+  var g = S.guide;
+  S.barMsg = '';
+  if (!String(cur('wifi_ssid') || '').trim()) { S.barMsg = t('pickWifiFirst'); updateBar(); return; }
+  if (S.res.wifi && S.res.wifi.ok) { guideSave(); return; }
+  setBusy(t('testingWifi'));
+  testWifi(null, function (ok) {
+    S.busy = '';
+    if (ok) { guideSave(); return; }
+    g.wifiFailed = true;
+    render();
+  });
+}
 function guideSave() {
   S.barMsg = '';
   setBusy(t('saving'));
-  var lay = layoutCheck().ok ? api('POST', '/api/layout', layoutBody(), { timeout: 20000 }) : Promise.resolve({ ok: true });
+  // A gift keeps its layout: only the WLAN is saved.
+  var lay = layoutCheck().ok && !giftGuide() ? api('POST', '/api/layout', layoutBody(), { timeout: 20000 }) : Promise.resolve({ ok: true });
   lay.then(function (r) {
     if (!r.ok) { if (!r.login) { S.guide.step = 4; S.barMsg = t('layoutNotTakenShort', { e: r.error || t('unknownReason') }); } return null; }
     var body = settingsBody();
-    body.lang = langNow();
+    if (!giftGuide()) body.lang = langNow();
     body.finish = true;
     return api('POST', '/api/settings', body, { timeout: 15000 });
   }).then(function (r) {
@@ -1945,12 +2053,14 @@ function mainView() {
   document.title = t('setupTitle', { n: name });
   var tabs = [['home', t('tabHome')], ['screen', t('tabScreen')], ['data', t('tabData')], ['device', t('tabDevice')]];
   var top = h('header', { class: 'top' }, h('div', { class: 'in' },
-    h('div', { class: 'head' }, h('h1', null, name), h('p', { class: 'st' }, d.mode === 'home' ? t('homeNet') : t('modeAp'), h('br'), batteryText(d, true))),
+    h('div', { class: 'head' }, h('h1', null, name), h('p', { class: 'st' }, d.mode === 'home' ? t('homeNet') : t('modeAp'), h('br'), batteryText(d, true)),
+      h('button', { type: 'button', class: 'helpb', 'aria-label': t('helpTitle'), 'aria-pressed': String(!!S.help), 'data-f': 'help',
+        onclick: function () { S.help = !S.help; window.scrollTo(0, 0); render(); } }, '?')),
     h('div', { class: 'tabs', role: 'tablist', 'aria-label': t('sections') }, tabs.map(function (tab) {
-      return h('button', { type: 'button', role: 'tab', id: 'tab-' + tab[0], 'aria-selected': String(S.tab === tab[0]), 'aria-controls': 'panel', 'data-f': 'tab-' + tab[0],
-        onclick: function () { if (S.tab !== tab[0]) { S.tab = tab[0]; S.barMsg = ''; window.scrollTo(0, 0); render(); } } }, tab[1]);
+      return h('button', { type: 'button', role: 'tab', id: 'tab-' + tab[0], 'aria-selected': String(S.tab === tab[0] && !S.help && !S.card), 'aria-controls': 'panel', 'data-f': 'tab-' + tab[0],
+        onclick: function () { if (S.tab !== tab[0] || S.help || S.card) { S.tab = tab[0]; S.help = S.card = false; S.barMsg = ''; window.scrollTo(0, 0); render(); } } }, tab[1]);
     }))));
-  var body = { home: homeTab, screen: screenTab, data: dataTab, device: deviceTab }[S.tab]();
+  var body = S.help ? helpView() : S.card ? cardView() : { home: homeTab, screen: screenTab, data: dataTab, device: deviceTab }[S.tab]();
   S.barEl = h('div', { class: 'bar' });
   fillBar();
   return h('div', null, top, h('main', { class: 'wrap', id: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-' + S.tab }, body), S.barEl);
@@ -1986,11 +2096,11 @@ function start(state) {
   closeSheet();
   S = {
     state: state, tab: S.tab || 'home', uiLang: S.uiLang, draft: {}, secrets: {}, errors: {}, res: {}, busy: '', barMsg: '',
-    nets: null, scan: null, netOpen: false, guide: { step: 0 }, preview: null, adv: false, resetAsk: false, screen: null,
+    nets: null, scan: null, netOpen: false, guide: { step: 0 }, preview: null, prof: null, pr: { mode: '' }, adv: false, resetAsk: false, screen: null,
     p: { tasks: null, tasksSaved: '[]', note: null, noteSaved: '', bd: null, bdSaved: '[]', err: {}, newBd: { name: '', day: '', month: '1', year: '' } }
   };
   // The first start always begins in German (owner's decision); the language is its first question.
-  if (state.device.firstRun) {
+  if (state.device.firstRun && !state.device.gift) {  // a gift keeps its language
     if (saved('lang') !== undefined && saved('lang') !== 'de') S.draft.lang = 'de';
     S.uiLang = 'de';
   }

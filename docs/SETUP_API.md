@@ -81,6 +81,9 @@ its own password).
 ```
 
 - `device.mode`: `"ap"` or `"home"`. `firstRun`: no Wi-Fi saved yet (the app shows the guided setup).
+  `gift` (build 95): the device was set up again as a gift ("Neu einrichten"): the guide shows only the
+  Wi-Fi step; saving a Wi-Fi ends it. `repo` (build 96): the repository (`OTA_REPO`), for the app's link
+  to the guide.
 - `battery`: percent, `-1` without a sensor (or no battery measured). From build 74 it's the last
   reading taken with Wi-Fi off (`batteryAt`: its Unix time; `null` = measured now): with Wi-Fi on in
   setup / edit mode the voltage sags by a few hundredths of a volt, up to ~10 % on the flat part of
@@ -199,6 +202,27 @@ app's current, maybe unsaved choice; build 76) → `image/bmp`, 800 × 480, 1 bi
 by the device with the data it has (a widget without data shows its empty text). 503 `{"ok": false, "error": "..."}`
 when there's not enough memory.
 
+## Profiles (build 94, stage 9)
+
+A profile is the look: `layout_template`, `layout_boxes`, the shown widgets, the screens (count,
+layouts, windows, names), `sleep_on`, `picture_on`. Built-in profiles have the ids 1-5, own ones
+11-15 (by position; deleting one moves the later ones up). Stored in `/profiles.json` on the user data
+partition (erased by a factory reset); the active id and the hash of its look in NVS (`prof`,
+`prof_sig`).
+
+- `GET /api/profiles` → `{"ok": true, "active": 3, "changed": false, "max": 5, "builtin": [{"id": 1,
+  "name": "Familienplaner"}, …], "own": [{"id": 11, "name": "Küche"}]}`. `changed`: the active
+  profile's look differs from the one applied or saved last. Names of built-in profiles in the screen
+  language.
+- `POST /api/profiles` with `{"action": …}`:
+  - `"apply"`, `"id"`: writes the look into the settings and saves them; the display draws the new look
+    right away (no restart, the app stays connected and loads its state again).
+  - `"save"`, `"id"` (own): the current look into that profile; it becomes the active one.
+  - `"add"`, `"name"`: a new own profile with the current look (active). At most 5.
+  - `"rename"`, `"id"`, `"name"`; `"delete"`, `"id"` (the active one deleted: none is active).
+  - These answer with the list as from `GET`. Errors: 400 `{"ok": false, "error": text, "errors":
+    {"name" | "profiles" | "id" | "action": text}}` (a name: 1-24 characters the screen font has).
+
 ## Personal data
 
 `GET /api/tasks` → `{"tasks": [{"title": "Buy milk", "due": "2026-11-20", "prio": 2, "done": false}]}`
@@ -257,6 +281,16 @@ old "Check for updates now").
 
 `POST /api/factory-reset` → `{"ok": true}`, then everything is erased (settings and personal data)
 and the device restarts into setup mode.
+
+`POST /api/regift` with `{"greeting": "Frohe Weihnachten!"}` (build 95, "Neu einrichten"; up to 60
+characters the screen font has, empty = "Willkommen!") → `{"ok": true}`, then the device forgets the
+Wi-Fi only (everything else stays), draws the gift screen and sleeps until the button. Its next start
+shows the hotspot with the greeting (the welcome screen); after 5 minutes without use it sleeps again
+(button only). A bad greeting: 400 with `errors.greeting`.
+
+`GET /api/qr.svg?kind=hotspot` / `?kind=guide` (build 96) → `image/svg+xml`: the setup hotspot's Wi-Fi
+QR code (also in edit mode), or the guide in the repository (`docs/ANLEITUNG.md`, or `docs/GUIDE.md`
+for English). For the app's printable quick-start card. 404 for another kind, 503 without memory.
 
 `POST /api/finish` → `{"ok": true}`, leaves setup / edit mode: the device restarts into the
 dashboard. With `{"ap": true}` ("Change Wi-Fi" on the home network) it restarts into the setup

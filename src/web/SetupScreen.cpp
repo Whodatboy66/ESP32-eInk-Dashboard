@@ -12,6 +12,8 @@
 #include "../ui/Fonts.h"
 #include "../ui/SparseFont.h"
 #include "../ui/qr/qrcodegen.h"
+#include "../widgets/GiftScreen.h"
+#include "../widgets/TextFit.h"
 
 namespace {
 
@@ -51,6 +53,7 @@ void showScreen(void (*draw)(const void*), const void* ctx) {
 struct ApInfo {
   const char* ssid;
   const char* password;
+  const char* title;  // nullptr: "Einrichtung"; stage 9: a gift's greeting (the welcome screen)
 };
 struct HomeInfo {
   const char* host;
@@ -64,22 +67,21 @@ void drawLines(int x, int y, const char* const* lines, int n) {
 
 void drawAp(const void* p) {
   const ApInfo& a = *static_cast<const ApInfo*>(p);
-  char qr[160] = "WIFI:T:WPA;S:";
-  appendEscaped(qr, sizeof(qr), a.ssid);
-  strncat(qr, ";P:", sizeof(qr) - strlen(qr) - 1);
-  appendEscaped(qr, sizeof(qr), a.password);
-  strncat(qr, ";;", sizeof(qr) - strlen(qr) - 1);
+  char qr[160];
+  hotspotQrText(a.ssid, a.password, qr, sizeof(qr));
   drawQrCode(qr, 460, 70, 320);
 
   // Text left of the QR code (x 460).
-  drawSparseString(&epaperFont, 40, 70, tr(S::SetupTitle), GxEPD_BLACK);
+  if (a.title) drawFittedString(40, 70, 410, a.title, GxEPD_BLACK);
+  else drawSparseString(&epaperFont, 40, 70, tr(S::SetupTitle), GxEPD_BLACK);
   canvas().fillRect(40, 80, 380, 3, GxEPD_BLACK);
   char net[64], pass[64];
   snprintf(net, sizeof(net), tr(S::SetupWifi), a.ssid);
   snprintf(pass, sizeof(pass), tr(S::SetupPassword), a.password);
-  const char* lines[] = {tr(S::SetupStep1), tr(S::SetupStep1b), net, pass, tr(S::SetupStep2), tr(S::SetupStep2b)};
-  drawLines(40, 130, lines, 6);
-  drawSparseString(&epaperFont, 40, 440, tr(S::SetupTimeout), GxEPD_BLACK);
+  const char* lines[] = {tr(S::SetupStep1), tr(S::SetupStep1b), net, pass, tr(S::SetupStep2), tr(S::SetupStep2b),
+                         tr(S::GiftStep3)};
+  drawLines(40, 130, lines, a.title ? 7 : 6);  // a gift's welcome: the third step too
+  drawSparseString(&epaperFont, 40, 440, tr(a.title ? S::GiftTimeout : S::SetupTimeout), GxEPD_BLACK);
 }
 
 void drawHome(const void* p) {
@@ -105,6 +107,14 @@ void drawHome(const void* p) {
 
 }  // namespace
 
+void hotspotQrText(const char* ssid, const char* password, char* out, size_t cap) {
+  snprintf(out, cap, "WIFI:T:WPA;S:");
+  appendEscaped(out, cap, ssid);
+  strncat(out, ";P:", cap - strlen(out) - 1);
+  appendEscaped(out, cap, password);
+  strncat(out, ";;", cap - strlen(out) - 1);
+}
+
 int drawQrCode(const char* text, int x, int y, int maxSize) {
   static uint8_t qr[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAX_VERSION)];
   static uint8_t tmp[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAX_VERSION)];
@@ -121,9 +131,13 @@ int drawQrCode(const char* text, int x, int y, int maxSize) {
   return (n + 8) * scale;
 }
 
-void drawSetupScreenAp(const char* ssid, const char* password) {
-  ApInfo a{ssid, password};
+void drawSetupScreenAp(const char* ssid, const char* password, const char* title) {
+  ApInfo a{ssid, password, title};
   showScreen(drawAp, &a);
+}
+
+void showGiftScreen(const char* greeting) {
+  showScreen([](const void* g) { drawGiftScreen(static_cast<const char*>(g)); }, greeting);
 }
 
 void drawSetupScreenHome(const char* hostName, const char* ip, const char* code) {

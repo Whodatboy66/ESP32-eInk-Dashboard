@@ -261,6 +261,10 @@ enum class Lang : uint8_t { De, En };
   X(EditCode,          "Code zum Eingeben:",               "Code to type in:") \
   X(EditTimeout,       "Endet nach 10 Min. Pause.",        "Closes after 10 min unused.") \
   /* ---- setup app API (src/web/Api.cpp): from here on not drawn on the screen (the app has its own font) ---- */ \
+  X(GiftWelcome,       "Willkommen!",                      "Welcome!") \
+  X(GiftTap,           "Antippen zum Starten",             "Tap to start") \
+  X(GiftStep3,         "3. Dein WLAN wählen: fertig.",     "3. Choose your Wi-Fi: done.") \
+  X(GiftTimeout,       "Nach 5 Minuten Pause: antippen zum Neustart.", "After 5 minutes idle: tap to start again.") \
   X(ApiOffline,        "Das Gerät hat keine Internetverbindung: speichere oder teste zuerst dein WLAN.", "The device has no internet connection: save or test your Wi-Fi first.") \
   X(ApiHotspotOnly,    "Nur über den Einrichtungs-Hotspot", "Only from the setup hotspot") \
   X(ApiWrongAddress,   "Falsche Adresse",                  "Wrong address") \
@@ -307,6 +311,17 @@ enum class Lang : uint8_t { De, En };
   X(PtBirthdays,       "Der Geburtstagskalender kann nicht gelesen werden", "The birthday calendar can't be read") \
   X(PfBirthdays,       "Prüfe den Link zum Geburtstagskalender im Tab Daten.", "Check the birthday calendar link on the Data tab.") \
   X(ApiLayoutFallback, "Das gespeicherte Layout war nicht nutzbar: Klassisch wird gezeigt.", "The saved layout could not be used: Classic is shown.") \
+  X(ErrGiftNoButton,   "Ohne Taste geht das nicht: nichts könnte die Anzeige wieder wecken.", "Not without a button: nothing could wake the display again.") \
+  X(ErrGreeting,       "Höchstens 60 Zeichen, die die Anzeige zeigen kann.", "At most 60 characters the display can show.") \
+  X(ProfFamily,        "Familienplaner",                   "Family planner") \
+  X(ProfPersonal,      "Persönlicher Planer",              "Personal planner") \
+  X(ProfDesk,          "Schreibtischuhr",                  "Desk clock") \
+  X(ProfTech,          "Technik",                          "Tech") \
+  X(ProfClassic,       "Klassisch",                        "Classic") \
+  X(ErrProfilesFull,   "Höchstens 5 eigene Profile: lösche erst eins.", "At most 5 own profiles: delete one first.") \
+  X(ErrProfileName,    "Ein Name mit 1 bis 24 Zeichen, die die Anzeige zeigen kann.", "A name of 1 to 24 characters the display can show.") \
+  X(ErrProfileUnknown, "Dieses Profil gibt es nicht (mehr).", "This profile doesn't exist (any more).") \
+  X(ErrProfileFile,    "Die Profile konnten nicht gespeichert werden.", "The profiles could not be saved.") \
   X(ApiEstimateMeasured, "Aus der Messung des Geräts: %s %% pro Tag (über %d Std. im Akkubetrieb).", "From the device's own measurement: %s %% per day (over %d h on battery).") \
   X(ApiEstimateNote,   "Schätzung aus den ersten Messungen (20.11.2026); echte Strommessungen folgen.", "Estimate from the first measurements (2026-11-20); real current measurements follow.") \
   X(TplPlanner,        "Planer",                           "Planner") \

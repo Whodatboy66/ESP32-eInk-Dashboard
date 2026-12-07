@@ -895,6 +895,8 @@ static void drawScreen(Wake& w) {
   sleepNow(sleep_us, true, nextBootIsFullRefresh, fullRefresh || problems != w.problemsAtStart);
 }
 
+[[noreturn]] void sleepUntilButton() { sleepNow(0, true, true, true); }
+
 // One wake: boot checks, button, update requests, plan (WakePlan), Wi-Fi + fetches, drawing, sleep.
 void appSetup() {
   Wake w;

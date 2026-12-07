@@ -173,3 +173,16 @@ details[open] > summary::before { content: "\25BE\FE0E"; }
 .logd { font-size: 13px; color: var(--mut); margin: 8px 0 2px; position: sticky; top: 0; background: var(--bg); }
 a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+.helpb { flex: 0 0 auto; width: 36px; height: 36px; border: var(--bw) solid var(--ink); border-radius: 50%; background: var(--s); font-size: 18px; font-weight: 750; color: var(--ink); }
+.helpb[aria-pressed="true"] { background: var(--ink); color: var(--s); }
+.qcard { width: 148mm; min-height: 105mm; box-sizing: border-box; padding: 6mm; border: 1px dashed var(--mut); background: #fff; color: #000; }
+.qcard h2 { font-size: 20px; margin-bottom: 3mm; }
+.qrow { display: flex; gap: 4mm; align-items: center; margin: 2mm 0; }
+.qrow img { flex: 0 0 auto; }
+@media print {
+  @page { size: A6 landscape; margin: 0; }
+  body * { visibility: hidden; }
+  .qcard, .qcard * { visibility: visible; }
+  .qcard { position: absolute; left: 0; top: 0; border: 0; }
+  .noprint { display: none; }
+}

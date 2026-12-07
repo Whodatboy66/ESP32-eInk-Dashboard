@@ -22,6 +22,11 @@
 #include "../services/SchoolHolidays.h"
 #include "../core/LogBuffer.h"
 #include "../core/PowerPlan.h"
+#include "../core/ProfileStore.h"
+#include "../core/GiftMode.h"
+#include <esp_wifi.h>
+#include "SetupScreen.h"
+#include "../ui/QrSvg.h"
 #include "../core/Logger.h"
 #include "../core/Problems.h"
 #include "../core/ServiceState.h"
@@ -233,6 +238,8 @@ void handleState() {
   dev["variant"] = FW_VARIANT;
   dev["mode"] = setupKind == SetupKind::Home ? "home" : "ap";
   dev["firstRun"] = wifi_ssid[0] == '\0';
+  dev["gift"] = gift_pending;  // stage 9: the app's guide shows only the WLAN step
+  dev["repo"] = OTA_REPO;  // stage 9: the app's link to the guide
   {
     bool quiet;
     time_t qat;
@@ -817,6 +824,8 @@ void handleSettings() {
     if (op == SecretOp::Clear) f.target[0] = '\0';
     else if (op == SecretOp::Set && o[f.key].as<const char*>()[0]) copyStr(f.target, f.cap, o[f.key].as<const char*>());
   }
+  // Stage 9: a complete Wi-Fi (name and password) ends the gift mode.
+  gift_pending = gift::stillPending(gift_pending, wifi_ssid[0] != '\0' && wifi_pass[0] != '\0');
   clock_interval = (uint8_t)clockInt;
   for (int i = 0; i < 4; i++) data_interval[i] = intervals[i];
   quiet_from = (uint16_t)qFrom;
@@ -1396,6 +1405,149 @@ void handleUpdate() {
   setupScheduleRestart(1500);
 }
 
+// ---------- profiles (stage 9 part A) ----------
+// The list for the app: built-in and own profiles, the active one, whether its look changed since.
+void sendProfiles(const profiles::OwnList& own) {
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["active"] = profile_active;
+  doc["changed"] = profileChanged();
+  doc["max"] = profiles::MAX_OWN;
+  JsonArray builtin = doc["builtin"].to<JsonArray>();
+  for (const profiles::Builtin& b : profiles::BUILTINS) {
+    JsonObject o = builtin.add<JsonObject>();
+    o["id"] = b.id;
+    o["name"] = tr(b.name);
+  }
+  JsonArray mine = doc["own"].to<JsonArray>();
+  for (int i = 0; i < own.count; i++) {
+    JsonObject o = mine.add<JsonObject>();
+    o["id"] = profiles::ownId(i);
+    o["name"] = own.p[i].name;
+  }
+  sendJson(200, doc);
+}
+
+void sendProfileError(const char* field, S text) {
+  JsonDocument out;
+  out["ok"] = false;
+  out["error"] = tr(text);
+  out["errors"][field] = tr(text);
+  sendJson(400, out);
+}
+
+void handleGetProfiles() {
+  if (!allow()) return;
+  std::unique_ptr<profiles::OwnList> own(new (std::nothrow) profiles::OwnList());
+  if (!own) return sendError(500, tr(S::ErrProfileFile));
+  loadOwnProfiles(*own);
+  sendProfiles(*own);
+}
+
+// {"action": "apply" | "save" | "add" | "rename" | "delete", "id", "name"} (SETUP_API.md).
+void handlePostProfiles() {
+  if (!allow()) return;
+  JsonDocument in;
+  if (!readJson(in)) return;
+  const char* action = in["action"] | "";
+  const int id = in["id"] | 0;
+  const char* name = in["name"] | "";
+  std::unique_ptr<profiles::OwnList> ownPtr(new (std::nothrow) profiles::OwnList());
+  if (!ownPtr) return sendError(500, tr(S::ErrProfileFile));
+  profiles::OwnList& own = *ownPtr;
+  // A stored list that couldn't be read (memory, or a file of a newer build) is never overwritten.
+  const bool listOk = loadOwnProfiles(own);
+  const int idx = profiles::ownIndex(id);
+  const bool ownValid = idx >= 0 && idx < own.count;
+
+  if (!strcmp(action, "apply")) {
+    const profiles::Builtin* b = profiles::builtinById(id);
+    const profiles::Look* look = b ? &b->look : ownValid ? &own.p[idx].look : nullptr;
+    if (!look) return sendProfileError("id", S::ErrProfileUnknown);
+    applyLook(*look);
+    profile_active = (uint8_t)id;
+    profile_sig = profiles::lookHash(*look);
+    configSave();
+    setupScheduleDashboard();  // the screen shows the new look right away; the app stays connected
+    sendProfiles(own);
+    return;
+  }
+  if (!listOk) return sendError(500, tr(S::ErrProfileFile));
+  if (!strcmp(action, "add")) {
+    if (own.count >= profiles::MAX_OWN) return sendProfileError("profiles", S::ErrProfilesFull);
+    if (!profiles::validName(name, screenFontHas)) return sendProfileError("name", S::ErrProfileName);
+    profiles::Own& p = own.p[own.count++];
+    snprintf(p.name, sizeof(p.name), "%s", name);
+    p.look = currentLook();
+    profile_active = (uint8_t)profiles::ownId(own.count - 1);
+    profile_sig = profiles::lookHash(p.look);
+  } else if (!ownValid) {
+    return sendProfileError("id", S::ErrProfileUnknown);
+  } else if (!strcmp(action, "save")) {
+    own.p[idx].look = currentLook();
+    profile_active = (uint8_t)id;
+    profile_sig = profiles::lookHash(own.p[idx].look);
+  } else if (!strcmp(action, "rename")) {
+    if (!profiles::validName(name, screenFontHas)) return sendProfileError("name", S::ErrProfileName);
+    snprintf(own.p[idx].name, sizeof(own.p[idx].name), "%s", name);
+  } else if (!strcmp(action, "delete")) {
+    for (int i = idx; i + 1 < own.count; i++) own.p[i] = own.p[i + 1];
+    own.count--;
+    const int activeIdx = profiles::ownIndex(profile_active);
+    if (profile_active == id) profile_active = 0;
+    else if (activeIdx > idx) profile_active = (uint8_t)profiles::ownId(activeIdx - 1);  // the ids move up
+  } else {
+    return sendProfileError("action", S::ErrProfileUnknown);
+  }
+  if (!saveOwnProfiles(own)) return sendError(500, tr(S::ErrProfileFile));
+  configSave();  // the active profile and its hash
+  sendProfiles(own);
+}
+
+// Stage 9 part B, "Neu einrichten": forget the WLAN, keep everything else, show the gift screen.
+void handleRegift() {
+  if (!allow()) return;
+  JsonDocument in;
+  if (!readJson(in)) return;
+  const char* greeting = in["greeting"] | "";
+  if (!hasDemoButtonPin()) return sendError(400, tr(S::ErrGiftNoButton));  // nothing could wake it
+  if (!gift::validGreeting(greeting, screenFontHas)) {
+    JsonDocument out;
+    out["ok"] = false;
+    out["error"] = tr(S::ErrGreeting);
+    out["errors"]["greeting"] = tr(S::ErrGreeting);
+    sendJson(400, out);
+    return;
+  }
+  copyStr(gift_msg, sizeof(gift_msg), greeting);
+  gift_pending = true;
+  wifi_ssid[0] = '\0';
+  wifi_pass[0] = '\0';
+  configSave();
+  sendOk();
+  esp_wifi_restore();  // the Wi-Fi driver's own copy of the network and password (as a factory reset)
+  setupScheduleGift(1500);  // time for the answer to arrive
+}
+
+// Stage 9 part C: a QR code as SVG for the quick-start card: ?kind=hotspot (the setup hotspot's Wi-Fi)
+// or ?kind=guide (the guide in the repository, in the screen language).
+void handleQrSvg() {
+  if (!allow()) return;
+  const String kind = srv->arg("kind");
+  char text[200];
+  if (kind == "hotspot") hotspotQrText(setupHotspotSsid(), setupHotspotPassword(), text, sizeof(text));
+  else if (kind == "guide")  // in the app's language (?lang=en), else the screen's
+    snprintf(text, sizeof(text), "https://github.com/%s/blob/main/docs/%s", OTA_REPO,
+             (srv->hasArg("lang") ? srv->arg("lang") == "en" : ui_lang == i18n::Lang::En) ? "GUIDE.md" : "ANLEITUNG.md");
+  else return sendError(404, "kind: hotspot or guide");
+  constexpr size_t SVG_MAX = 24 * 1024;
+  std::unique_ptr<char[]> svg(new (std::nothrow) char[SVG_MAX]);
+  const size_t n = svg ? qrsvg::write(text, svg.get(), SVG_MAX) : 0;
+  if (!n) return sendError(503, tr(S::ApiNoMemory));
+  srv->sendHeader("Cache-Control", "no-store");
+  srv->send_P(200, "image/svg+xml", svg.get(), n);  // with its length: no String copy of 20 KB
+}
+
 void handleFactoryReset() {
   if (!allow() || !jsonType()) return;
   sendOk();
@@ -1437,6 +1589,10 @@ void registerApiRoutes(WebServer& server) {
   server.on("/api/login", HTTP_POST, handleLogin);
   server.on("/api/update", HTTP_POST, handleUpdate);
   server.on("/api/factory-reset", HTTP_POST, handleFactoryReset);
+  server.on("/api/profiles", HTTP_GET, handleGetProfiles);
+  server.on("/api/regift", HTTP_POST, handleRegift);
+  server.on("/api/qr.svg", HTTP_GET, handleQrSvg);
+  server.on("/api/profiles", HTTP_POST, handlePostProfiles);
   server.on("/api/finish", HTTP_POST, handleFinish);
   server.on("/api/diagnostics", HTTP_GET, handleDiagnostics);
   server.on("/api/log.txt", HTTP_GET, handleLogText);

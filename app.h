@@ -87,6 +87,14 @@ extern bool sleep_on;  // the night quiet hours show the sleep screen (stage 8; 
 constexpr unsigned CFG_SCREEN_NAME_MAX = 21;  // build 90: a name per screen ("Morgens", "Privat")
 extern char screen_names[4][CFG_SCREEN_NAME_MAX];
 extern bool picture_on;  // part D: the privacy screen shows the picture of the day (default on)
+// Stage 9: the profile applied or saved last (src/core/Profiles.h: 1-5 built-in, 11-15 own, 0 none)
+// and the hash of its look then (a different look now: "(geändert)").
+extern uint8_t profile_active;
+extern uint32_t profile_sig;
+// Stage 9: gift mode ("Neu einrichten", src/core/GiftMode.h): pending until a WLAN is saved, and the greeting.
+constexpr unsigned CFG_GIFT_MSG_MAX = 181;
+extern bool gift_pending;
+extern char gift_msg[CFG_GIFT_MSG_MAX];
 extern bool clock_24h;
 extern char device_name[CFG_DEVICE_NAME_MAX];
 // Which personal widgets have content (NVS, so a wake needn't open the file system to know).

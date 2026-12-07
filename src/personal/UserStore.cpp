@@ -10,6 +10,7 @@
 
 #include "../../app.h"
 #include "../ui/SparseFont.h"
+#include "../core/ProfileStore.h"
 
 namespace {
 
@@ -320,6 +321,7 @@ void eraseUserData() {
   LittleFS.remove("/log.txt");  // diagnostics (src/core/Logger.cpp)
   LittleFS.remove("/log.1");
   LittleFS.remove("/battery.csv");
+  LittleFS.remove(PROFILES_FILE);  // stage 9: the own profiles
   if (tasksP) tasksP->count = 0;
   note[0] = '\0';
   if (birthdaysP) birthdaysP->count = 0;

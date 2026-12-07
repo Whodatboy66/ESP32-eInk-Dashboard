@@ -16,3 +16,6 @@
 91: Bild des Tages auf dem Privat-Bildschirm, jeden Morgen neu | Wetter-Ganzseite wie TRMNL: groß, gefühlt, Wind, heute und morgen | Speichern mit mehreren Bildschirmen geht wieder
 92: Aufgeräumt: kleinere Firmware, Anzeige und Bedienung wie zuvor
 93: Ruhezeit mit Wahl: letztes Bild oder Schlafbildschirm | Neue Geräte zeigen nachts den Schlafbildschirm | Akku-Schätzung folgt der Messung (vorher bei 61 Tagen gedeckelt)
+94: Profile: fertige und bis zu 5 eigene, ein Tipp im Start-Tab wechselt | Ein Profil ist das Aussehen; WLAN, Kalender und Strom gelten für alle
+95: Neu einrichten: WLAN vergessen, Geschenk-Bildschirm mit deinem Gruß | Am neuen Ort: antippen, nur das WLAN eingeben, fertig
+96: Hilfe: das ? oben in der App | Kurzanleitung zum Ausdrucken mit QR-Code | Anleitung für die Familie im Repo (Deutsch / Englisch)

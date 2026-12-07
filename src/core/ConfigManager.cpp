@@ -34,6 +34,10 @@ char screen_windows[CFG_SCREEN_WINDOWS_MAX];
 bool sleep_on = true;  // build 93: on by default (power::sleepScreenDefault)
 char screen_names[4][CFG_SCREEN_NAME_MAX];
 bool picture_on = true;
+uint8_t profile_active = 0;
+bool gift_pending = false;
+char gift_msg[CFG_GIFT_MSG_MAX] = "";
+uint32_t profile_sig = 0;
 uint8_t printer_idle = 0;
 // Data sources
 char device_timezone[CFG_TIMEZONE_MAX];
@@ -110,6 +114,7 @@ const TextSetting TEXT_SETTINGS[] = {
     {"scr_nm1", screen_names[1], sizeof(screen_names[1])},
     {"scr_nm2", screen_names[2], sizeof(screen_names[2])},
     {"scr_nm3", screen_names[3], sizeof(screen_names[3])},
+    {"gift_msg", gift_msg, sizeof(gift_msg)},  // stage 9
 };
 static_assert(ICS_MAX_FEEDS == 3, "one TEXT_SETTINGS entry per calendar link");
 
@@ -135,6 +140,9 @@ void configLoad() {
   if (screen_count < 1 || screen_count > screens::MAX_SCREENS) screen_count = 1;
   sleep_on = preferences.getBool("sleep_on", power::sleepScreenDefault(wifi_ssid[0] != '\0'));
   picture_on = preferences.getBool("pic_on", true);
+  profile_active = preferences.getUChar("prof", 0);  // stage 9
+  profile_sig = preferences.getUInt("prof_sig", 0);
+  gift_pending = preferences.getBool("gift", false);
   const uint8_t every = preferences.getUChar("ics_every", 0);  // 2 bits per link
   for (int i = 0; i < ICS_MAX_FEEDS; i++) {
     ics_every[i] = (every >> (2 * i)) & 3;
@@ -240,6 +248,9 @@ void configSave() {
   preferences.putUChar("scr_n", screen_count);
   preferences.putBool("sleep_on", sleep_on);
   preferences.putBool("pic_on", picture_on);
+  preferences.putUChar("prof", profile_active);
+  preferences.putUInt("prof_sig", profile_sig);
+  preferences.putBool("gift", gift_pending);
   for (int i = 0; i < 4; i++) preferences.putUShort(INTERVAL_KEYS[i], data_interval[i]);
   preferences.putUChar("ics_mon", ics_month_mask);
   preferences.putBool("cal_bday", cal_birthdays);
