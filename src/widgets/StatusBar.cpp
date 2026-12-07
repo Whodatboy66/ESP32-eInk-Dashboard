@@ -197,6 +197,19 @@ void drawStatus(LayoutItem* item) {
     leftX += getSparseStringWidth(&epaperFont, powerNote) + 12;
   }
 
+  // Stage 10: "Morgen: Gelbe Tonne" from 18:00 the day before a pickup, where it fits.
+  char waste[96];
+  wasteNoteNow(waste, sizeof(waste));
+  wasteNoteShown = textHash(waste);
+  if (waste[0]) {
+    char shown[104];
+    snprintf(shown, sizeof(shown), "\xC2\xB7 %s", waste);  // "· Morgen: …", like a holiday's name
+    if (leftX + getSparseStringWidth(&epaperFont, shown) < versionX - 8) {
+      drawSparseString(&epaperFont, leftX, item->PosY + 16, shown, GxEPD_BLACK);
+      leftX += getSparseStringWidth(&epaperFont, shown) + 12;
+    }
+  }
+
   drawProblems(leftX, item->PosY + 16, versionX - 8);
   drawRightIcons(item, pct, pctW, voltage, bars);
 }

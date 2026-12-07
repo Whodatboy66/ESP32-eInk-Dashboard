@@ -39,7 +39,7 @@ void logClear();
 
 // Battery history (one line "unix,millivolts,usb" per hour, last 7 days in /battery.csv).
 // Call on every wake: samples only when an hour has passed (needs the clock).
-// The battery once an hour (unix, mV, USB, the clock interval) into /battery.csv.
-void batteryHistorySample(int clockStepMin);
+// The battery once an hour (unix, mV, USB, the clock interval, the quiet minutes per day) into /battery.csv.
+void batteryHistorySample(int clockStepMin, int quietMin);
 // The battery use measured from that history (stage 8, BatteryRate.h).
 battrate::Rate batteryMeasuredRate();

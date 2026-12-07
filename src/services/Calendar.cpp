@@ -14,6 +14,7 @@
 #include "IcsParser.h"
 #include "IcsRules.h"
 #include "SchoolHolidays.h"
+#include "Waste.h"
 #include "SecureClient.h"
 #include "../core/AppState.h"
 #include "../core/Problems.h"
@@ -477,6 +478,31 @@ bool fetchSchoolHolidays(const char* url, const char* tz, school::SchoolList& ou
     });
   });
   DBGF("[ICS] school holidays: %s, %d ranges", ok ? "read" : "failed", out.count);
+  return ok;
+}
+
+// Stage 10: the town's pickup calendar: the next pickups from today (the waste box). An abfall.io
+// link's period is moved to today until a year from today first (Waste.h).
+bool fetchWaste(const char* link, const char* tz, waste::List& out) {
+  struct tm nowTm;
+  if (!setLocalZone(tz, nowTm)) return false;
+  out = waste::List();
+  static char url[CFG_ICS_URL_MAX];  // the rewrite keeps the length; static: off the loop task's stack
+  waste::withPeriod(link, nowTm.tm_year + 1900, nowTm.tm_mon + 1, nowTm.tm_mday, url, sizeof(url));
+  const long today = personal::dayNumber(personal::Date{nowTm.tm_year + 1900, nowTm.tm_mon + 1, nowTm.tm_mday});
+  const time_t from = localDay(nowTm, 0), to = localDay(nowTm, 60);
+  bool ok = readEvents(url, [&](const ics::Event& ev) {
+    ics::expand(ev, from, to, [&](time_t s) {
+      struct tm a;
+      localtime_r(&s, &a);
+      char name[waste::TITLE_MAX];
+      personal::copyChars(name, sizeof(name), ev.summary, waste::TITLE_MAX - 1);
+      personal::filterText(name, screenFontHas, false);
+      waste::add(out, personal::dayNumber(personal::Date{a.tm_year + 1900, a.tm_mon + 1, a.tm_mday}), name, today);
+      return true;
+    });
+  });
+  DBGF("[ICS] waste calendar: %s, %d pickups", ok ? "read" : "failed", out.count);
   return ok;
 }
 

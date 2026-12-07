@@ -247,7 +247,7 @@ void handleState() {
     if (quiet) dev["batteryAt"] = (long)qat;
     else dev["batteryAt"] = nullptr;
   }
-  dev["usb"] = false;  // no USB detection yet (stage 6)
+  dev["usb"] = usbPowered();  // a computer's USB (a charger isn't seen); stage 10: was always false
   JsonObject wifi = dev["wifi"].to<JsonObject>();
   wifi["ssid"] = wifi_ssid;
   wifi["connected"] = setupOnline();
@@ -291,6 +291,7 @@ void handleState() {
   JsonArray ics = s["ics"].to<JsonArray>();
   for (int i = 0; i < ICS_MAX_FEEDS; i++) secretLink(ics.add<JsonObject>(), ics_urls[i]);
   secretLink(s["bday_url"].to<JsonObject>(), bday_url);
+  secretLink(s["waste_url"].to<JsonObject>(), waste_url);  // stage 10: the town's pickup calendar
   // Stage 7: holidays, school holidays (a public link, not a secret), month marks, calendar birthdays.
   s["holiday_state"] = holiday_state;
   s["holidays_on"] = holidays_on;
@@ -459,7 +460,9 @@ void handleState() {
   // Stage 8 (C5): scaled by the use the device measured itself (BatteryRate.h), when there is one.
   const battrate::Rate measured = batteryMeasuredRate();
   const int measuredAt = measured.interval ? measured.interval : clock_interval;
-  const double factor = battrate::calibration(measured, power::estimateDays(measuredAt, qh, battery_mah));
+  // Stage 10: the model at the measured stretch's quiet hours (older history: today's setting).
+  const double measuredQh = measured.quietMin >= 0 ? measured.quietMin / 60.0 : qh;
+  const double factor = battrate::calibration(measured, power::estimateDays(measuredAt, measuredQh, battery_mah));
   if (measured.valid) {
     char note[120];
     char pct[16];
@@ -666,6 +669,13 @@ void handleSettings() {
   if (bop == SecretOp::Clear) bday[0] = '\0';
   else if (bop == SecretOp::Set && !validateIcsUrl(o["bday_url"].as<const char*>(), bday, sizeof(bday)))
     fail("bday_url", tr(S::ErrLink));
+  // Stage 10: the town's pickup calendar, a secret like the calendar links.
+  char wasteLink[CFG_ICS_URL_MAX];
+  copyStr(wasteLink, sizeof(wasteLink), waste_url);
+  SecretOp wop = secretOp(o["waste_url"]);
+  if (wop == SecretOp::Clear) wasteLink[0] = '\0';
+  else if (wop == SecretOp::Set && !validateIcsUrl(o["waste_url"].as<const char*>(), wasteLink, sizeof(wasteLink)))
+    fail("waste_url", tr(S::ErrLink));
 
   // Stage 7: holidays and school holidays.
   char hState[sizeof(holiday_state)], sUrl[CFG_ICS_URL_MAX];
@@ -810,6 +820,7 @@ void handleSettings() {
   copyStr(stock_symbols, sizeof(stock_symbols), stocks);
   for (int i = 0; i < ICS_MAX_FEEDS; i++) copyStr(ics_urls[i], sizeof(ics_urls[i]), ics[i]);
   copyStr(bday_url, sizeof(bday_url), bday);
+  copyStr(waste_url, sizeof(waste_url), wasteLink);
   copyStr(holiday_state, sizeof(holiday_state), hState);
   copyStr(school_url, sizeof(school_url), sUrl);
   ics_month_mask = monthMask;
@@ -1059,6 +1070,7 @@ void handleCheckCalendar() {
   JsonDocument in;
   if (!readJson(in)) return;
   char url[CFG_ICS_URL_MAX];
+  const bool wasteLink = in["waste"] | false;  // stage 10: the pickup calendar (typed or saved)
   if (in["index"].is<int>()) {
     int i = in["index"];
     if (i < 0 || i >= ICS_MAX_FEEDS || !ics_urls[i][0]) {
@@ -1072,6 +1084,12 @@ void handleCheckCalendar() {
       return;
     }
     copyStr(url, sizeof(url), bday_url);
+  } else if (wasteLink && !in["url"].is<const char*>()) {  // stage 10: the saved pickup calendar
+    if (!waste_url[0]) {
+      sendError(400, tr(S::ApiNoSavedLink));
+      return;
+    }
+    copyStr(url, sizeof(url), waste_url);
   } else if (!validateIcsUrl(in["url"] | "", url, sizeof(url)) || !url[0]) {
     sendError(400, tr(S::ErrLink));
     return;
@@ -1080,8 +1098,14 @@ void handleCheckCalendar() {
     sendOffline();
     return;
   }
+  // Stage 10: the waste link's abfall.io period moved to today, as the waste box reads it. Static: the
+  // check runs a TLS download on the web server's 8 KB stack (one request at a time).
+  static char checked[CFG_ICS_URL_MAX];
+  const personal::Date today = localToday();
+  if (wasteLink && today.valid()) waste::withPeriod(url, today.y, today.m, today.d, checked, sizeof(checked));
+  else copyStr(checked, sizeof(checked), url);
   char err[96] = "";
-  int events = checkIcsLink(url, err, sizeof(err));
+  int events = checkIcsLink(checked, err, sizeof(err));
   JsonDocument out;
   out["ok"] = events >= 0;
   if (events >= 0) out["events"] = events;
@@ -1130,6 +1154,21 @@ void sendFile(const char* path, const char* emptyJson) {
 
 void handleGetTasks() {
   if (allow()) sendFile(USER_TASKS_FILE, "{\"tasks\":[]}");
+}
+void handleGetCountdowns() {  // stage 10
+  if (allow()) sendFile(USER_COUNTDOWN_FILE, "{\"countdowns\":[]}");
+}
+void handlePutCountdowns() {
+  if (!allow()) return;
+  String bodyStr;
+  if (!readBody(bodyStr)) return;
+  personal::CountdownList list;  // three short entries: small enough for the stack
+  char err[96];
+  if (!personal::parseCountdowns(bodyStr.c_str(), bodyStr.length(), list, err, sizeof(err), screenFontHas, ui_lang))
+    return sendError(400, err);
+  if (!saveUserCountdowns(list)) return sendError(500, tr(S::ApiCountdownsNotSaved));
+  sendOk();
+  setupScheduleDashboard();
 }
 void handleGetNote() {
   if (allow()) sendFile(USER_NOTE_FILE, "{\"note\":\"\"}");
@@ -1324,12 +1363,11 @@ void handleDiagnostics() {
     Service s;
     const char* key;
     S name;
-    WidgetId widget;
   };
-  const Svc svcs[] = {{Service::Weather, "weather", S::ProbWeather, WidgetId::Weather},
-                      {Service::Stocks, "stocks", S::ProbStocks, WidgetId::Stocks},
-                      {Service::Calendar, "calendar", S::ProbCalendar, WidgetId::Agenda},
-                      {Service::Tracking, "tracking", S::SvcParcels, WidgetId::Tracking}};
+  const Svc svcs[] = {{Service::Weather, "weather", S::ProbWeather},
+                      {Service::Stocks, "stocks", S::ProbStocks},
+                      {Service::Calendar, "calendar", S::ProbCalendar},
+                      {Service::Tracking, "tracking", S::SvcParcels}};
   JsonArray services = doc["services"].to<JsonArray>();
   for (const Svc& v : svcs) {
     const ServiceState& st = serviceStates[(int)v.s];
@@ -1339,7 +1377,8 @@ void handleDiagnostics() {
     o["lastOk"] = (long)st.lastOk;
     o["failures"] = st.failures;
     o["retryAt"] = st.failures ? (long)st.retryAt : 0;
-    o["stale"] = isStale(st, now, (time_t)widgetInfo(v.widget).refresh * 60);
+    // Stage 10: the data type's own interval, as the screen's "old" badge (Dashboard.cpp drawStaleMark).
+    o["stale"] = isStale(st, now, (time_t)data_interval[(int)v.s] * 60);
   }
   JsonArray probs = doc["problems"].to<JsonArray>();
   for (const ProblemText& p : PROBLEM_TEXTS)
@@ -1407,7 +1446,7 @@ void handleUpdate() {
 
 // ---------- profiles (stage 9 part A) ----------
 // The list for the app: built-in and own profiles, the active one, whether its look changed since.
-void sendProfiles(const profiles::OwnList& own) {
+void sendProfiles(const profiles::OwnList& own, bool full = false) {
   JsonDocument doc;
   doc["ok"] = true;
   doc["active"] = profile_active;
@@ -1424,7 +1463,9 @@ void sendProfiles(const profiles::OwnList& own) {
     JsonObject o = mine.add<JsonObject>();
     o["id"] = profiles::ownId(i);
     o["name"] = own.p[i].name;
+    if (full) profiles::writeLook(o["look"].to<JsonObject>(), own.p[i].look);  // stage 10: the export
   }
+  if (full) profiles::writeLook(doc["look"].to<JsonObject>(), currentLook());
   sendJson(200, doc);
 }
 
@@ -1441,7 +1482,7 @@ void handleGetProfiles() {
   std::unique_ptr<profiles::OwnList> own(new (std::nothrow) profiles::OwnList());
   if (!own) return sendError(500, tr(S::ErrProfileFile));
   loadOwnProfiles(*own);
-  sendProfiles(*own);
+  sendProfiles(*own, srv->hasArg("full"));
 }
 
 // {"action": "apply" | "save" | "add" | "rename" | "delete", "id", "name"} (SETUP_API.md).
@@ -1470,6 +1511,29 @@ void handlePostProfiles() {
     configSave();
     setupScheduleDashboard();  // the screen shows the new look right away; the app stays connected
     sendProfiles(own);
+    return;
+  }
+  if (!strcmp(action, "import")) {  // stage 10: the own profiles and the look of an exported file
+    profiles::OwnList& fresh = own;  // replaced as a whole (the old list is no longer needed)
+    fresh = profiles::OwnList();
+    for (JsonObjectConst o : in["own"].as<JsonArrayConst>()) {
+      if (fresh.count >= profiles::MAX_OWN) break;
+      profiles::Own& p = fresh.p[fresh.count++];
+      profiles::copyText(p.name, sizeof(p.name), o["name"]);
+      profiles::readLook(o["look"], p.look);
+      if (!profiles::validName(p.name, screenFontHas) || !profiles::validLook(p.look))
+        return sendProfileError("own", S::ErrImportLook);
+    }
+    std::unique_ptr<profiles::Look> look(new (std::nothrow) profiles::Look());
+    if (!look) return sendError(503, tr(S::ApiNoMemory));
+    profiles::readLook(in["look"], *look);
+    if (!profiles::validLook(*look)) return sendProfileError("look", S::ErrImportLook);
+    if (!saveOwnProfiles(fresh)) return sendError(500, tr(S::ErrProfileFile));
+    applyLook(*look);
+    profile_active = 0;  // the imported look stands on its own
+    configSave();
+    setupScheduleDashboard();
+    sendProfiles(fresh);
     return;
   }
   if (!listOk) return sendError(500, tr(S::ErrProfileFile));
@@ -1586,6 +1650,8 @@ void registerApiRoutes(WebServer& server) {
   server.on("/api/notes", HTTP_PUT, handlePutNote);
   server.on("/api/birthdays", HTTP_GET, handleGetBirthdays);
   server.on("/api/birthdays", HTTP_PUT, handlePutBirthdays);
+  server.on("/api/countdowns", HTTP_GET, handleGetCountdowns);
+  server.on("/api/countdowns", HTTP_PUT, handlePutCountdowns);
   server.on("/api/login", HTTP_POST, handleLogin);
   server.on("/api/update", HTTP_POST, handleUpdate);
   server.on("/api/factory-reset", HTTP_POST, handleFactoryReset);

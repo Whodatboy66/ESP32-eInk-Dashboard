@@ -32,3 +32,10 @@ constexpr uint32_t MDI_EQUAL = 0xF01FC;
 constexpr uint32_t MDI_PACKAGE = 0xF053E;
 constexpr uint32_t MDI_TRUCK = 0xF0788;
 constexpr uint32_t MDI_PACKAGE_DELIVERED = 0xF1B52;
+// Waste collection (stage 10)
+constexpr uint32_t MDI_BIN = 0xF0A79;          // trash-can: Restmüll
+constexpr uint32_t MDI_BIN_OUTLINE = 0xF0A7A;  // trash-can-outline: another pickup (Sperrmüll, …)
+constexpr uint32_t MDI_LEAF = 0xF032A;         // Bio
+constexpr uint32_t MDI_NEWSPAPER = 0xF0395;    // Papier
+constexpr uint32_t MDI_RECYCLE = 0xF139D;      // recycle-variant: Gelbe Tonne / Wertstoffe
+constexpr uint32_t MDI_BOTTLE = 0xF1310;       // Glas

@@ -27,6 +27,9 @@ const WidgetInfo WIDGETS[layouts::WIDGET_COUNT] = {
     {WidgetId::Tasks, layouts::WIDGET_KEYS[8], S::WTasks, box::TASKS, 1440, S::HintTasks},
     {WidgetId::Notes, layouts::WIDGET_KEYS[9], S::WNote, box::NOTE, 1440, S::HintNote},
     {WidgetId::Birthdays, layouts::WIDGET_KEYS[10], S::WBirthdays, box::BIRTHDAYS, 1440, S::HintBirthdays},
+    // Stage 10: the town's pickups (read once a day) and the countdowns (local data).
+    {WidgetId::Waste, layouts::WIDGET_KEYS[11], S::WWaste, box::WASTE, 1440, S::HintWaste},
+    {WidgetId::Countdown, layouts::WIDGET_KEYS[12], S::WCountdown, box::COUNTDOWN, 1440, S::HintCountdown},
 };
 }  // namespace
 
@@ -45,6 +48,8 @@ uint16_t configuredWidgets() {
   if (user_content & USER_HAS_TASKS) m |= layouts::widgetBit(WidgetId::Tasks);
   if (user_content & USER_HAS_NOTE) m |= layouts::widgetBit(WidgetId::Notes);
   if ((user_content & USER_HAS_BIRTHDAYS) || bday_url[0]) m |= layouts::widgetBit(WidgetId::Birthdays);
+  if (waste_url[0]) m |= layouts::widgetBit(WidgetId::Waste);
+  if (user_content & USER_HAS_COUNTDOWNS) m |= layouts::widgetBit(WidgetId::Countdown);
   return m;
 }
 

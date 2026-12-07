@@ -161,14 +161,17 @@ handed out. Every stage ends with a `FW_BUILD` bump, a line in [CHANGELOG.md](..
 on the device is decided in [DEVICE_TESTS.md](DEVICE_TESTS.md): each stage names its test block
 ("Confirmed by"), and the results are recorded there, not here.
 
-**Where we are (2026-12-04, build 92):** stages 0-5, stage 6 part 1 (clock interval, night quiet
+**Where we are (2026-12-07, build 96):** stages 0-5, stage 6 part 1 (clock interval, night quiet
 hours, battery saver), German / English ([plans/LOOK_AND_LANGUAGE.md](plans/LOOK_AND_LANGUAGE.md)
 part 1), stage 7 (new look, holidays, school holidays, calendar birthdays,
 [plans/STAGE7_NEW_LOOK.md](plans/STAGE7_NEW_LOOK.md)), stage 7b (own code base, build 80,
-[plans/STAGE7B_OWN_CODE.md](plans/STAGE7B_OWN_CODE.md)) and stage 8 (data store, printer box, several
-screens, sleep screen, picture of the day, builds 87-91) are implemented; build 92 is a tidy-up
-([plans/TIDY_UP_92.md](plans/TIDY_UP_92.md)). Releases: build 70 (stable), every build since 78 as a
-beta on push.
+[plans/STAGE7B_OWN_CODE.md](plans/STAGE7B_OWN_CODE.md)), stage 8 (data store, printer box, several
+screens, sleep screen, picture of the day, builds 87-91, **confirmed on the device**), the tidy-up
+(build 92, [plans/TIDY_UP_92.md](plans/TIDY_UP_92.md)) and stage 9 (profiles, gift mode, help, guide,
+quick-start card, builds 94-96, [plans/STAGE9_PROFILES_GIFT_HELP.md](plans/STAGE9_PROFILES_GIFT_HELP.md))
+are implemented. Releases: build 70 (stable), every build since 78 as a beta on push.
+**Order from here (owner, 2026-12-07):** finish every remaining feature in one stage (10), so that one
+thorough device test covers the final set (stage 11); no feature spread over several stages.
 Next: **the gift edition** (stages 7-11, planned 2026-11-23 for the Christmas handover, design:
 [plans/GIFT_EDITION.md](plans/GIFT_EDITION.md)): new look, several screens, profiles, gift mode, help,
 extras. The current build is already deliverable; these stages are improvements, each coming to the
@@ -355,41 +358,78 @@ Implementation plan: [plans/STAGE8_DATA_AND_SCREENS.md](plans/STAGE8_DATA_AND_SC
 
 **Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) block 10.
 
-### Stage 9: Profiles, gift mode, help (week 3, until 2026-12-14)
-- [ ] Profiles: ready-made (Familienplaner, Persönlicher Planer, Schreibtischuhr, Technik, Klassisch;
+### Stage 9: Profiles, gift mode, help (builds 94-96, 2026-12-07)
+Implementation plan: [plans/STAGE9_PROFILES_GIFT_HELP.md](plans/STAGE9_PROFILES_GIFT_HELP.md) (three parts).
+
+- [x] Profiles: ready-made (Familienplaner, Persönlicher Planer, Schreibtischuhr, Technik, Klassisch;
   the former "example profiles") and up to 5 own with a name; one tap switches; a profile is the look
-  (screens, boxes), power settings stay device-wide
-- [ ] Gift mode "Neu einrichten" in the reset section: gift screen without power, welcome screen with
-  QR, app opens on the WLAN step
-- [ ] Short help behind a "?" on every tab of the app; the full guide as pages in the repo (linked)
-- [ ] Printable quick-start card with the device's own hotspot QR code
+  (screens, boxes), power settings stay device-wide (build 94)
+- [x] Gift mode "Neu einrichten" in the reset section: gift screen without power, welcome screen with
+  QR, app opens on the WLAN step (build 95)
+- [x] Short help behind a "?" on every tab of the app; the full guide as pages in the repo (linked) (build 96)
+- [x] Printable quick-start card with the device's own hotspot QR code (build 96)
 
-**Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) block 11.
+**Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) block 11 (in the test session of stage 11).
 
-### Stage 10: Export / import, extras, polish (week 4, until 2026-12-18)
-- [ ] Export / import (JSON, no secrets; parts chosen on import)
-- [ ] Waste collection box (town calendar link, icons, "Morgen: Gelbe Tonne" the evening before)
-- [ ] Countdown box (up to 3 entries)
-- [ ] **Estimates from measured values** (moved from stage 6): the cost model in `src/core/PowerPlan.h`
-  from the numbers of [DEVICE_TESTS.md](DEVICE_TESTS.md) block 8. First numbers (2026-11-20): 3 % in
-  13 hours, about 2-4 weeks per charge with every minute. The device measures itself since build 89
-  (stage 8, no USB meter needed): Diagnostics shows "gemessen: x % pro Tag ≈ y Tage" next to the
-  estimate; left here is the cost model itself
-- [ ] Experiment: setup app reachable on a charger (inferred from the battery voltage), beta first;
-  to stable when reliable, otherwise to Later
-- [ ] Robustness points found so far
+### Stage 10: Complete the features (build 97, 2026-12-07)
+Implementation plan: [plans/STAGE10_COMPLETE.md](plans/STAGE10_COMPLETE.md).
+Regrouped 2026-12-07 (owner: "don't spread features over five stages"): everything still to build,
+each topic finished in one place, in an order where nothing built later reworks something before it.
 
-**Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) blocks 8 and 12.
+**0. Room in the setup app first** (58.4 of 61.4 KB gzipped after stage 9: the new boxes' fields and
+export / import don't fit otherwise)
+- [x] Rarely used parts (help, quick-start card, export / import) as a second file the app loads on
+  demand (GIFT_EDITION.md "App bundle"); the main bundle shrinks, CI checks both
 
-### Stage 11: Release and handover (spec §16, §17, Phase 7; until about 2026-12-21)
+**A. Power, finished** (stage 6 settings and stage 8 measurement come together here)
+- [x] The cost model in `src/core/PowerPlan.h` from the device's measurement (DEVICE_TESTS block 8:
+  0.8 % per day ≈ 131 days with every minute, 2026-12-04), so the estimates no longer need the
+  measured factor to be right
+- [x] The measured stretch remembers whether the quiet hours were on (the calibration compares like
+  with like)
+
+**B. Consistency fixes** (found in the tidy-up and the device tests; small, visible)
+- [x] No "-0°" in Classic's weather row and on the sleep screen (the grid designs already round right)
+- [x] The app's "old data" flag (Diagnostics) uses the same per-data intervals as the screen's badge
+- [x] `device.usb` in `/api/state` from `usbPowered()` (always false today)
+- [x] The app's privacy-screen text no longer says "(later: the picture of the day)"
+- Kept as they are (owner, 2026-12-07): the compact printer box's row height, agenda times in 24 h,
+  the text of the "too many screens" error
+
+**C. New boxes** (before export, so its format covers them; ready-made profiles and help get them)
+- [x] Waste collection box (town calendar link, icons, "Morgen: Gelbe Tonne" the evening before). The
+  owner's town uses abfall.io (2026-12-07): its export link carries the year (`timeperiod=YYYYMMDD-
+  YYYYMMDD`); the box replaces that part with "today until a year from today" on every download, so
+  the link never goes stale. Names in abfall.io's words too (Restabfall, Bioabfall, Altpapier, Gelber
+  Sack / Wertstoffe, Glas; others a plain bin). The link is a secret like the calendar links (never in
+  an export or the log)
+- [x] Countdown box (up to 3 entries)
+
+**D. Export / import** (last: it writes everything the stages before created)
+- [x] Export / import (JSON, no secrets; parts chosen on import): profiles, device-wide settings,
+  tasks, note, birthdays, countdowns
+
+**E. Docs follow** (once, after A-D)
+- [x] The help, `docs/ANLEITUNG.md` / `docs/GUIDE.md`, the user guide and SETUP_API with the new boxes
+  and export
+
+**Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) blocks 8 and 12 (in the test session of stage 11).
+
+### Stage 11: Test session, release and handover (spec §16, §17, Phase 7; until about 2026-12-21)
+- [ ] **One thorough device test** of the final feature set: DEVICE_TESTS blocks 11 and 12, the open
+  items of earlier blocks (OTA hang / restore / night install, battery saver, critical battery,
+  printer off, router off), then block 13 (release validation); fixes only, each as a beta
 - [ ] Feature freeze (about 2026-12-18), release candidate to stable
-- [ ] Docs: README, wiring + TTP223, battery requirements, setup guide, user guide, update guide, recovery guide, architecture, "how to add a widget"
+- [ ] Docs: README, wiring + TTP223, battery requirements, setup guide, user guide, update guide, recovery guide, architecture, "how to add a widget"; the stage plans folded into one history
 - [ ] Validation report: implemented / deferred / tests run / hardware tests done / limits / memory / open security points
 - [ ] The four devices flashed from stable, prepared, "Neu einrichten" with a greeting, cards printed
 
 **Confirmed by:** [DEVICE_TESTS.md](DEVICE_TESTS.md) block 13 (release validation and the release gate).
 
 ### Later (not part of the initial release, spec §10.3, §11)
+- Experiment: setup app reachable on a charger (inferred from the battery voltage): moved here from
+  stage 10 (2026-12-07): a guess from the voltage needs weeks of trying on the owner's device, too
+  late and too risky for the handover
 - Optional integration service (Python/FastAPI) for Proxmox, NAS, home lab, MQTT, Home Assistant; the ESP32 fetches a lightweight summary
 - Remote device management (device list, versions, battery, channels, messages to a device) with per-device credentials, outbound connections only
 - Further widgets: habits, shopping list sync, energy, network monitoring, robotics telemetry

@@ -14,7 +14,7 @@ const long T0 = 1795000000;
 
 std::vector<Sample> discharge(int hours, int mvFrom, int mvTo, int interval = 1) {
   std::vector<Sample> s;
-  for (int h = 0; h <= hours; h++) s.push_back(Sample{T0 + h * 3600L, mvFrom + (mvTo - mvFrom) * h / hours, false, interval});
+  for (int h = 0; h <= hours; h++) s.push_back(Sample{T0 + h * 3600L, mvFrom + (mvTo - mvFrom) * h / hours, false, interval, -1});
   return s;
 }
 
@@ -91,6 +91,22 @@ void test_parse_line() {
   CHECK(battrate::parseLine("1795000000,3987,0,5", s) && s.mv == 3987 && !s.usb && s.interval == 5);
   CHECK(battrate::parseLine("1795000000,3987,1", s) && s.usb && s.interval == 0);  // older lines
   CHECK(!battrate::parseLine("garbage", s));
+  // Stage 10: the quiet hours per day (minutes) as a fifth column; older lines: unknown (-1).
+  CHECK(battrate::parseLine("1795000000,3987,0,5,420", s) && s.interval == 5 && s.quietMin == 420);
+  CHECK(battrate::parseLine("1795000000,3987,0,5", s) && s.quietMin == -1);
+}
+
+// Stage 10: a change of the quiet hours ends the stretch (the use differs), as a clock change does;
+// the rate carries the stretch's quiet hours for the calibration.
+void test_quiet_hours() {
+  auto s = discharge(52, 4050, 3900);
+  for (size_t i = 0; i < s.size(); i++) s[i].quietMin = i < 20 ? 0 : 420;
+  battrate::Rate r = battrate::measureRate(s.data(), (int)s.size());
+  CHECK(r.valid && r.quietMin == 420);
+  CHECK(r.hours < 33.0f);  // only from the change on
+  for (auto& x : s) x.quietMin = -1;  // old lines: no break, unknown
+  r = battrate::measureRate(s.data(), (int)s.size());
+  CHECK(r.valid && r.quietMin == -1 && r.hours > 51.0f);
 }
 
 }  // namespace
@@ -101,5 +117,6 @@ int main() {
   test_noise_and_flat();
   test_calibration();
   test_parse_line();
+  test_quiet_hours();
   return finish("battery rate");
 }

@@ -6,6 +6,7 @@
 #include <time.h>
 
 #include "../services/ServiceData.h"
+#include "../services/Waste.h"
 
 static_assert(DATA_TITLE_MAX == CFG_CAL_TITLE_MAX, "calendar titles: one size everywhere");
 
@@ -14,7 +15,7 @@ constexpr int MAXLAYOUTS = 15;
 // The widgets' layout ids (Registry.cpp: WidgetInfo::layoutId), one bit each.
 namespace box {
 constexpr uint16_t CLOCK = 1, AGENDA = 2, STOCKS = 4, WEATHER = 8, TRACKING = 16, PRINTER = 64, STATUS = 128,
-                   MONTH = 256, TASKS = 512, NOTE = 1024, BIRTHDAYS = 2048;
+                   MONTH = 256, TASKS = 512, NOTE = 1024, BIRTHDAYS = 2048, WASTE = 4096, COUNTDOWN = 8192;
 }
 
 // Where a widget draws on the screen.
@@ -41,6 +42,7 @@ extern StockItem stocks[MAX_STOCKS];
 extern int stockCount;
 extern CalEvents cal;                       // RTC memory
 extern TrackingItem tracking[MAX_TRACKING];  // RTC memory
+extern waste::List wasteList;                // stage 10: the next pickups (RTC memory)
 extern int trackingCount;                    // RTC memory
 extern WeatherData weather;
 extern LiveFlight liveFlight;                // RTC memory
@@ -57,6 +59,9 @@ void gCalWidget(LayoutItem*);  // "Heute und morgen"
 void stockWidget(LayoutItem*);
 void weatherWidget(LayoutItem*);
 void trackingWidget(LayoutItem*);
+void wasteWidget(LayoutItem*);  // stage 10
+// Stage 10: "Morgen: Gelbe Tonne" for the status bar from 18:00 the day before a pickup, else "".
+void wasteNoteNow(char* out, size_t cap);
 void makerWorldWidget(LayoutItem*);
 void saveMakerWorld();
 void loadMakerWorld();

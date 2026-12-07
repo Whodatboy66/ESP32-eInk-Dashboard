@@ -5,6 +5,7 @@
 
 #include "src/personal/UserStore.h"
 #include "src/ui/SparseFont.h"
+#include "src/core/CivilDate.h"
 
 int renderSample = 0;
 
@@ -77,6 +78,26 @@ const personal::BirthdayList& userCalBirthdays() {
   }
   return cal;
 }
+// Stage 10: three countdowns relative to the render day: today, tomorrow, in 17 days.
+const personal::CountdownList& userCountdowns() {
+  static personal::CountdownList l;
+  static bool once = false;
+  if (!once && renderSample != 1) {
+    once = true;
+    const long today = personal::dayNumber(localToday());
+    const char* names[3] = {"Nikolaus", "Omas 80.", "Urlaub"};
+    const int in[3] = {0, 1, 17};
+    for (int i = 0; i < 3; i++) {
+      int y, m, d;
+      civil::civilFromDays(today + in[i], y, m, d);
+      snprintf(l.items[i].name, sizeof(l.items[i].name), "%s", names[i]);
+      l.items[i].date = personal::Date{y, m, d};
+      l.count++;
+    }
+  }
+  return l;
+}
+bool saveUserCountdowns(const personal::CountdownList&) { return true; }
 bool saveUserTasks(const personal::TaskList&) { return true; }
 bool saveUserNote(const char*) { return true; }
 bool saveUserBirthdays(const personal::BirthdayList&) { return true; }

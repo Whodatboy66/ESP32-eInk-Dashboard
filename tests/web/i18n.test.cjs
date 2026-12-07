@@ -8,8 +8,12 @@ const path = require('node:path');
 
 const I18N = require('../../web/i18n.js');
 const Layout = require('../../web/layout.js');
-const app = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'app.js'), 'utf8');
-const { de, en } = I18N.dict;
+const extraSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'extra.js'), 'utf8');
+// Stage 10: the app and its on-demand part (extra.js) use the texts of both files.
+const app = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'app.js'), 'utf8') + '\n' + extraSrc;
+const EXTRA_TEXTS = require('../../web/extra.js').texts;
+const de = Object.assign({}, I18N.dict.de, EXTRA_TEXTS.de);
+const en = Object.assign({}, I18N.dict.en, EXTRA_TEXTS.en);
 
 function kind(v) { return Array.isArray(v) ? 'array' : typeof v; }
 function placeholders(v) {
@@ -17,6 +21,12 @@ function placeholders(v) {
   JSON.stringify(v).replace(/\{(\w+)\}/g, (m, k) => { s.add(k); return m; });
   return [...s].sort();
 }
+
+test('extra.js: its texts in both languages, none also in i18n.js', () => {
+  assert.deepStrictEqual(Object.keys(EXTRA_TEXTS.de).sort(), Object.keys(EXTRA_TEXTS.en).sort());
+  assert.ok(Object.keys(EXTRA_TEXTS.en).length > 50);
+  for (const k of Object.keys(EXTRA_TEXTS.en)) assert.ok(!(k in I18N.dict.en), 'in both files: ' + k);
+});
 
 test('German and English have the same keys', () => {
   assert.deepStrictEqual(Object.keys(de).sort(), Object.keys(en).sort());

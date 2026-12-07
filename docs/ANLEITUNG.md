@@ -9,7 +9,7 @@ Die Anzeige ist ein E-Paper-Bildschirm: Das Bild bleibt auch ohne Strom stehen, 
 und braucht kaum Akku. Sie wacht jede Minute kurz auf (einstellbar), zeichnet die Uhr neu und lädt
 ab und zu neue Daten aus dem Internet. Was darauf ist, bestimmt das **Profil**: zum Beispiel Uhr,
 Wetter, Termine, Monatskalender mit Feiertagen und Schulferien, Geburtstage, Aufgaben, eine Notiz,
-Aktien, Pakete und der 3D-Drucker.
+Aktien, Pakete, der 3D-Drucker, die Müllabfuhr und Countdowns („Noch 17 Tage bis Urlaub“).
 
 ## Die Taste
 
@@ -28,8 +28,10 @@ Anzeige ihren eigenen Hotspot „Dashboard-Setup“: QR-Code scannen, die Einric
 
 - **Start:** Vorschau, **Profile** (ein Tipp wechselt das Aussehen), Probleme mit dem, was zu tun ist.
 - **Bildschirm:** das Layout, mehrere Bildschirme, die Uhr, die Nachtruhe.
-- **Daten:** Kalender-Links, Ort fürs Wetter, Aktien, Aufgaben, Notiz, Geburtstage, wie oft geladen wird.
-- **Gerät:** Sprache, Name, WLAN, Zeitzone, Updates, Diagnose, Neu einrichten, Werkseinstellungen.
+- **Daten:** Kalender-Links, Ort fürs Wetter, Aktien, Aufgaben, Notiz, Geburtstage, Abfuhrkalender,
+  Countdowns, wie oft geladen wird.
+- **Gerät:** Sprache, Name, WLAN, Zeitzone, Updates, Diagnose, Sichern und übertragen (Datei mit
+  Profilen, Einstellungen und persönlichen Daten), Kurzanleitung, Neu einrichten, Werkseinstellungen.
 - Das **?** oben rechts zeigt eine kurze Hilfe.
 
 ## Die Statusleiste
@@ -64,6 +66,12 @@ kurz das Dashboard.
 - **… ein ⚠ auf der Anzeige steht:** die App öffnen, der Start-Tab nennt das Problem und die Lösung.
 - **… gar nichts mehr geht:** 2 Sekunden halten (Neustart). Hilft das nicht: Akku kurz ab- und
   wieder anstecken.
+
+## Müllabfuhr
+
+Daten → **Abfuhrkalender**: der iCal-Link der Stadt oder des Abfallbetriebs. Das Feld „Müllabfuhr“ zeigt
+die nächsten Abholungen mit einem Symbol je Tonne; am Abend davor steht „Morgen: Gelbe Tonne“ oben in
+der Statusleiste.
 
 ## Weitergeben
 

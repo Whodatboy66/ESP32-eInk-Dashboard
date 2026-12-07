@@ -17,7 +17,7 @@
     weather_loc: FIRST ? '' : 'Berlin, DE',
     stocks: FIRST ? '' : 'AAPL,NVDA,^IXIC',
     ics: FIRST ? [null, null, null] : ['https://calendar.google.com/calendar/ical/x/basic.ics', null, null],
-    bday_url: FIRST ? null : 'https://calendar.google.com/calendar/ical/birthdays/basic.ics', pkge_key: null, adb_key: null,
+    bday_url: FIRST ? null : 'https://calendar.google.com/calendar/ical/birthdays/basic.ics', pkge_key: null, adb_key: null, waste_url: null,
     mqtt_ip: FIRST ? '' : '192.168.1.50', mqtt_sn: FIRST ? '' : '01S00A123456789', mqtt_pass: FIRST ? null : '12345678',
     mqtt_port: 8883, printer_name: FIRST ? '' : 'X1C', makerworld_uid: '',
     ota_auto: true, ota_beta: false, clock_24h: true,
@@ -27,10 +27,11 @@
     pin_preset: 'esp32c6_default',
     pins: { epd_cs: 1, epd_dc: 8, epd_rst: 14, epd_busy: 7, epd_sck: 23, epd_mosi: 22, display_power: 4, battery: 0, demo_button: 2 }
   };
-  var SECRETS = ['wifi_pass', 'bday_url', 'pkge_key', 'adb_key', 'mqtt_pass'];
+  var SECRETS = ['wifi_pass', 'bday_url', 'waste_url', 'pkge_key', 'adb_key', 'mqtt_pass'];
+  var countdowns = FIRST ? [] : [{ name: 'Urlaub', date: '2026-12-24' }];
   var prof = { active: 1, changed: true, own: [{ id: 11, name: 'Küche' }] };
   function profiles() {
-    return { ok: true, active: prof.active, changed: prof.changed, max: 5, own: prof.own,
+    return { ok: true, active: prof.active, changed: prof.changed, max: 5, look: { tpl: 'planner' }, own: prof.own.map(function (p) { return { id: p.id, name: p.name, look: { tpl: 'planner' } }; }),
       builtin: [[1, 'Familienplaner', 'Family planner'], [2, 'Persönlicher Planer', 'Personal planner'], [3, 'Schreibtischuhr', 'Desk clock'],
         [4, 'Technik', 'Tech'], [5, 'Klassisch', 'Classic']].map(function (b) { return { id: b[0], name: L(b[1], b[2]) }; }) };
   }
@@ -60,21 +61,25 @@
       case 'tasks': return tasks.some(function (t) { return !t.done; });
       case 'notes': return !!note;
       case 'birthdays': return manual.length > 0 || !!settings.bday_url;
+      case 'waste': return !!settings.waste_url;
+      case 'countdown': return countdowns.length > 0;
     }
     return true;
   }
   function hint(k) { return L(HINTS_DE[k], HINTS[k]); }
   var HINTS_DE = { weather: 'Ort im Tab Daten eintragen', agenda: 'Kalender-Link im Tab Daten eintragen', month: 'Kalender-Link im Tab Daten eintragen',
     stocks: 'Aktien im Tab Daten eintragen', tracking: 'Pakete-Schlüssel im Tab Daten eintragen', printer: 'Drucker im Tab Daten eintragen',
-    tasks: 'Aufgaben im Tab Daten eintragen', notes: 'Notiz im Tab Daten schreiben', birthdays: 'Geburtstage im Tab Daten eintragen' };
+    tasks: 'Aufgaben im Tab Daten eintragen', notes: 'Notiz im Tab Daten schreiben', birthdays: 'Geburtstage im Tab Daten eintragen',
+    waste: 'Abfuhrkalender im Tab Daten eintragen', countdown: 'Countdown im Tab Daten eintragen' };
   var NAMES_DE = { clock: 'Uhr', weather: 'Wetter', agenda: 'Termine', month: 'Monatskalender', stocks: 'Aktien', tracking: 'Pakete',
-    printer: '3D-Drucker', tasks: 'Aufgaben', notes: 'Notiz', birthdays: 'Geburtstage' };
+    printer: '3D-Drucker', tasks: 'Aufgaben', notes: 'Notiz', birthdays: 'Geburtstage', waste: 'Müllabfuhr', countdown: 'Countdown' };
   var HINTS = { weather: 'Set a place on the Data tab', agenda: 'Add a calendar link on the Data tab', month: 'Add a calendar link on the Data tab',
     stocks: 'Add stock symbols on the Data tab', tracking: 'Add the parcels key on the Data tab', printer: 'Add the printer on the Data tab',
-    tasks: 'Add tasks on the Data tab', notes: 'Write a note on the Data tab', birthdays: 'Add birthdays on the Data tab' };
+    tasks: 'Add tasks on the Data tab', notes: 'Write a note on the Data tab', birthdays: 'Add birthdays on the Data tab',
+    waste: 'Add the pickup calendar on the Data tab', countdown: 'Add a countdown on the Data tab' };
   var WIDGETS = [['clock', 'Clock', 2, 1], ['weather', 'Weather', 1, 1], ['agenda', 'Agenda', 2, 1], ['month', 'Month calendar', 2, 2],
     ['stocks', 'Stocks', 2, 1], ['tracking', 'Parcels', 2, 1], ['printer', '3D printer', 2, 1], ['tasks', 'Tasks', 2, 1],
-    ['notes', 'Note', 1, 1], ['birthdays', 'Birthdays', 2, 1]];
+    ['notes', 'Note', 1, 1], ['birthdays', 'Birthdays', 2, 1], ['waste', 'Waste collection', 2, 1], ['countdown', 'Countdown', 2, 1]];
 
   function upcoming() {
     var now = new Date(); now.setHours(0, 0, 0, 0);
@@ -108,7 +113,7 @@
   function state() {
     var s = {};
     Object.keys(settings).forEach(function (k) {
-      if (SECRETS.indexOf(k) >= 0) s[k] = secretOut(settings[k], k === 'bday_url');
+      if (SECRETS.indexOf(k) >= 0) s[k] = secretOut(settings[k], k === 'bday_url' || k === 'waste_url');
       else if (k === 'ics') s.ics = settings.ics.map(function (v) { return secretOut(v, true); });
       else s[k] = JSON.parse(JSON.stringify(settings[k]));
     });
@@ -298,6 +303,7 @@
       case 'POST /api/check-calendar':
         if (OFFLINE) return json(200, { ok: false, offline: true });
         if (body.url && /bad/.test(body.url)) return json(200, { ok: false, error: L('Der Link antwortet mit einem Fehler (404). Kopiere ihn noch einmal aus deinem Kalender.', 'The link answered with an error (404). Copy it again from your calendar.') });
+        if (body.waste) return settings.waste_url ? json(200, { ok: true, events: 26 }) : json(200, { ok: false, error: L('Es ist kein Link gespeichert.', 'No link is saved.') });
         if (body.bday) return settings.bday_url ? json(200, { ok: true, events: 23 }) : json(200, { ok: false, error: L('Es ist kein Geburtstags-Link gespeichert.', 'No birthday link is saved.') });
         return json(200, { ok: true, events: body.index !== undefined ? 12 : 7 });
       case 'GET /api/places': {
@@ -350,6 +356,11 @@
       case 'PUT /api/notes':
         if (String(body.note).length > 400) return json(400, { ok: false, error: L('Die Notiz ist länger als 400 Zeichen.', 'The note is longer than 400 characters.') });
         note = body.note;
+        return json(200, { ok: true });
+      case 'GET /api/countdowns': return json(200, { countdowns: countdowns });  // stage 10
+      case 'PUT /api/countdowns':
+        if ((body.countdowns || []).length > 3) return json(400, { ok: false, error: L('Höchstens 3 Countdowns.', 'At most 3 countdowns.') });
+        countdowns = body.countdowns || [];
         return json(200, { ok: true });
       case 'GET /api/birthdays': return json(200, { manual: manual, upcoming: upcoming() });
       case 'PUT /api/birthdays':

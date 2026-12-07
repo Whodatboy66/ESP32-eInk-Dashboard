@@ -54,6 +54,8 @@ void drawFullScreen(const FullScreenParts& p) {
   drawWidget(getLayout(box::TASKS), tasksWidget);
   drawWidget(getLayout(box::NOTE), noteWidget);
   drawWidget(getLayout(box::BIRTHDAYS), birthdaysWidget);
+  drawWidget(getLayout(box::COUNTDOWN), countdownWidget);  // stage 10: local data and the store
+  drawWidget(getLayout(box::WASTE), wasteWidget);
   // Box layouts: a widget without its settings shows what to set up, in its box.
   for (int i = 0; i < missingHintCount; i++) {
     const MissingHint& h = missingHints[i];

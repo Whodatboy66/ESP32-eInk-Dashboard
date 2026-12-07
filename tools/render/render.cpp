@@ -29,6 +29,7 @@
 #include "src/widgets/Clock.h"
 #include "src/widgets/Dashboard.h"
 #include "src/widgets/Registry.h"
+#include "src/personal/UserStore.h"
 #include "src/widgets/SleepScreen.h"
 #include "src/services/Picture.h"
 #include "src/widgets/StatusBar.h"
@@ -52,6 +53,7 @@ char printer_name[CFG_PRINTER_NAME_MAX] = "X1C";
 char pkge_api_key[CFG_PKGE_KEY_MAX] = "key";
 char aerodatabox_key[CFG_ADB_KEY_MAX] = "";
 char bday_url[CFG_ICS_URL_MAX] = "";
+char waste_url[CFG_ICS_URL_MAX] = "";  // stage 10: set by the "waste" variants
 char holiday_state[4] = "BY";
 bool holidays_on = true, school_on = true;
 char school_url[CFG_ICS_URL_MAX] = "";
@@ -63,13 +65,14 @@ uint8_t ics_every[ICS_MAX_FEEDS] = {0, 1, 0};
 bool cal_birthdays = true;
 school::SchoolList schoolHolidays;
 int8_t lastRssi = -60;  // three Wi-Fi bars
-uint8_t user_content = USER_HAS_TASKS | USER_HAS_NOTE | USER_HAS_BIRTHDAYS;
+uint8_t user_content = USER_HAS_TASKS | USER_HAS_NOTE | USER_HAS_BIRTHDAYS | USER_HAS_COUNTDOWNS;
 extern int renderSample;  // tools/render/UserStoreSample.cpp
 char layout_template[CFG_LAYOUT_MAX] = "classic";
 char layout_boxes[CFG_LAYOUT_BOXES_MAX] = "";
 char device_name[CFG_DEVICE_NAME_MAX] = "";
 char powerNote[48] = "";
 uint32_t powerNoteShown = 0;
+uint32_t wasteNoteShown = 0;
 uint16_t widget_show_mask = 0xFFFF;
 bool clock_24h = true;
 i18n::Lang ui_lang = i18n::Lang::De;
@@ -266,6 +269,16 @@ int main(int argc, char** argv) {
   }
   if (argc > 4 && std::string(argv[4]).rfind("12h", 0) == 0) clock_24h = false;
   if (argc > 4 && std::string(argv[4]) == "empty") renderSample = 1;
+  // Stage 10: the waste box's pickups (today, tomorrow two kinds, then more); "waste-evening" at 19:01
+  // with the status bar's "Morgen: …".
+  if (argc > 4 && std::string(argv[4]).rfind("waste", 0) == 0) {
+    if (std::string(argv[4]) == "waste-evening") RENDER_TIME += 9 * 3600 + 20 * 60;
+    snprintf(waste_url, sizeof(waste_url), "https://api.abfall.io/?mode=export&timeperiod=20260101-20261231&type=ics");
+    const long today = personal::dayNumber(localToday());
+    const struct { int in; const char* title; } pickups[] = {{0, "Restabfall"}, {1, "Gelber Sack"}, {1, "Altpapier"},
+                                                           {3, "Bioabfall"}, {9, "Glas"}, {12, "Sperrmüll"}};
+    for (const auto& p : pickups) waste::add(wasteList, today + p.in, p.title, today);
+  }
   if (argc > 4 && std::string(argv[4]) == "jan27") RENDER_TIME = 1799052080;  // Mon 2027-01-04 09:41, stage 7
   if (argc > 4 && std::string(argv[4]).rfind("holiday", 0) == 0) RENDER_TIME = 1799224880;  // Wed 2027-01-06 09:41
   if (argc > 4 && std::string(argv[4]) == "night") {  // the status bar's note at night

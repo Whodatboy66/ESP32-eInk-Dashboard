@@ -65,6 +65,7 @@ RTC_DATA_ATTR static long tasksPurgedDay = 0;  // done tasks older than 30 days:
 // week, after a failure after 6 hours (src/core/FeedSchedule.h).
 RTC_DATA_ATTR static FeedState bdayFeed;
 RTC_DATA_ATTR static FeedState schoolFeed;
+RTC_DATA_ATTR static FeedState wasteFeed;  // stage 10: the town's pickups, once a day, 6 h after a failure
 // Printer (MQTT): failed connections in a row and the time before which it isn't asked again.
 RTC_DATA_ATTR static uint8_t bambuFailures = 0;
 RTC_DATA_ATTR static time_t bambuRetryAfter = 0;  // a changed link is read right away
@@ -105,7 +106,8 @@ struct Wake {
   // The boxes on the screen (nullptr: the widget isn't on this layout).
   LayoutItem *infoClock = nullptr, *infoEvent = nullptr, *infoStocks = nullptr, *infoOpenMeteo = nullptr,
              *infoBambu = nullptr, *infoTracking = nullptr, *infoBattery = nullptr, *infoCalendar = nullptr,
-             *infoTasks = nullptr, *infoNote = nullptr, *infoBirthdays = nullptr;
+             *infoTasks = nullptr, *infoNote = nullptr, *infoBirthdays = nullptr, *infoWaste = nullptr,
+             *infoCountdown = nullptr;
   time_t nowTs = 0;
   int otaTodayKey = 0;
   WakeInputs wake;
@@ -121,6 +123,9 @@ struct Wake {
   char schoolUrl[CFG_ICS_URL_MAX + 96];
   uint32_t schoolHash = 0;
   bool schoolFeedDue = false;
+  uint32_t wasteHash = 0;
+  bool wasteFeedDue = false;
+  bool wasteRedraw = false;
   bool needPicture = false;
   std::unique_ptr<uint8_t[]> pictureBuf;  // the picture of the day: from its download until it is drawn
   picture::Meta pictureMeta;
@@ -207,7 +212,7 @@ static void armButtonWake() {
   if (hasDemoButtonPin()) armButtonWake();
   if (timerUs) esp_sleep_enable_timer_wakeup(timerUs);
   // Diagnostics (setup app): the battery once an hour; this wake's log if it did something.
-  batteryHistorySample(historyStepMin);
+  batteryHistorySample(historyStepMin, (int)(power::quietHours(quiet_on, quiet_from, quiet_to) * 60.0 + 0.5));
   if (keepLog) logKeepThisWake();
   logFlush();
   esp_deep_sleep_start();
@@ -593,10 +598,13 @@ static void planWork(Wake& w) {
   w.infoTasks = getLayout(box::TASKS);
   w.infoNote = getLayout(box::NOTE);
   w.infoBirthdays = getLayout(box::BIRTHDAYS);
+  w.infoWaste = getLayout(box::WASTE);
+  w.infoCountdown = getLayout(box::COUNTDOWN);
   const personal::Date today = localToday();
   w.todayNum = today.valid() ? personal::dayNumber(today) : 0;
   const long todayNum = w.todayNum;
-  w.personalRedraw = todayNum && todayNum != personalDrawnDay && (w.infoTasks || w.infoNote || w.infoBirthdays);
+  w.personalRedraw = todayNum && todayNum != personalDrawnDay &&
+                     (w.infoTasks || w.infoNote || w.infoBirthdays || w.infoWaste || w.infoCountdown);
   if (todayNum && todayNum != tasksPurgedDay) {
     tasksPurgedDay = todayNum;
     purgeOldDoneTasks();  // also when only done tasks are left (they don't set USER_HAS_TASKS)
@@ -619,6 +627,19 @@ static void planWork(Wake& w) {
   w.schoolFeedDue = schoolSet && w.infoCalendar && feedDue(schoolFeed, w.schoolHash, todayNum, 7, nowTs);
   if (w.schoolFeedDue && !plan.wifiBackoff) w.needWiFi = true;
   else w.schoolFeedDue = false;
+  // Stage 10: the town's pickups, once a day (also without the box: the status bar's "Morgen: …"); a
+  // removed or changed link drops the old list.
+  w.wasteHash = textHash(waste_url);
+  if (!keepFeedData(wasteFeed, waste_url[0] != '\0', w.wasteHash)) {
+    if (wasteList.count) {
+      wasteList = waste::List();
+      w.wasteRedraw = true;
+    }
+    dropFeedData(wasteFeed);
+  }
+  w.wasteFeedDue = waste_url[0] && feedDue(wasteFeed, w.wasteHash, todayNum, 1, nowTs);
+  if (w.wasteFeedDue && !plan.wifiBackoff) w.needWiFi = true;
+  else w.wasteFeedDue = false;
   // The picture of the day (part D): not stored, so every full redraw of its screen loads it; a new
   // day's picture from 06:00 brings a full redraw (PictureRules.h).
   if (screenPicture) {
@@ -732,6 +753,16 @@ static void download(Wake& w) {
       // A failure: again after 6 hours, no problem mark (the month view keeps the last list).
       feedResult(schoolFeed, w.schoolHash, ok, w.todayNum, time(nullptr), 6 * 3600);
     }
+    if (w.wasteFeedDue) {
+      waste::List fresh;
+      const bool ok = fetchWaste(waste_url, device_timezone, fresh);
+      if (ok) {
+        wasteList = fresh;
+        w.wasteRedraw = true;
+      }
+      // A failure: again after 6 hours, no problem mark (the box keeps the last list).
+      feedResult(wasteFeed, w.wasteHash, ok, w.todayNum, time(nullptr), 6 * 3600);
+    }
     if (w.needPicture) {
       w.pictureBuf.reset(new (std::nothrow) uint8_t[picture::BYTES]);
       w.pictureOk = w.pictureBuf && fetchPicture(w.pictureBuf.get(), w.pictureMeta);
@@ -795,6 +826,10 @@ static void drawScreen(Wake& w) {
   // The printer while printing and 5 minutes after, MakerWorld's counters otherwise.
   const bool printView = showPrintView();
   if (w.bambuIf || w.makerworldRedraw) printViewOnScreen = printView;
+  // Stage 10: the status bar's "Morgen: Gelbe Tonne" appeared (18:00) or went: the bar is redrawn.
+  char wasteNote[96];
+  wasteNoteNow(wasteNote, sizeof(wasteNote));
+  if (textHash(wasteNote) != wasteNoteShown) forceUpdateStatusBar = true;
 
   initDisplay(fullRefresh);  // does nothing if the clock was drawn early
   if (fullRefresh) {
@@ -845,6 +880,8 @@ static void drawScreen(Wake& w) {
         {w.infoTasks, w.personalRedraw, tasksWidget},
         {w.infoNote, w.personalRedraw, noteWidget},
         {w.infoBirthdays, w.personalRedraw, birthdaysWidget},
+        {w.infoWaste, w.personalRedraw || w.wasteRedraw, wasteWidget},
+        {w.infoCountdown, w.personalRedraw, countdownWidget},
     };
     for (const auto& r : redraws)
       if (r.due && r.box) updatePartial(r.box, r.draw);

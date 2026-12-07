@@ -147,10 +147,15 @@ inline void note(const Plan& p, int chosenInterval, int quietTo, char* out, size
 // Calibrated to the only real number so far (diagnostics log of 2026-11-20, FireBeetle C6 + 7.5"
 // HAT, every minute, no quiet hours, 3000 mAh): about 3 % in 13 hours, i.e. about 20 days per charge.
 // The split between the parts is a guess until the current measurements of stage 6.
+// Stage 10: fitted to the device's own measurement (DEVICE_TESTS block 8, 2026-12-04: 0.8 % per day
+// ≈ 131 days with every minute, no quiet hours, 3000 mAh). One measurement can't split the use into its
+// parts: the first guesses (3.5 s at 70 mA per wake, 27 s of Wi-Fi an hour, 0.1 mA asleep) scaled
+// evenly to it give believable values, and the cell's own self-discharge is added on top.
 struct CostModel {
-  double clockWakeMAs = 250.0;     // one clock wake + partial refresh: about 3.5 s at 70 mA
-  double wifiHourMAs = 3500.0;     // the hourly Wi-Fi wake: about 27 s at 130 mA
-  double sleepMA = 0.1;            // deep sleep: board, display off, touch sensor
+  double clockWakeMAs = 32.7;      // one clock wake + partial refresh: about 1 s at 35 mA
+  double wifiHourMAs = 458.0;      // the downloads of an hour: about 3.5 s at 130 mA (data store, stage 8)
+  double sleepMA = 0.0131;         // deep sleep: board, display off, touch sensor
+  double selfDischargePerMonth = 0.03;  // the LiPo's own loss of its capacity per month
   double usable = 0.85;            // usable share of the capacity
 };
 
@@ -165,7 +170,8 @@ inline double estimateDays(int intervalMin, double quietH, int capacityMah, cons
   if (intervalMin < 1) intervalMin = 1;
   double activeH = 24.0 - quietH;
   double perActiveHour = (60.0 / intervalMin) * c.clockWakeMAs + c.wifiHourMAs;
-  double perDayMAs = activeH * perActiveHour + 24.0 * 3600.0 * c.sleepMA;
+  double perDayMAs = activeH * perActiveHour + 24.0 * 3600.0 * c.sleepMA +
+                     capacityMah * 3600.0 * c.selfDischargePerMonth / 30.0;
   double capacityMAs = capacityMah * 3600.0 * c.usable;
   return capacityMAs / perDayMAs;
 }

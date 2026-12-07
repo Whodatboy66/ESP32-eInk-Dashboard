@@ -45,6 +45,7 @@ char weather_location[CFG_WEATHER_LOC_MAX];
 char stock_symbols[CFG_STOCKS_MAX];
 char ics_urls[ICS_MAX_FEEDS][CFG_ICS_URL_MAX];
 char bday_url[CFG_ICS_URL_MAX];
+char waste_url[CFG_ICS_URL_MAX];
 char ics_names[ICS_MAX_FEEDS][CFG_ICS_NAME_MAX];
 uint8_t ics_every[ICS_MAX_FEEDS] = {0, 0, 0};
 char makerworld_uid[CFG_MW_UID_MAX];
@@ -97,6 +98,7 @@ const TextSetting TEXT_SETTINGS[] = {
     {"ics_url2", ics_urls[1], sizeof(ics_urls[1])},
     {"ics_url3", ics_urls[2], sizeof(ics_urls[2])},
     {"bday_url", bday_url, sizeof(bday_url)},
+    {"waste_url", waste_url, sizeof(waste_url)},  // stage 10
     {"makerworld_uid", makerworld_uid, sizeof(makerworld_uid)},
     {"pkge_key", pkge_api_key, sizeof(pkge_api_key)},
     {"adb_key", aerodatabox_key, sizeof(aerodatabox_key)},
@@ -209,7 +211,7 @@ void configLoad() {
 
   // Secrets never appear in the log (masked by logPrintf): pointers to the buffers themselves.
   static const char* const secrets[] = {wifi_pass, mqtt_pass, pkge_api_key, aerodatabox_key,
-                                        ics_urls[0], ics_urls[1], ics_urls[2], bday_url};
+                                        ics_urls[0], ics_urls[1], ics_urls[2], bday_url, waste_url};
   static_assert(ICS_MAX_FEEDS == 3, "list every calendar feed in secrets[]");
   logRegisterSecrets(secrets, sizeof(secrets) / sizeof(secrets[0]));
 

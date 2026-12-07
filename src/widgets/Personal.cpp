@@ -144,3 +144,39 @@ void birthdaysWidget(LayoutItem* item) {
     y += LIST_LINE_H;
   }
 }
+
+// Stage 10, the countdown box: the entries still to come, nearest first, one a line ("Noch 17 Tage
+// bis Urlaub", "Morgen: Omas 80.", today's in a black box).
+void countdownWidget(LayoutItem* item) {
+  if (!item) return;
+  LayoutItem body = headed(*item, tr(i18n::S::WCountdown));
+  item = &body;
+  const Date today = localToday();
+  const CountdownList& list = userCountdowns();
+  int order[MAX_COUNTDOWNS], n = 0;
+  for (int i = 0; i < list.count; i++)
+    if (today.valid() && dayNumber(list.items[i].date) >= dayNumber(today)) order[n++] = i;
+  for (int i = 1; i < n; i++)  // by date (three entries at most)
+    for (int j = i; j > 0 && dayNumber(list.items[order[j]].date) < dayNumber(list.items[order[j - 1]].date); j--) {
+      const int t = order[j];
+      order[j] = order[j - 1];
+      order[j - 1] = t;
+    }
+  int y = item->PosY + FIRST_LINE;
+  if (!n) {
+    drawSparseString(&epaperFont, item->PosX, y, tr(i18n::S::CdNone), GxEPD_BLACK);
+    return;
+  }
+  for (int k = 0; k < n && k < linesThatFit(item); k++, y += LIST_LINE_H) {
+    const Countdown& c = list.items[order[k]];
+    char text[128];
+    countdownText(c, today, ui_lang, text, sizeof(text));
+    if (dayNumber(c.date) == dayNumber(today)) {  // in a black box, shortened to the box first
+      char fitted[160];
+      fitToWidth(text, item->Width - 12, fitted, sizeof(fitted));
+      drawInverted(item->PosX + 3 + getSparseStringWidth(&epaperFont, fitted), y, fitted);
+    } else {
+      drawFittedString(item->PosX, y, item->Width - 6, text, GxEPD_BLACK);
+    }
+  }
+}

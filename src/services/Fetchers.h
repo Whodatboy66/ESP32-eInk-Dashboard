@@ -4,6 +4,7 @@
 // IcsParser.h. A failed fetch keeps the data on screen.
 #include "../widgets/Widgets.h"
 #include "SchoolHolidays.h"
+#include "Waste.h"
 
 // Weather of `weather_location` ("City", "City, CC" or "lat, lon"): the week and the values now.
 bool fetchWeatherDirect();
@@ -32,6 +33,8 @@ uint8_t icsServiceLinks();
 bool fetchBirthdayFeed(const char* tz);
 // The school holidays of a calendar link (stage 7).
 bool fetchSchoolHolidays(const char* url, const char* tz, school::SchoolList& out);
+// Stage 10: the town's pickup calendar (waste box): the next pickups from today.
+bool fetchWaste(const char* link, const char* tz, waste::List& out);
 
 // Setup app checks (stage 5): a calendar link's number of events (-1 and a reason in err); places
 // for the weather search (-1 if the search didn't answer).

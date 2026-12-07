@@ -92,6 +92,9 @@ month-1x1 v1;sb1;0,0,1,1,month;1,0,3,1,weather;0,1,4,2,agenda - jan27
 month-classic classic - jan27
 holiday planner - holiday
 holiday-saver planner - holiday-saver
+waste-countdown v1;sb1;0,0,2,1,clock;2,0,2,1,waste;0,1,2,2,agenda;2,1,2,2,countdown - waste
+waste-large v1;sb1;0,0,4,1,countdown;0,1,2,2,waste;2,1,2,2,month - waste
+waste-evening planner - waste-evening
 LIST
 if [[ "$SCREENS" == "screens" ]]; then
   for screen in setup-ap setup-home update-info update-available update-progress update-failed update-battery \

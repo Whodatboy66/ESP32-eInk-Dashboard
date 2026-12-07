@@ -10,6 +10,7 @@
 #include "../core/Holidays.h"
 #include "../i18n/Dates.h"
 #include "../personal/PersonalText.h"
+#include "../personal/UserStore.h"
 #include "../services/Bambu.h"
 #include "AgendaDays.h"
 #include "Dashboard.h"
@@ -32,6 +33,7 @@ RTC_DATA_ATTR LiveFlight liveFlight;
 RTC_DATA_ATTR CalEvents cal;
 RTC_DATA_ATTR TrackingItem tracking[MAX_TRACKING];
 RTC_DATA_ATTR int trackingCount = 0;
+RTC_DATA_ATTR waste::List wasteList;  // stage 10: read once a day (App.cpp)
 
 namespace {
 
@@ -299,7 +301,7 @@ static void weatherDaysClassic(LayoutItem* item) {
       drawSparseStringCentered(&epaperFont, cx, y - 73, i18n::weekdayShort(weekdayIn(now, i), ui_lang), GxEPD_BLACK);
     }
     drawSparseChar(&MDI_80_Sparse, x, y, w.icon, GxEPD_BLACK);
-    snprintf(buf, sizeof(buf), "%.0f° / %.0f°", w.temp_max, w.temp_min);
+    wxlayout::maxMinText(w.temp_max, w.temp_min, buf, sizeof(buf));
     drawSparseStringCentered(&epaperFont, cx, y + 30, buf, GxEPD_BLACK);
   }
 }
@@ -589,6 +591,61 @@ void weatherWidget(LayoutItem* item) {
 }
 
 // ---- Parcels ----
+
+// Stage 10, the waste box: the next pickups, one a line: the bin's icon, the day, what is picked up.
+static uint32_t wasteIcon(waste::Kind k) {
+  switch (k) {
+    case waste::Kind::Rest: return MDI_BIN;
+    case waste::Kind::Bio: return MDI_LEAF;
+    case waste::Kind::Paper: return MDI_NEWSPAPER;
+    case waste::Kind::Yellow: return MDI_RECYCLE;
+    case waste::Kind::Glass: return MDI_BOTTLE;
+    default: return MDI_BIN_OUTLINE;
+  }
+}
+
+void wasteWidget(LayoutItem* item) {
+  if (!item) return;
+  LayoutItem body = headed(*item, tr(i18n::S::WWaste));
+  item = &body;
+  const personal::Date today = localToday();
+  int y = item->PosY + 18;
+  if (wasteList.count == 0 || !today.valid()) {
+    drawText(item->PosX, y, tr(i18n::S::WasteNone));
+    return;
+  }
+  const long todayNum = personal::dayNumber(today);
+  constexpr int LABEL_COL = 96;  // "Morgen", "Tomorrow", "24.12."
+  if (wasteList.p[wasteList.count - 1].day < todayNum) {  // every pickup over (the link failed for days)
+    drawText(item->PosX, y, tr(i18n::S::WasteNone));
+    return;
+  }
+  for (int i = 0; i < wasteList.count && y <= item->PosY + item->Height; i++) {
+    const waste::Pickup& p = wasteList.p[i];
+    if (p.day < todayNum) continue;  // a pickup that's over (the list is read once a day)
+    int py, pm, pd;
+    civil::civilFromDays(p.day, py, pm, pd);
+    personal::Task t;
+    t.due = personal::Date{py, pm, pd};
+    char label[16];
+    personal::dueLabel(t, today, label, sizeof(label), nullptr, ui_lang);
+    drawSparseChar(&MDI_22_Sparse, item->PosX, y + 2, wasteIcon(p.kind), GxEPD_BLACK);
+    if (p.day == todayNum) drawInverted(item->PosX + 31 + getSparseStringWidth(&epaperFont, label), y, label);
+    else drawText(item->PosX + 28, y, label);
+    drawFittedString(item->PosX + 28 + LABEL_COL, y, item->Width - 34 - LABEL_COL, waste::nameOf(p, ui_lang), GxEPD_BLACK);
+    y += LIST_LINE_H;
+  }
+}
+
+void wasteNoteNow(char* out, size_t cap) {
+  const personal::Date today = localToday();
+  const int minute = localMinuteOfDay(time(nullptr));
+  if (!today.valid() || minute < 0 || !waste_url[0]) {
+    if (cap) out[0] = '\0';
+    return;
+  }
+  waste::tomorrowNote(wasteList, personal::dayNumber(today), minute, ui_lang, out, cap);
+}
 
 void trackingWidget(LayoutItem* item) {
   if (!item) return;

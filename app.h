@@ -45,6 +45,7 @@ extern char weather_location[CFG_WEATHER_LOC_MAX];
 extern char stock_symbols[CFG_STOCKS_MAX];
 extern char ics_urls[ICS_MAX_FEEDS][CFG_ICS_URL_MAX];
 extern char bday_url[CFG_ICS_URL_MAX];  // the birthday calendar link (stage 4)
+extern char waste_url[CFG_ICS_URL_MAX];  // stage 10: the town's pickup calendar (a secret like the links)
 // Stage 8, per calendar link: a name ("Familie", "Arbeit"; "" = "Kalender 1") and how often it is
 // read (icslinks::EVERY_CALENDAR / EVERY_3H / EVERY_MORNING, src/services/CalendarLinks.h).
 constexpr unsigned CFG_ICS_NAME_MAX = 21;  // 20 characters
@@ -99,7 +100,7 @@ extern bool clock_24h;
 extern char device_name[CFG_DEVICE_NAME_MAX];
 // Which personal widgets have content (NVS, so a wake needn't open the file system to know).
 extern uint8_t user_content;
-constexpr uint8_t USER_HAS_TASKS = 0x01, USER_HAS_NOTE = 0x02, USER_HAS_BIRTHDAYS = 0x04;
+constexpr uint8_t USER_HAS_TASKS = 0x01, USER_HAS_NOTE = 0x02, USER_HAS_BIRTHDAYS = 0x04, USER_HAS_COUNTDOWNS = 0x08;
 
 // ---- Power (stage 6, src/core/PowerPlan.h) ----
 extern uint8_t clock_interval;           // minutes between clock wakes

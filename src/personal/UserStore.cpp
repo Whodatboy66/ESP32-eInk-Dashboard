@@ -25,6 +25,7 @@ bool mountTried = false;
 // reports an error.
 const personal::TaskList EMPTY_TASKS{};
 const personal::BirthdayList EMPTY_BIRTHDAYS{};
+const personal::CountdownList EMPTY_COUNTDOWNS{};
 template <typename T>
 T* lazy(T*& p) {
   if (!p) p = new (std::nothrow) T();
@@ -34,6 +35,8 @@ personal::TaskList* tasksP = nullptr;
 personal::BirthdayList* birthdaysP = nullptr;
 personal::BirthdayList* feedP = nullptr;
 personal::BirthdayList* calP = nullptr;  // stage 7: birthdays found in the calendar links
+personal::CountdownList* countdownsP = nullptr;  // stage 10
+bool countdownsLoaded = false;
 char note[personal::NOTE_BYTES];
 bool tasksLoaded = false, noteLoaded = false, bdayLoaded = false, feedLoaded = false, calLoaded = false;
 
@@ -198,6 +201,32 @@ const personal::BirthdayList& userCalBirthdays() {
   return *b;
 }
 
+const personal::CountdownList& userCountdowns() {
+  personal::CountdownList* c = lazy(countdownsP);
+  if (!c) return EMPTY_COUNTDOWNS;
+  if (!countdownsLoaded) {
+    countdownsLoaded = true;
+    *c = personal::CountdownList();
+    size_t len;
+    char* buf = readAll(USER_COUNTDOWN_FILE, &len);
+    if (buf) {
+      char err[96];
+      if (!personal::parseCountdowns(buf, len, *c, err, sizeof(err))) DBGF("[User] countdowns: %s", err);
+      free(buf);
+    }
+  }
+  return *c;
+}
+
+bool saveUserCountdowns(const personal::CountdownList& list) {
+  personal::CountdownList* c = lazy(countdownsP);
+  if (!c) return false;
+  if (&list != c) *c = list;
+  countdownsLoaded = true;
+  setContent(USER_HAS_COUNTDOWNS, c->count > 0);
+  return saveJson(USER_COUNTDOWN_FILE, [&](char* b, size_t cap) { return personal::writeCountdowns(*c, b, cap); });
+}
+
 bool saveUserTasks(const personal::TaskList& list) {
   personal::TaskList* t = lazy(tasksP);
   if (!t) return false;
@@ -318,11 +347,13 @@ void eraseUserData() {
   LittleFS.remove(USER_BDAY_FILE);
   LittleFS.remove(USER_BDAY_FEED_FILE);
   LittleFS.remove(USER_BDAY_CAL_FILE);
+  LittleFS.remove(USER_COUNTDOWN_FILE);  // stage 10
   LittleFS.remove("/log.txt");  // diagnostics (src/core/Logger.cpp)
   LittleFS.remove("/log.1");
   LittleFS.remove("/battery.csv");
   LittleFS.remove(PROFILES_FILE);  // stage 9: the own profiles
   if (tasksP) tasksP->count = 0;
+  if (countdownsP) countdownsP->count = 0;
   note[0] = '\0';
   if (birthdaysP) birthdaysP->count = 0;
   if (feedP) feedP->count = 0;

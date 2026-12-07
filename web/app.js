@@ -9,7 +9,7 @@ var root = document.getElementById('app');
 var S = { tab: 'home' };
 
 var ICONS = { clock: '◷', weather: '☀', agenda: '≡', month: '▦', stocks: '↗', tracking: '▣',
-  printer: '▤', tasks: '✓', notes: '✎', birthdays: '✱' };
+  printer: '▤', tasks: '✓', notes: '✎', birthdays: '✱', waste: '♻', countdown: '⧗' };
 // Classic is a pixel layout (src/layout/Templates.h): only drawn as a sketch here.
 var CLASSIC = [['clock', 10, 0, 430, 155], ['month', 440, 25, 360, 230], ['agenda', 440, 255, 360, 145],
   ['stocks', 10, 155, 430, 130], ['weather', 10, 285, 430, 105], ['printer', 10, 390, 430, 90], ['tracking', 440, 400, 360, 80]];
@@ -24,7 +24,7 @@ var PINS = ['epd_cs', 'epd_dc', 'epd_rst', 'epd_busy', 'epd_sck', 'epd_mosi', 'd
 // Setting -> tab where its field (and a field error) is shown; the label is t('f_' + key).
 var FIELDS = {
   device_name: 'device', wifi_ssid: 'device', wifi_pass: 'device', timezone: 'device', weather_loc: 'data', stocks: 'data',
-  ics: 'data', bday_url: 'data', pkge_key: 'data', adb_key: 'data', mqtt_ip: 'data', mqtt_sn: 'data', mqtt_pass: 'data',
+  ics: 'data', bday_url: 'data', waste_url: 'data', pkge_key: 'data', adb_key: 'data', mqtt_ip: 'data', mqtt_sn: 'data', mqtt_pass: 'data',
   mqtt_port: 'data', printer_name: 'data', makerworld_uid: 'data', ota_auto: 'device', ota_beta: 'device', clock_24h: 'screen',
   pin_preset: 'device', pins: 'device', clock_interval: 'screen', quiet_enabled: 'screen', quiet_from: 'screen',
   quiet_to: 'screen', battery_mah: 'device', lang: 'device', holiday_state: 'data', holidays_on: 'data', school_on: 'data',
@@ -435,6 +435,10 @@ function widgetSvg(key, w, hh) {
     }
     case 'birthdays':
       return head(t('sBirthdays'), w) + rowsSvg(sampleBirthdays(), w, hh, function (b, y) { return tx(12, y, 17, b[0], BOLD) + tx(110, y, 17, b[1]); });
+    case 'waste':  // stage 10: like the device's box (icon, day, bin)
+      return head(t('sWaste'), w) + rowsSvg(t('sWasteRows'), w, hh, function (r, y) { return tx(12, y, 17, '♻') + tx(36, y, 17, r[0], BOLD) + tx(130, y, 17, r[1]); });
+    case 'countdown':
+      return head(t('sCountdown'), w) + rowsSvg(t('sCountdownRows'), w, hh, function (r, y) { return tx(12, y, 17, r); });
   }
   return tx(w / 2, hh / 2, 17, key, MID);
 }
@@ -690,8 +694,8 @@ function holidaysCard() {
 }
 function checkCalendar(key, index, el) {
   var typed = S.secrets[key], body = null;
-  if (typeof typed === 'string' && typed.trim()) body = { url: typed.trim() };
-  else if (typed !== null && secretInfo(key).set) body = key === 'bday_url' ? { bday: true } : index >= 0 ? { index: index } : null;
+  if (typeof typed === 'string' && typed.trim()) body = key === 'waste_url' ? { url: typed.trim(), waste: true } : { url: typed.trim() };
+  else if (typed !== null && secretInfo(key).set) body = key === 'bday_url' ? { bday: true } : key === 'waste_url' ? { waste: true } : index >= 0 ? { index: index } : null;
   if (!body) { S.res[key] = { ok: false, text: t('pasteFirst') }; showResult(el, S.res[key]); return; }
   S.res[key] = { busy: true, text: t('checking') };
   showResult(el, S.res[key]);
@@ -1086,6 +1090,7 @@ function unsavedList() {
   if (S.p.tasks && JSON.stringify(S.p.tasks) !== S.p.tasksSaved) u.push(t('uTasks'));
   if (S.p.note !== null && S.p.note !== S.p.noteSaved) u.push(t('uNote'));
   if (S.p.bd && JSON.stringify(S.p.bd.manual) !== S.p.bdSaved) u.push(t('uBd'));
+  if (S.p.cd && JSON.stringify(S.p.cd) !== S.p.cdSaved) u.push(t('countdowns'));
   return u;
 }
 function confirmUnsaved(title, text, ok, fn, back) {
@@ -1170,28 +1175,6 @@ function profileCard() {
   }
   if (pr.err) out.push(h('p', { class: 'err', role: 'alert' }, pr.err));
   return card(out);
-}
-
-// ---------- help and the quick-start card (stage 9 part C) ----------
-function guideUrl() { return 'https://github.com/' + (S.state.device.repo || '') + '/blob/main/docs/' + (langNow() === 'en' ? 'GUIDE.md' : 'ANLEITUNG.md'); }
-function helpView() {
-  var close = btn(t('close'), function () { S.help = false; render(); focusF('help'); }, 'wide', { 'data-f': 'help-close' });
-  return [lbl(t('helpTitle')), card(h('p', { class: 'big' }, t('helpGestT')), h('p', null, t('helpGest'))),
-    card(h('p', { class: 'big' }, t('helpMarksT')), h('p', null, t('helpMarks'))),
-    lbl(t('helpWhat')), card(t('helpQ').map(function (q) { return h('div', null, h('b', null, q[0]), h('p', { class: 'note' }, q[1])); })),
-    card(h('p', null, t('helpMore'), ' ', h('a', { href: guideUrl(), target: '_blank', rel: 'noopener' }, t('helpGuide'))), close)];
-}
-function cardView() {
-  var d = S.state.device, name = cur('device_name') || d.name || t('display');
-  return [h('div', { class: 'qcard' },
-      h('h2', null, name),
-      h('div', { class: 'qrow' }, h('img', { src: '/api/qr.svg?kind=hotspot', alt: t('cardHotspot'), width: 120, height: 120 }),
-        h('div', null, h('b', null, t('cardSetupT')), h('p', null, t('cardSetup')))),
-      h('p', null, h('b', null, t('helpGestT')), ' ', t('helpGest')),
-      h('div', { class: 'qrow' }, h('img', { src: '/api/qr.svg?kind=guide&lang=' + langNow(), alt: t('helpGuide'), width: 90, height: 90 }),
-        h('p', null, t('cardHelp')))),
-    h('div', { class: 'btns noprint' }, btn(t('close'), function () { S.card = false; render(); focusF('card'); }),
-      btn(t('cardPrint'), function () { window.print(); }, 'pri'))];
 }
 
 function homeTab() {
@@ -1459,7 +1442,7 @@ function nightCard() {
 // ---------- Data tab: personal data ----------
 
 function loadPersonal(only) {
-  [['tasks', '/api/tasks'], ['note', '/api/notes'], ['bd', '/api/birthdays']].forEach(function (x) {
+  [['tasks', '/api/tasks'], ['note', '/api/notes'], ['bd', '/api/birthdays'], ['cd', '/api/countdowns']].forEach(function (x) {
     if (typeof only === 'string' && only !== x[0]) return;
     S.p.err[x[0]] = '';
     api('GET', x[1]).then(function (r) {
@@ -1467,6 +1450,7 @@ function loadPersonal(only) {
       if (x[0] === 'tasks') { S.p.tasks = clone(r.tasks || []); S.p.tasksSaved = JSON.stringify(S.p.tasks); }
       if (x[0] === 'note') { S.p.note = r.note || ''; S.p.noteSaved = S.p.note; }
       if (x[0] === 'bd') { S.p.bd = { manual: clone(r.manual || []), upcoming: r.upcoming || [] }; S.p.bdSaved = JSON.stringify(S.p.bd.manual); }
+      if (x[0] === 'cd') { S.p.cd = clone(r.countdowns || []); S.p.cdSaved = JSON.stringify(S.p.cd); }
       render();
     });
   });
@@ -1539,6 +1523,28 @@ function noteCard() {
 
 function daysIn(m) { return new Date(2000, m, 0).getDate(); }
 function bdText(b) { return t('fmtBday', { d: b.day, mon: monthName(b.month - 1) }) + (b.year ? ' ' + b.year : ''); }
+// Stage 10: the town's pickup calendar (waste box) and the countdowns (countdown box).
+function wasteCard() {
+  var chkRes = resultEl(S.res.waste_url);
+  return card(secretField('waste_url', t('f_waste_url'), { type: 'url', im: 'url', ph: 'https://…', after: chkRes,
+    extra: [btn(t('check'), function () { checkCalendar('waste_url', -1, chkRes); }, 'sm', { 'data-f': 'chk:waste_url' })], note: t('wasteNote') }));
+}
+function countdownCard() {
+  if (!S.p.cd) return notLoaded('cd');
+  var list = S.p.cd, parts = [h('p', { class: 'note' }, t('cdNote'))];
+  list.forEach(function (c, i) {
+    var name = h('input', { type: 'text', id: uid(), maxlength: 30, value: c.name || '', placeholder: t('name'), 'data-f': 'cdname' + i,
+      oninput: function () { c.name = name.value; } });
+    var date = h('input', { type: 'date', id: uid(), value: c.date || '', 'aria-label': t('cdDate'), onchange: function () { c.date = date.value; } });
+    parts.push(h('div', { class: 'task' }, name, date,
+      h('button', { type: 'button', class: 'x', 'aria-label': t('deleteX', { n: c.name || t('countdowns') }), onclick: function () { list.splice(i, 1); render(); } }, '✕︎')));
+  });
+  if (list.length < 3) parts.push(btn(t('cdAdd'), function () { list.push({ name: '', date: '' }); render(); focusF('cdname' + (list.length - 1)); }, 'wide', { 'data-f': 'cdadd' }));
+  parts.push(btn(t('saveCd'), function () {
+    putPersonal('cd', '/api/countdowns', { countdowns: list }, 'cdSaved', JSON.stringify(list));
+  }, 'pri wide', { 'data-f': 'savecd' }), resultEl(S.res.cd));
+  return card(parts);
+}
 function birthdaysCard() {
   var parts = [];
   var chkRes = resultEl(S.res.bday_url);
@@ -1592,7 +1598,7 @@ function addBirthday() {
 // Stage 8 (B5): which box takes the printer's place while it is switched off ("" = automatic).
 function printerMergeField() {
   var short = t('short'), v = cur('printer_merge') || '';
-  var keys = ['weather', 'agenda', 'month', 'stocks', 'tracking', 'clock', 'tasks', 'notes', 'birthdays'];
+  var keys = ['weather', 'agenda', 'month', 'stocks', 'tracking', 'clock', 'tasks', 'notes', 'birthdays', 'waste', 'countdown'];
   var sel = h('select', { id: uid(), 'data-f': 'in:printer_merge', onchange: function () { setVal('printer_merge', sel.value); } },
     [h('option', { value: '', selected: !v }, t('mergeAuto'))].concat(keys.map(function (k) {
       return h('option', { value: k, selected: k === v }, short[k] || k);
@@ -1640,7 +1646,9 @@ function dataTab() {
     lbl(t('ivTitle')), intervalsCard(),
     lbl(t('tasks')), tasksCard(),
     lbl(t('note')), noteCard(),
-    lbl(t('birthdays')), birthdaysCard()
+    lbl(t('birthdays')), birthdaysCard(),
+    lbl(t('wasteTitle')), wasteCard(),
+    lbl(t('countdowns')), countdownCard()
   ];
 }
 
@@ -1722,6 +1730,7 @@ function deviceTab() {
       kv(t('mode'), d.mode === 'home' ? t('modeHome') : t('modeAp')), kv(t('battery'), batteryText(d))),
     h('div', { style: 'margin-top:16px' }, diagSection()),
     h('div', { style: 'margin-top:8px' }, adv),
+    lbl(t('backupTitle')), card(h('p', null, t('backupIntro')), btn(t('backupBtn'), function () { S.backup = true; S.help = S.card = false; window.scrollTo(0, 0); render(); }, 'wide', { 'data-f': 'backup' })),
     lbl(t('cardTitle')), card(h('p', null, t('cardIntro')), btn(t('cardBtn'), function () { S.card = true; S.help = false; window.scrollTo(0, 0); render(); }, 'wide', { 'data-f': 'card' })),
     lbl(t('giftTitle')), regift,
     lbl(t('factoryReset')), reset
@@ -1730,203 +1739,40 @@ function deviceTab() {
 
 // ---------- Device tab: diagnostics (GET /api/diagnostics, build 72) ----------
 
-function loadDiag() {
-  S.diag = { busy: true, data: S.diag && S.diag.data };
-  render();
-  api('GET', '/api/diagnostics', undefined, { timeout: 15000 }).then(function (r) {
-    if (r.ok && r.battery) S.diag = { data: r };
-    else S.diag = { err: r.login ? '' : r.error || t('noDiag'), data: S.diag && S.diag.data };
-    render();
-  });
-}
-// Relative times, against the device's clock.
-function agoText(sec, now) {
-  if (!sec) return t('never');
-  if (!now) return t('clockNotSetLow');
-  var s = now - sec;
-  if (s < 60) return t('justNow');
-  if (s < 3600) return t('minAgo', { n: Math.floor(s / 60) });
-  if (s < 86400) return t('hAgo', { n: Math.floor(s / 3600) });
-  return t('dAgo', { n: Math.floor(s / 86400) });
-}
-function inText(sec, now) {
-  if (!sec) return t('none');
-  if (!now) return t('clockNotSetLow');
-  var s = sec - now;
-  if (s <= 0) return t('now');
-  if (s < 3600) return t('inMin', { n: Math.max(1, Math.ceil(s / 60)) });
-  return t('inH', { n: Math.round(s / 3600) });
-}
-function volts(mv) { return num(mv / 1000, 2) + ' V'; }
-function kb(b) { return Math.round((b || 0) / 1024) + ' KB'; }
-
-function batteryNow(b) {
-  if (!b.sensor) return t('noSensor');
-  var s = volts(b.mv);
-  if (b.plausible === false) s += t('noBattery');
-  else if (b.percent >= 0) s += ', ' + b.percent + ' %';
-  return s;
-}
-// The reading with Wi-Fi off (quietMv), when the device has one: shown first, the live one second.
-function batteryLines(b, now) {
-  if (!b.sensor || !(b.quietMv > 0)) return [batteryNow(b)];
-  var q = volts(b.quietMv);
-  if (b.quietMv < 3000 || b.quietMv >= 4165) q += t('noBattery');  // as BatteryCurve.h
-  else if (b.quietPercent >= 0) q += ', ' + b.quietPercent + ' %';
-  q += t('wifiOff', { t: b.quietAt ? ', ' + clockAt(b.quietAt, now) : '' });
-  return [q, t('nowWifi', { v: volts(b.mv) }) + (b.plausible === false ? t('noBattery') : t('sag'))];
-}
-
-// Line chart of the battery history: x = last 7 days, y = 0-4.5 V, 3.0-4.16 V band hatched.
-function batteryChart(hist, now) {
-  var W = 340, H = 196, x0 = 34, x1 = 332, y0 = 8, y1 = 168, VMAX = 4500, DAY = 86400;
-  var end = now || hist[hist.length - 1][0], start = end - 7 * DAY;
-  function X(sec) { return (x0 + (sec - start) / (end - start) * (x1 - x0)).toFixed(1); }
-  function Y(mv) { return (y1 - Math.max(0, Math.min(VMAX, mv)) / VMAX * (y1 - y0)).toFixed(1); }
-  var s = '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-    '<line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="1" opacity=".35"/></pattern></defs>';
-  s += '<rect x="' + x0 + '" y="' + Y(4160) + '" width="' + (x1 - x0) + '" height="' + (Y(3000) - Y(4160)).toFixed(1) + '" fill="url(#hatch)"/>';
-  s += '<text x="' + (x0 + 4) + '" y="' + (+Y(4160) + 12) + '" font-size="10">' + esc(t('workingBat')) + '</text>';
-  for (var v = 0; v <= 4; v++) {
-    s += '<line x1="' + x0 + '" y1="' + Y(v * 1000) + '" x2="' + x1 + '" y2="' + Y(v * 1000) + '" stroke="#000" stroke-width="' + (v ? .5 : 1.5) + '"' + (v ? ' stroke-dasharray="2 3"' : '') + '/>' +
-      '<text x="' + (x0 - 4) + '" y="' + (+Y(v * 1000) + 4) + '" font-size="11" text-anchor="end">' + v + ' V</text>';
-  }
-  var d = new Date(start * 1000);
-  d.setHours(24, 0, 0, 0);
-  for (var sec = d.getTime() / 1000; sec <= end; sec += DAY) {
-    var day = new Date(sec * 1000);
-    s += '<line x1="' + X(sec) + '" y1="' + y1 + '" x2="' + X(sec) + '" y2="' + (y1 + 5) + '" stroke="#000"/>' +
-      '<text x="' + X(sec + DAY / 2) + '" y="' + (y1 + 18) + '" font-size="11" text-anchor="middle">' + (sec + DAY / 2 < end ? esc(dayShort(day.getDay())) : '') + '</text>';
-  }
-  var path = '', prev = 0;
-  hist.forEach(function (p) {
-    if (p[0] < start) return;
-    path += (prev && p[0] - prev <= 3 * 3600 ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]);
-    prev = p[0];
-  });
-  s += '<path d="' + path + '" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>';
-  hist.forEach(function (p) {
-    if (p[0] >= start && p[2]) s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="2.6" fill="#000"/>';
-  });
-  var last = hist[hist.length - 1];
-  var label = t('chartLabel', { n: hist.length, a: volts(hist[0][1]), b: volts(last[1]) });
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
-}
-
-// Log lines (oldest first) -> days, newest first, each day's lines newest first.
-function logGroups(lines, filter) {
-  var groups = [], g = { date: '', lines: [] }, f = (filter || '').toLowerCase();
-  groups.push(g);
-  (lines || []).forEach(function (l) {
-    var m = /^--- (\d{4}-\d{2}-\d{2}) ---$/.exec(l);
-    if (m) { g = { date: m[1], lines: [] }; groups.push(g); return; }
-    if (!f || l.toLowerCase().indexOf(f) >= 0) g.lines.push(l);
-  });
-  return groups.filter(function (x) { return x.lines.length; }).reverse().map(function (x) { x.lines.reverse(); return x; });
-}
-function fillLog(el, count, lines, filter) {
-  var groups = logGroups(lines, filter), n = 0, total = (lines || []).filter(function (l) { return !/^--- /.test(l); }).length;
-  el.innerHTML = '';
-  groups.forEach(function (g) {
-    n += g.lines.length;
-    if (g.date) el.appendChild(h('h3', { class: 'logd' }, g.date));
-    el.appendChild(h('pre', null, g.lines.join('\n')));
-  });
-  if (!groups.length) el.appendChild(h('p', { class: 'note' }, total ? t('noLine', { f: filter }) : t('logEmpty')));
-  count.textContent = filter ? t('nOfLines', { n: n, m: total }) : t('linesNewest', { m: total });
-}
-function legacyCopy(text) {
-  var ta = h('textarea', { readonly: true, style: 'position:fixed;top:0;left:0;opacity:0' });
-  ta.value = text;
-  document.body.appendChild(ta);
-  ta.select();
-  var ok = false;
-  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-  ta.remove();
-  return ok;
-}
-function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
-  }
-  return Promise.resolve(legacyCopy(text));
-}
-function canCopy() {
-  return !!(navigator.clipboard && window.isSecureContext) || !!(document.queryCommandSupported && document.queryCommandSupported('copy'));
-}
-
-function diagPart() {
-  var st = S.diag || {}, D = st.data, out = [];
-  out.push(btn(st.busy ? t('loading') : t('refresh'), loadDiag, 'wide', { disabled: !!st.busy, 'data-f': 'diag-refresh' }));
-  if (st.err) out.push(h('p', { class: 'err', role: 'alert' }, st.err));
-  if (!D) {
-    if (st.busy) out.push(h('p', { class: 'msg', role: 'status' }, spin(), t('asking')));
-    return out;
-  }
-  var now = D.time || 0, b = D.battery || {}, hist = b.history || [];
-  // battery
-  var bl = batteryLines(b, now);
-  out.push(h('h3', { class: 'dh' }, t('battery')), h('p', null, bl[0]), bl[1] ? h('p', { class: 'note' }, bl[1]) : null);
-  if (b.usb) out.push(h('p', { class: 'note' }, t('usbComputer')));
-  // Stage 8: the use the device measured itself (needs about 12 h on battery without charging).
-  var m = b.measured || {};
-  if (b.sensor) out.push(h('p', { class: m.valid ? 'big' : 'note' }, m.valid ?
-    t('measuredUse', { p: String(m.pctPerDay).replace('.', langNow() === 'de' ? ',' : '.'), d: m.days, h: m.hours }) : t('measuredNone')));
-  if (hist.length) out.push(h('div', { class: 'chart', html: batteryChart(hist, now) }), h('p', { class: 'note' }, t('hatchNote')));
-  else out.push(h('p', { class: 'note' }, t('noHistory')));
-  // services
-  out.push(h('h3', { class: 'dh' }, t('services')));
-  var rows = (D.services || []).map(function (s) {
-    return h('tr', null, h('td', null, s.name || s.key, s.stale ? h('span', { class: 'tag' }, t('old')) : null),
-      h('td', null, agoText(s.lastOk, now)), h('td', null, String(s.failures || 0)), h('td', null, inText(s.retryAt, now)));
-  });
-  out.push(h('div', { class: 'tblw' }, h('table', { class: 'tbl' },
-    h('thead', null, h('tr', null, t('thService').map(function (x) { return h('th', { scope: 'col' }, x); }))),
-    h('tbody', null, rows))));
-  // the rest
-  var known = {};
-  (S.state.device.problems || []).forEach(function (p) { known[p.key] = p.text; });
-  var probs = (D.problems || []).map(function (k) { return known[k] || k; });
-  var w = D.wifi || {}, mem = D.heap || {};
-  out.push(h('div', null,
-    kv(t('wifiFails'), (w.failures || 0) + (w.retryAfter ? t('nextTry', { t: inText(w.retryAfter, now) }) : '')),
-    w.rssi ? kv(t('wifiSignal'), w.rssi + ' dBm, ' + signalWord(w.rssi)) : null,
-    kv(t('lastSync'), agoText(D.lastTimeSync, now)),
-    kv(t('problems'), probs.length ? probs.join('; ') : t('none')),
-    kv(t('freeMem'), t('memText', { f: kb(mem.free), m: kb(mem.minFree), l: kb(mem.largest) })),
-    D.bootCount ? kv(t('starts'), String(D.bootCount)) : null,
-    kv(t('devClock'), now ? dateTimeText(now) : t('notSet'))));
-  // log (its lines are technical and stay as the device writes them)
-  out.push(h('h3', { class: 'dh' }, t('log')));
-  var logEl = h('div', { class: 'log' }), count = h('p', { class: 'note', 'aria-live': 'polite' });
-  var fid = uid();
-  var filter = h('input', { type: 'search', id: fid, value: S.logFilter || '', placeholder: t('logFilterPh'), autocomplete: 'off', autocapitalize: 'off',
-    spellcheck: 'false', 'data-f': 'logfilter', oninput: function () { S.logFilter = filter.value; fillLog(logEl, count, D.log, filter.value.trim()); } });
-  fillLog(logEl, count, D.log, (S.logFilter || '').trim());
-  out.push(h('div', { class: 'f' }, h('label', { for: fid }, t('logFilter')), filter), count, logEl,
-    h('div', { class: 'btns' },
-      h('a', { class: 'btn', href: '/api/log.txt', download: 'dashboard-log.txt' }, t('downloadLog')),
-      canCopy() ? btn(t('copy'), function () {
-        var shown = logGroups(D.log, (S.logFilter || '').trim()).map(function (g) { return (g.date ? '--- ' + g.date + ' ---\n' : '') + g.lines.join('\n'); }).join('\n');
-        copyText(shown).then(function (ok) { toast(ok ? t('copied') : t('copyFail')); });
-      }, '', { 'data-f': 'logcopy' }) : null,
-      btn(t('clearLog'), function () {
-        ask(t('clearQ'), t('clearText'), t('clearLog'), function () {
-          api('POST', '/api/log/clear', {}).then(function (r) {
-            if (r.ok) { toast(t('cleared')); loadDiag(); }
-            else if (!r.login) toast(r.error || t('clearFail'));
-          });
-        }, 'logclear');
-      }, '', { 'data-f': 'logclear' })),
-    h('p', { class: 'note' }, t('logNote')));
-  return out;
-}
 function diagSection() {
   var el = h('details', { open: !!S.diagOpen, ontoggle: function () {
     S.diagOpen = el.open;
-    if (el.open && !S.diag) loadDiag();
-  } }, h('summary', null, t('diagnostics')), h('div', { class: 'card' }, S.diagOpen ? diagPart() : null));
+    if (el.open && !S.diag) withExtra(function () { loadDiag(); });
+    if (el.open && !window.EXTRA) render();  // shows "Lade…" while extra.js comes
+  } }, h('summary', null, t('diagnostics')), h('div', { class: 'card' }, S.diagOpen ? extraPart('diagPart') : null));
   return el;
+}
+
+// ---------- the on-demand part (stage 10 step 0) ----------
+// The help, the quick-start card and Diagnostics are in extra.js, loaded once when first needed.
+function withExtra(fn) {
+  if (window.EXTRA) { fn(); return; }
+  S.extraWait = (S.extraWait || []).concat([fn]);
+  if (S.extraWait.length > 1) return;  // already loading
+  var s = document.createElement('script');
+  s.src = window.EXTRA_SRC || 'extra.js';
+  s.onload = function () {
+    if (!window.EXTRA) { s.onerror(); return; }  // arrived but broken (cut short): an error, not a new load
+    var w = S.extraWait || []; S.extraWait = []; S.extraErr = false; w.forEach(function (f) { f(); }); render();
+  };
+  s.onerror = function () { S.extraQueue = S.extraWait || []; S.extraWait = []; S.extraErr = true; s.remove(); render(); };
+  document.head.appendChild(s);
+}
+function extraPart(name) {
+  if (window.EXTRA) return window.EXTRA[name]();
+  if (S.extraErr) return card(h('p', { class: 'err', role: 'alert' }, t('extraFail')),
+    btn(t('tryAgain'), function () {  // what waited (e.g. loading Diagnostics) runs after a retry too
+      var q = S.extraQueue || []; S.extraQueue = []; S.extraErr = false;
+      withExtra(function () { q.forEach(function (f) { f(); }); });
+      render();
+    }, 'wide'));
+  if (!(S.extraWait && S.extraWait.length)) withExtra(function () {});
+  return card(h('p', { class: 'note' }, t('loading')));
 }
 
 // ---------- first-start guide ----------
@@ -2057,10 +1903,10 @@ function mainView() {
       h('button', { type: 'button', class: 'helpb', 'aria-label': t('helpTitle'), 'aria-pressed': String(!!S.help), 'data-f': 'help',
         onclick: function () { S.help = !S.help; window.scrollTo(0, 0); render(); } }, '?')),
     h('div', { class: 'tabs', role: 'tablist', 'aria-label': t('sections') }, tabs.map(function (tab) {
-      return h('button', { type: 'button', role: 'tab', id: 'tab-' + tab[0], 'aria-selected': String(S.tab === tab[0] && !S.help && !S.card), 'aria-controls': 'panel', 'data-f': 'tab-' + tab[0],
-        onclick: function () { if (S.tab !== tab[0] || S.help || S.card) { S.tab = tab[0]; S.help = S.card = false; S.barMsg = ''; window.scrollTo(0, 0); render(); } } }, tab[1]);
+      return h('button', { type: 'button', role: 'tab', id: 'tab-' + tab[0], 'aria-selected': String(S.tab === tab[0] && !S.help && !S.card && !S.backup), 'aria-controls': 'panel', 'data-f': 'tab-' + tab[0],
+        onclick: function () { if (S.tab !== tab[0] || S.help || S.card || S.backup) { S.tab = tab[0]; S.help = S.card = S.backup = false; S.barMsg = ''; window.scrollTo(0, 0); render(); } } }, tab[1]);
     }))));
-  var body = S.help ? helpView() : S.card ? cardView() : { home: homeTab, screen: screenTab, data: dataTab, device: deviceTab }[S.tab]();
+  var body = S.help ? extraPart('helpView') : S.card ? extraPart('cardView') : S.backup ? extraPart('backupView') : { home: homeTab, screen: screenTab, data: dataTab, device: deviceTab }[S.tab]();
   S.barEl = h('div', { class: 'bar' });
   fillBar();
   return h('div', null, top, h('main', { class: 'wrap', id: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-' + S.tab }, body), S.barEl);

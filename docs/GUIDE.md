@@ -9,7 +9,7 @@ The display is e-paper: the picture stays without power, it doesn't glow and nee
 battery. It wakes briefly every minute (adjustable), redraws the clock and now and then loads new data
 from the internet. What's on it is chosen by the **profile**: for example the clock, weather,
 appointments, a month calendar with holidays and school holidays, birthdays, tasks, a note, stocks,
-parcels and the 3D printer.
+parcels, the 3D printer, the waste collection and countdowns ("17 days until holiday").
 
 ## The button
 
@@ -28,8 +28,10 @@ hotspot "Dashboard-Setup": scan the QR code and the setup opens.
 
 - **Start:** preview, **profiles** (a tap switches the look), problems with what to do about them.
 - **Screen:** the layout, several screens, the clock, the night.
-- **Data:** calendar links, the place for the weather, stocks, tasks, note, birthdays, how often to load.
-- **Device:** language, name, Wi-Fi, time zone, updates, diagnostics, set up again, factory reset.
+- **Data:** calendar links, the place for the weather, stocks, tasks, note, birthdays, the pickup calendar,
+  countdowns, how often to load.
+- **Device:** language, name, Wi-Fi, time zone, updates, diagnostics, back up and transfer (a file with
+  profiles, settings and personal data), quick-start card, set up again, factory reset.
 - The **?** at the top right shows a short help.
 
 ## The status bar
@@ -64,6 +66,11 @@ moment.
 - **… a ⚠ is on the screen:** open the app, the Start tab names the problem and the fix.
 - **… nothing works at all:** hold 2 seconds (restart). If that doesn't help: unplug the battery for a
   moment and plug it in again.
+
+## Waste collection
+
+Data → **pickup calendar**: the town's or the waste company's iCal link. The "Waste collection" box shows
+the next pickups with an icon per bin; the evening before, the status bar says "Tomorrow: Recycling".
 
 ## Giving it away
 

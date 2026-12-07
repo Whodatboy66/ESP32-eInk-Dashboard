@@ -7,6 +7,7 @@
 // Plain C++, tested on the PC (tests/host/test_weather_layout.cpp); Widgets.cpp draws into it.
 
 #include <cstdio>
+#include <cstring>
 
 namespace wxlayout {
 
@@ -53,6 +54,15 @@ inline int daysIn(int w) {
 inline void tempText(float c, char* out, unsigned cap) {
   int v = (int)(c < 0 ? c - 0.5f : c + 0.5f);
   std::snprintf(out, cap, "%d\xC2\xB0", v);
+}
+
+// "13° / 7°" for Classic's row of days and the sleep screen: %.0f's rounding as before, but never
+// "-0°" (stage 10: a temperature just below zero printed "-0°" there).
+inline void maxMinText(float max, float min, char* out, unsigned cap) {
+  char a[12], b[12];
+  std::snprintf(a, sizeof(a), "%.0f", max);
+  std::snprintf(b, sizeof(b), "%.0f", min);
+  std::snprintf(out, cap, "%s\xC2\xB0 / %s\xC2\xB0", std::strcmp(a, "-0") ? a : "0", std::strcmp(b, "-0") ? b : "0");
 }
 
 inline Geometry layoutFor(int w, int h) {

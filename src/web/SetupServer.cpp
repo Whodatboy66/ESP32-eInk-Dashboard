@@ -227,6 +227,16 @@ static void handleApp() {
   server.send_P(200, "text/html; charset=utf-8", reinterpret_cast<const char*>(WEB_APP_GZ), WEB_APP_GZ_LEN);
 }
 
+// Stage 10: the app's parts loaded on demand (help, quick-start card, Diagnostics), gzipped. Code
+// like the app itself: no session needed.
+static void handleExtra() {
+  setupNoteActivity();
+  server.sendHeader("Content-Encoding", "gzip");
+  server.sendHeader("Cache-Control", "no-store");
+  server.send_P(200, "application/javascript; charset=utf-8", reinterpret_cast<const char*>(WEB_EXTRA_GZ),
+                WEB_EXTRA_GZ_LEN);
+}
+
 // The dashboard with the saved layout, drawn in setup mode (no restart after a layout change).
 static void drawDashboardNow() {
   loadLayout();
@@ -255,6 +265,7 @@ static void drawDashboardNow() {
 // Routes of both modes: the setup app and its API (the old page /basic is gone since stage 7b).
 static void registerRoutes(bool hotspot) {
   server.on("/", HTTP_GET, handleApp);
+  server.on("/extra.js", HTTP_GET, handleExtra);
   registerApiRoutes(server);
   if (hotspot) {
     // OS connectivity checks (Android /generate_204, Apple /hotspot-detect.html, Windows

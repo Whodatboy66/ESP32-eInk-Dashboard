@@ -19,7 +19,8 @@ void test_widget_icons() {
                             MDI_NOZZLE,   MDI_PRINT_ON,    MDI_ALERT,  MDI_WIND,   MDI_SUNRISE,
                             MDI_SUNSET,   MDI_UMBRELLA,    MDI_WATER,  MDI_UV,     MDI_CLOUDY,
                             MDI_BATTERY_FULL, MDI_ARROW_UP, MDI_ARROW_DOWN, MDI_EQUAL, MDI_PACKAGE,
-                            MDI_TRUCK,    MDI_PACKAGE_DELIVERED};
+                            MDI_TRUCK,    MDI_PACKAGE_DELIVERED, MDI_BIN, MDI_BIN_OUTLINE, MDI_LEAF, MDI_NEWSPAPER,
+                            MDI_RECYCLE,  MDI_BOTTLE};
   for (uint32_t code : icons) {
     if (!findGlyph(&MDI_22_Sparse, code)) std::printf("missing in MDI_22_Sparse: %X\n", (unsigned)code);
     CHECK(findGlyph(&MDI_22_Sparse, code) != nullptr);

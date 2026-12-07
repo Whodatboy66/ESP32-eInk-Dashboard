@@ -13,6 +13,7 @@ extern bool forceUpdateStatusBar;     // redraw the status bar in this wake
 // one shown now (RTC: a change redraws the bar). Stage 6.
 extern char powerNote[48];
 extern uint32_t powerNoteShown;
+extern uint32_t wasteNoteShown;  // stage 10: textHash of the "Morgen: …" note in the status bar now
 inline uint32_t textHash(const char* s) {
   uint32_t h = 2166136261u;  // FNV-1a
   for (; *s; s++) h = (h ^ (uint8_t)*s) * 16777619u;

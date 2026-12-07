@@ -164,10 +164,16 @@ static void test_estimate() {
     prev = d;
   }
   CHECK(estimateDays(1, 7.0, 3000) > estimateDays(1, 0.0, 3000));  // quiet hours help
-  CHECK(estimateDays(1, 0.0, 6000) > estimateDays(1, 0.0, 3000) * 1.99);
-  // Every minute, no quiet hours, 3000 mAh: about 2 weeks with these costs (sanity of the model).
+  // Twice the capacity: nearly twice as long (the self-discharge grows with the cell, stage 10).
+  CHECK(estimateDays(1, 0.0, 6000) > estimateDays(1, 0.0, 3000) * 1.7);
+  // Stage 10: fitted to the device's own measurement (DEVICE_TESTS block 8, 2026-12-04: 0.8 % per
+  // day ≈ 131 days with every minute, no quiet hours, 3000 mAh).
   double d1 = estimateDays(1, 0.0, 3000);
-  CHECK(d1 > 7 && d1 < 30);
+  CHECK(d1 > 128 && d1 < 134);
+  // The LiPo's own self-discharge keeps long intervals believable (no year-long charge).
+  const double d30 = estimateDays(30, 0.0, 3000);
+  CHECK(d30 > 300 && d30 < 450);
+  CHECK(estimateDays(30, 7.0, 3000) < 500);
 }
 
 // Build 93: the night shows the sleep screen by default on a device being set up (new or reset); one

@@ -87,8 +87,8 @@ its own password).
 - `battery`: percent, `-1` without a sensor (or no battery measured). From build 74 it's the last
   reading taken with Wi-Fi off (`batteryAt`: its Unix time; `null` = measured now): with Wi-Fi on in
   setup / edit mode the voltage sags by a few hundredths of a volt, up to ~10 % on the flat part of
-  the LiPo curve. `usb`: always `false` for now (no USB detection in setup mode yet; planned with
-  stage 6). `time`: Unix time, `0` when the clock isn't set.
+  the LiPo curve. `usb` (build 97): a computer's USB is connected (a USB charger isn't seen). `time`:
+  Unix time, `0` when the clock isn't set.
 - `layout.template`: `"custom"` (boxes) or a built-in key (`"classic"`, `"planner"`, `"minimal"`,
   `"technical"`, `"personal"`). For a built-in grid template, `boxes` is its current result (after gap
   filling), so the editor can start from it. `show` is the list of widget keys switched on (used by
@@ -238,6 +238,21 @@ replaces the list (at most 30, titles up to 60 characters).
 (`year` 0 = unknown; `upcoming` is read-only: the next 60 days incl. the calendar link's).
 `PUT /api/birthdays` `{"manual": [...]}` replaces the hand-entered list (at most 50).
 
+`GET /api/countdowns` (build 97) → `{"countdowns": [{"name": "Urlaub", "date": "2026-12-24"}]}`; `PUT` the
+same replaces them (at most 3, names 1-30 characters, a valid date; a bad one: 400 with the reason).
+
+**Waste link** (build 97): setting `waste_url` (the town's pickup calendar, iCal), a secret like the
+calendar links (`/api/state`: `{"set": true}` only). The device reads it once a day; an abfall.io link's
+`timeperiod=YYYYMMDD-YYYYMMDD` is replaced with today until a year from today. `POST /api/check-calendar`
+with `{"waste": true}` checks the saved one (with that replacement).
+
+**Back up and transfer** (build 97, in the app): the app builds the export file from `/api/state`,
+`/api/tasks`, `/api/notes`, `/api/birthdays`, `/api/countdowns` and `GET /api/profiles?full=1` (the own
+profiles with their `look` and the current `look`), leaving out every secret, the device's own Wi-Fi /
+printer connection, pins and update policy. An import sends the parts through the same endpoints;
+profiles with `POST /api/profiles` `{"action": "import", "own": [{"name", "look"}], "look": {…}}`
+(replaces the own profiles, applies the look; every look is checked: 400 `errors.own` / `errors.look`).
+
 Characters the screen font can't show are removed when saving; the answer says so:
 `{"ok": true, "removed": "✓"}`.
 
@@ -291,6 +306,9 @@ shows the hotspot with the greeting (the welcome screen); after 5 minutes withou
 `GET /api/qr.svg?kind=hotspot` / `?kind=guide` (build 96) → `image/svg+xml`: the setup hotspot's Wi-Fi
 QR code (also in edit mode), or the guide in the repository (`docs/ANLEITUNG.md`, or `docs/GUIDE.md`
 for English). For the app's printable quick-start card. 404 for another kind, 503 without memory.
+
+`GET /extra.js` (build 97): the app's parts loaded on demand (help, quick-start card, Diagnostics, back
+up and transfer), gzipped JavaScript; no session needed (code, like `/`).
 
 `POST /api/finish` → `{"ok": true}`, leaves setup / edit mode: the device restarts into the
 dashboard. With `{"ap": true}` ("Change Wi-Fi" on the home network) it restarts into the setup

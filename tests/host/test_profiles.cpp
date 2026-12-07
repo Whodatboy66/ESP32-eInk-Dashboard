@@ -116,6 +116,29 @@ void test_ids() {
   CHECK(builtinById(0) == nullptr && builtinById(6) == nullptr && builtinById(11) == nullptr);
 }
 
+// Stage 10 (import): a look in JSON and back; validLook refuses a look that wouldn't load.
+void test_look_json_and_valid() {
+  JsonDocument doc;
+  writeLook(doc.to<JsonObject>(), sample());
+  Look back;
+  readLook(doc.as<JsonObjectConst>(), back);
+  CHECK_EQ(lookHash(back), lookHash(sample()));
+  CHECK(validLook(sample()));
+  for (const Builtin& b : BUILTINS) CHECK(validLook(b.look));
+  Look bad = sample();
+  std::snprintf(bad.tpl, sizeof(bad.tpl), "nonsense");
+  CHECK(!validLook(bad));
+  bad = sample();
+  std::snprintf(bad.boxes, sizeof(bad.boxes), "v1;sb1;0,0,9,9,clock");
+  CHECK(!validLook(bad));
+  bad = sample();
+  std::snprintf(bad.scr[0], sizeof(bad.scr[0]), "v1;broken");
+  CHECK(!validLook(bad));
+  bad = sample();
+  std::snprintf(bad.win, sizeof(bad.win), "06:00-09:00;07:00-08:00;;");  // overlapping windows
+  CHECK(!validLook(bad));
+}
+
 // Every built-in look loads as it is: a known template or valid boxes, valid screens and windows.
 void test_builtins() {
   CHECK_EQ(BUILTIN_COUNT, 5);
@@ -152,5 +175,6 @@ int main() {
   test_names();
   test_ids();
   test_builtins();
+  test_look_json_and_valid();
   return finish("profiles");
 }

@@ -156,7 +156,7 @@ void logClear() {
   storedLogDay = 0;
 }
 
-void batteryHistorySample(int clockStepMin) {
+void batteryHistorySample(int clockStepMin, int quietMin) {
   time_t now = time(nullptr);
   if (!clockSet(now) || !hasBatteryPin()) return;
   if (lastBatterySample && now - lastBatterySample < 3600 && now >= lastBatterySample) return;
@@ -165,11 +165,13 @@ void batteryHistorySample(int clockStepMin) {
   float v = readBattery();  // end of the wake: Wi-Fi is off
   batteryNoteQuiet(v);
   int mv = (int)(v * 1000.0f + 0.5f);
-  // Stage 8: the clock interval too, so the measured use (BatteryRate.h) belongs to one setting.
-  int n = snprintf(line, sizeof(line), "%ld,%d,%d,%d\n", (long)now, mv, usbPowered() ? 1 : 0, clockStepMin);
+  // Stage 8: the clock interval too, so the measured use (BatteryRate.h) belongs to one setting;
+  // stage 10: the quiet hours per day (minutes) as well.
+  int n = snprintf(line, sizeof(line), "%ld,%d,%d,%d,%d\n", (long)now, mv, usbPowered() ? 1 : 0, clockStepMin, quietMin);
   appendUserFile(BATTERY_FILE, line, n);
-  // Keep the last 7 days: trimmed when the file has grown a day past that.
-  if (userFileSize(BATTERY_FILE) > (BATTERY_KEEP + 24) * 22) {
+  // Keep the last 7 days: trimmed when the file has grown a day past that (a line is up to 26 bytes:
+  // with a smaller guess the file would be rewritten every hour).
+  if (userFileSize(BATTERY_FILE) > (BATTERY_KEEP + 24) * 27) {
     char* buf = static_cast<char*>(malloc(8 * 1024));
     if (!buf) return;
     size_t len = readUserFile(BATTERY_FILE, buf, 8 * 1024);
@@ -184,14 +186,21 @@ void batteryHistorySample(int clockStepMin) {
 battrate::Rate batteryMeasuredRate() {
   battrate::Rate r;
   std::unique_ptr<char[]> csv(new (std::nothrow) char[8 * 1024]);
-  std::unique_ptr<battrate::Sample[]> samples(new (std::nothrow) battrate::Sample[BATTERY_KEEP + 32]);
+  // The file holds up to about 235 lines before it's trimmed (BATTERY_KEEP + 24 of 22-27 bytes): room for
+  // them all, and the newest kept if there were more (the measured stretch is the newest one).
+  constexpr int MAX_SAMPLES = 260;
+  std::unique_ptr<battrate::Sample[]> samples(new (std::nothrow) battrate::Sample[MAX_SAMPLES]);
   if (!csv || !samples) return r;
   size_t len = readUserFile(BATTERY_FILE, csv.get(), 8 * 1024 - 1);
   csv[len] = '\0';
   int n = 0;
-  for (char* line = csv.get(); *line && n < BATTERY_KEEP + 32;) {
+  for (char* line = csv.get(); *line;) {
     char* next = strchr(line, '\n');
     if (next) *next = '\0';
+    if (n == MAX_SAMPLES) {  // drop the oldest
+      memmove(samples.get(), samples.get() + 1, (MAX_SAMPLES - 1) * sizeof(battrate::Sample));
+      n--;
+    }
     if (battrate::parseLine(line, samples[n])) n++;
     if (!next) break;
     line = next + 1;

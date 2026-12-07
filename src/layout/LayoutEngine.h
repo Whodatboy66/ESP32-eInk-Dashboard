@@ -9,11 +9,14 @@
 
 namespace layouts {
 
-enum class WidgetId : uint8_t { StatusBar, Clock, Weather, Agenda, Month, Stocks, Tracking, Printer, Tasks, Notes, Birthdays };
-constexpr int WIDGET_COUNT = 11;
+// New widgets only at the end: their bit is stored (show_mask), at most 16. Waste, Countdown: stage 10.
+enum class WidgetId : uint8_t { StatusBar, Clock, Weather, Agenda, Month, Stocks, Tracking, Printer, Tasks, Notes, Birthdays,
+                                Waste, Countdown };
+constexpr int WIDGET_COUNT = 13;
 // Keys used by the setup app, NVS (lay_box) and the registry, indexed by WidgetId.
 constexpr const char* WIDGET_KEYS[WIDGET_COUNT] = {"status", "clock", "weather", "agenda", "month", "stocks",
-                                                  "tracking", "printer", "tasks", "notes", "birthdays"};
+                                                  "tracking", "printer", "tasks", "notes", "birthdays", "waste",
+                                                  "countdown"};
 constexpr uint16_t widgetBit(WidgetId id) { return static_cast<uint16_t>(1u << static_cast<int>(id)); }
 constexpr uint16_t ALL_WIDGETS = static_cast<uint16_t>((1u << WIDGET_COUNT) - 1);
 
@@ -50,6 +53,8 @@ inline const Limits& limitsOf(WidgetId id) {
       {2, 1, 4, 3},  // Tasks: checkbox, title, due date
       {1, 1, 4, 3},  // Note: wrapped text
       {2, 1, 4, 3},  // Birthdays: label, name, age
+      {2, 1, 4, 3},  // Waste: icon, day, kind (stage 10)
+      {2, 1, 4, 3},  // Countdown: "Noch 12 Tage bis Urlaub" (stage 10)
   };
   return table[static_cast<int>(id)];
 }

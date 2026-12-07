@@ -1,6 +1,6 @@
 #pragma once
 // Battery use measured by the device itself (stage 8, task C5; moved from stage 10): from the hourly
-// readings in /battery.csv ("unix,millivolts,usb,clock interval"), the newest stretch on battery is
+// readings in /battery.csv ("unix,millivolts,usb,clock interval,quiet minutes"), the newest stretch on battery is
 // fitted to a straight line of charge over time. Plain C++, tested on the PC
 // (tests/host/test_battery_rate.cpp); the API reads the file (Api.cpp).
 #include <cstdio>
@@ -14,6 +14,7 @@ struct Sample {
   int mv;        // battery voltage (Wi-Fi off)
   bool usb;      // USB from a computer seen
   int interval;  // the clock interval then (minutes; 0 = unknown, older lines)
+  int quietMin;  // stage 10: the night quiet hours per day then (minutes; -1 = unknown, older lines)
 };
 
 struct Rate {
@@ -22,6 +23,7 @@ struct Rate {
   float hours = 0;      // length of the stretch measured
   int samples = 0;
   int interval = 0;     // the clock interval during it (0 = unknown)
+  int quietMin = -1;    // the quiet hours per day during it (minutes; -1 = unknown)
 };
 
 constexpr long MAX_GAP_S = 3 * 3600;   // longer: switched off or reset in between
@@ -32,16 +34,17 @@ constexpr float MIN_DROP = 2.0f;       // percentage points over the stretch, or
 
 inline bool parseLine(const char* line, Sample& s) {
   long t = 0;
-  int mv = 0, usb = 0, interval = 0;
-  const int n = std::sscanf(line, "%ld,%d,%d,%d", &t, &mv, &usb, &interval);
+  int mv = 0, usb = 0, interval = 0, quiet = -1;
+  const int n = std::sscanf(line, "%ld,%d,%d,%d,%d", &t, &mv, &usb, &interval, &quiet);
   if (n < 3) return false;
-  s = Sample{t, mv, usb != 0, n >= 4 ? interval : 0};
+  s = Sample{t, mv, usb != 0, n >= 4 ? interval : 0, n >= 5 ? quiet : -1};
   return true;
 }
 
 // The newest stretch without a break: a USB sample, a reading that isn't a battery at rest (outside
 // 3.0-4.165 V), a rise of more than CHARGE_RISE_MV (charging), a gap over MAX_GAP_S, a change of
-// the clock interval. Valid with at least MIN_HOURS, MIN_SAMPLES and a fitted drop of MIN_DROP.
+// the clock interval or of the quiet hours. Valid with at least MIN_HOURS, MIN_SAMPLES and a fitted
+// drop of MIN_DROP.
 inline Rate measureRate(const Sample* s, int n) {
   Rate r;
   if (n < MIN_SAMPLES) return r;
@@ -55,6 +58,7 @@ inline Rate measureRate(const Sample* s, int n) {
     const Sample& b = s[start];
     if (!usable(a) || b.t - a.t > MAX_GAP_S || b.t <= a.t || b.mv - a.mv > CHARGE_RISE_MV) break;
     if (a.interval && b.interval && a.interval != b.interval) break;
+    if (a.quietMin >= 0 && b.quietMin >= 0 && a.quietMin != b.quietMin) break;
     start--;
   }
   const int count = end - start + 1;
@@ -78,6 +82,7 @@ inline Rate measureRate(const Sample* s, int n) {
   r.hours = hours;
   r.samples = count;
   r.interval = s[end].interval;
+  r.quietMin = s[end].quietMin;
   return r;
 }
 

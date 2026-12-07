@@ -102,6 +102,8 @@ enum class Lang : uint8_t { De, En };
   X(DueTomorrow,       "morgen",                           "tomorrow") \
   X(NoteNone,          "Keine Notiz",                      "No note") \
   X(BdayNone,          "Keine Geburtstage in 60 Tagen",    "No birthdays in the next 60 days") \
+  X(CdNone,            "Kein Countdown",                   "No countdown") \
+  X(WasteNone,         "Keine Abfuhr in den nächsten Wochen", "No pickups in the next weeks") \
   X(BdayToday,         "Heute",                            "Today") \
   X(BdayTomorrow,      "Morgen",                           "Tomorrow") \
   X(BdayInDays,        "in %d T.",                         "in %d d") \
@@ -133,6 +135,8 @@ enum class Lang : uint8_t { De, En };
   X(WTasks,            "Aufgaben",                         "Tasks") \
   X(WNote,             "Notiz",                            "Note") \
   X(WBirthdays,        "Geburtstage",                      "Birthdays") \
+  X(WWaste,            "Müllabfuhr",                       "Waste collection") \
+  X(WCountdown,        "Countdown",                        "Countdown") \
   X(HeadAgenda,        "Heute und morgen",                 "Today and tomorrow") \
   X(HeadTracking,      "Sendungen",                        "Parcels") \
   X(HeadUpcoming,      "Demnächst",                        "Coming up") \
@@ -169,6 +173,8 @@ enum class Lang : uint8_t { De, En };
   X(HintTasks,         "Aufgaben: in der App anlegen",     "Tasks: add tasks in the app") \
   X(HintNote,          "Notiz: in der App schreiben",      "Note: write a note in the app") \
   X(HintBirthdays,     "Geburtstage: in der App eintragen", "Birthdays: add birthdays in the app") \
+  X(HintWaste,         "Müll: Abfuhrkalender in der App eintragen", "Waste: add the pickup calendar in the app") \
+  X(HintCountdown,     "Countdown: in der App eintragen",  "Countdown: add one in the app") \
   /* ---- charge screen (src/widgets/Dashboard.cpp) ---- */ \
   X(ChargeTitle,       "Akku leer: bitte laden",           "Battery empty: please charge") \
   X(ChargeVolts,       "Akku: %s V",                       "Battery: %s V") \
@@ -261,6 +267,15 @@ enum class Lang : uint8_t { De, En };
   X(EditCode,          "Code zum Eingeben:",               "Code to type in:") \
   X(EditTimeout,       "Endet nach 10 Min. Pause.",        "Closes after 10 min unused.") \
   /* ---- setup app API (src/web/Api.cpp): from here on not drawn on the screen (the app has its own font) ---- */ \
+  X(WasteRest,         "Restmüll",                         "Residual waste") \
+  X(WasteBio,          "Biotonne",                         "Organic waste") \
+  X(WastePaper,        "Papier",                           "Paper") \
+  X(WasteYellow,       "Gelbe Tonne",                      "Recycling") \
+  X(WasteGlass,        "Glas",                             "Glass") \
+  X(WasteTomorrow,     "Morgen: %s",                       "Tomorrow: %s") \
+  X(CdDays,            "Noch %d Tage bis %s",              "%d days until %s") \
+  X(CdTomorrow,        "Morgen: %s",                       "Tomorrow: %s") \
+  X(CdToday,           "Heute: %s!",                       "Today: %s!") \
   X(GiftWelcome,       "Willkommen!",                      "Welcome!") \
   X(GiftTap,           "Antippen zum Starten",             "Tap to start") \
   X(GiftStep3,         "3. Dein WLAN wählen: fertig.",     "3. Choose your Wi-Fi: done.") \
@@ -311,6 +326,11 @@ enum class Lang : uint8_t { De, En };
   X(PtBirthdays,       "Der Geburtstagskalender kann nicht gelesen werden", "The birthday calendar can't be read") \
   X(PfBirthdays,       "Prüfe den Link zum Geburtstagskalender im Tab Daten.", "Check the birthday calendar link on the Data tab.") \
   X(ApiLayoutFallback, "Das gespeicherte Layout war nicht nutzbar: Klassisch wird gezeigt.", "The saved layout could not be used: Classic is shown.") \
+  X(ApiCountdownsNotSaved, "Die Countdowns konnten nicht gespeichert werden.", "The countdowns could not be saved.") \
+  X(CdUnreadable,      "Die Countdowns konnten nicht gelesen werden.%s", "The countdowns could not be read.%s") \
+  X(CdTooMany,         "Höchstens 3 Countdowns.%s",        "At most 3 countdowns.%s") \
+  X(CdBadName,         "Ein Name mit 1 bis 30 Zeichen: „%s“", "A name of 1 to 30 characters: \"%s\"") \
+  X(CdBadDate,         "Bitte ein gültiges Datum für „%s“.", "Please a valid date for \"%s\".") \
   X(ErrGiftNoButton,   "Ohne Taste geht das nicht: nichts könnte die Anzeige wieder wecken.", "Not without a button: nothing could wake the display again.") \
   X(ErrGreeting,       "Höchstens 60 Zeichen, die die Anzeige zeigen kann.", "At most 60 characters the display can show.") \
   X(ProfFamily,        "Familienplaner",                   "Family planner") \
@@ -321,6 +341,7 @@ enum class Lang : uint8_t { De, En };
   X(ErrProfilesFull,   "Höchstens 5 eigene Profile: lösche erst eins.", "At most 5 own profiles: delete one first.") \
   X(ErrProfileName,    "Ein Name mit 1 bis 24 Zeichen, die die Anzeige zeigen kann.", "A name of 1 to 24 characters the display can show.") \
   X(ErrProfileUnknown, "Dieses Profil gibt es nicht (mehr).", "This profile doesn't exist (any more).") \
+  X(ErrImportLook,     "Das Aussehen in der Datei passt nicht zu diesem Gerät.", "The look in the file doesn't fit this device.") \
   X(ErrProfileFile,    "Die Profile konnten nicht gespeichert werden.", "The profiles could not be saved.") \
   X(ApiEstimateMeasured, "Aus der Messung des Geräts: %s %% pro Tag (über %d Std. im Akkubetrieb).", "From the device's own measurement: %s %% per day (over %d h on battery).") \
   X(ApiEstimateNote,   "Schätzung aus den ersten Messungen (20.11.2026); echte Strommessungen folgen.", "Estimate from the first measurements (2026-11-20); real current measurements follow.") \

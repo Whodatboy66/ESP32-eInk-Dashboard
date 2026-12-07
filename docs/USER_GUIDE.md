@@ -328,6 +328,25 @@ new home a tap, or connecting the battery, shows the hotspot with the greeting a
 app asks only for the Wi-Fi, then the dashboard starts. Without use for 5 minutes the hotspot sleeps
 again; a tap starts it.
 
+### Waste collection and countdown boxes (build 97)
+
+- **Müllabfuhr:** Data tab → **Abfuhrkalender (Link)**: the town's or the waste company's iCal link
+  (e.g. abfall.io's export; a one-off file can be imported into a calendar of its own and that
+  calendar's secret iCal address used). Read once a day; a year in the link (`timeperiod=…`) moves along
+  by itself. Place the box on the Screen tab: the next pickups with an icon per bin (Restmüll, Bio,
+  Papier, Gelbe Tonne / Wertstoffe, Glas; other pickups by their own name). From 18:00 the day before, the
+  status bar says "· Morgen: Gelbe Tonne".
+- **Countdown:** Data tab → up to 3 entries (name and date): "Noch 17 Tage bis Urlaub", the day before
+  "Morgen: Urlaub", on the day "Heute: Urlaub!" in a black box, gone the day after.
+
+### Back up and transfer (build 97)
+
+Device tab → **Sichern und übertragen**: **Datei herunterladen** saves the profiles, the look, the
+settings and the personal data (tasks, note, birthdays, countdowns) as a file, without Wi-Fi,
+passwords, calendar / waste links and keys. **Datei wählen** takes such a file over: choose the parts
+(profiles and the look / settings / personal data); this device keeps its Wi-Fi, links and keys. Use:
+a backup, or set up one display and copy it to the others.
+
 ### Help and the quick-start card (build 96)
 
 - The **?** at the top right of the app (every tab) shows a short help: the button, the status bar
@@ -444,8 +463,10 @@ Set in the setup app (Screen tab):
   10 % the dashboard comes back by itself.
 - **Battery capacity** (Device tab, default 3000 mAh): only used for the estimates.
 
-The estimates come from the first measured battery use (about 20 days per charge with every minute,
-no quiet hours, 3000 mAh); since build 89 the device also measures its own use (Diagnostics in the app).
+The estimates (build 97) come from the device's own measurement (0.8 % per day ≈ 131 days per charge
+with every minute, no quiet hours, 3000 mAh, December 2026) and include the cell's self-discharge (about
+3 % a month), so long intervals stay believable; the device's current measurement corrects them further.
+A measured stretch ends when the clock interval or the quiet hours change.
 
 ## Tasks, note and birthdays
 

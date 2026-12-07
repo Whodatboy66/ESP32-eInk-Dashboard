@@ -85,17 +85,15 @@ var I18N = (function () {
     restartHome: 'Saved. The device restarts and comes back in about 20 seconds (it reconnects to your Wi-Fi). This page reloads by itself.',
     restartAp: 'Saved. The device restarts and comes back in about 10 seconds. Your phone reconnects to Dashboard-Setup by itself; if this page doesn\'t come back, join Dashboard-Setup again (password on the display) and open http://192.168.4.1.',
     close: 'Close', cancel: 'Cancel',
-    helpTitle: 'Help', helpGestT: 'The button', helpGest: 'Tap: load everything again (several screens: the next one) · double tap: device info and update · hold 2 s: restart · hold 4 s: this app.',
-    helpMarksT: 'The status bar', helpMarks: '⚠ with text: a problem (what to do: Start tab) · "old" in a box: its data couldn\'t be loaded for a while · dots: which screen · "Night until 06:00": quiet hours.',
-    helpWhat: 'What do I do when …', helpMore: 'Everything else:', helpGuide: 'the full guide',
-    helpQ: [['… there\'s no Wi-Fi?', 'Is the router on? Hold 4 s: without Wi-Fi the display opens its hotspot; choose the network there.'],
-      ['… the screen doesn\'t change?', 'Tap once. During the quiet hours it waits until the morning. Battery empty? Charge it.'],
-      ['… the battery is low?', 'Below 20 % it updates every 15 minutes, below 5 % it asks to be charged. Charge with USB.'],
-      ['… the time is wrong?', 'Check the time zone on the Device tab; the time comes from the internet.'],
-      ['… no updates come?', 'Device tab → Updates: automatic on? "Check for updates now".'],
-      ['… an error is on the screen?', 'The Start tab names the problem and what to do.']],
-    cardTitle: 'Quick-start card', cardIntro: 'A card to print (postcard size) with the hotspot QR code, the button and where the help is.', cardBtn: 'Print the quick-start card…', cardPrint: 'Print', cardHotspot: 'QR code of the hotspot', cardSetupT: 'Set up', cardSetup: 'Without Wi-Fi (or after "Set up again"): scan the code with the phone\'s camera, choose your Wi-Fi in the app, done.', cardHelp: 'Help: the ? in the app. The full guide: scan this code.',
+    helpTitle: 'Help', 
+    
+    cardTitle: 'Quick-start card', cardIntro: 'A card to print (postcard size) with the hotspot QR code, the button and where the help is.', cardBtn: 'Print the quick-start card…', 
     giftTitle: 'Set up again (gift)', giftIntro: 'Forgets the Wi-Fi only; everything else stays. The display shows a gift screen with your greeting and sleeps until someone taps it: then it asks for the new home\'s Wi-Fi.', giftBtn: 'Set up again…', giftQ: 'Set up again?', giftText: 'The Wi-Fi is forgotten, the device leaves the app and shows the gift screen. Unplug the battery for the journey; the picture stays.', giftLbl: 'Greeting', giftPh: 'Welcome! (empty: "Welcome!")', giftOk: 'Show the gift screen', giftDone: 'Gift screen shown', giftDone1: 'The display now shows your greeting and sleeps.', giftDone2: 'A tap (or connecting the battery) starts it: it shows its hotspot and asks only for the Wi-Fi.',
+    extraFail: 'This part of the app didn\'t load: is the phone still connected to the display?',
+    backupTitle: 'Back up and transfer', backupIntro: 'Save the profiles, settings and personal data as a file, or take a file over from another display.', backupBtn: 'Back up and transfer…',
+    sWaste: 'Waste collection', sWasteRows: [['today', 'Residual waste'], ['tomorrow', 'Recycling'], ['Fri', 'Paper']], sCountdown: 'Countdown', sCountdownRows: ['17 days until holiday', 'Tomorrow: Grandma\'s 80th'],
+    wasteTitle: 'Waste collection', f_waste_url: 'Pickup calendar (link)', wasteNote: 'The iCal link of the town or the waste company (e.g. from abfall.io), read once a day. A year in the link ("timeperiod=…") moves along by itself. Place the "Waste collection" box on the Screen tab; the evening before a pickup the status bar says "Tomorrow: …".',
+    countdowns: 'Countdown', cdNote: 'Up to 3, each a name and a date: "17 days until holiday", on the day "Today: holiday!", gone the day after. Place the "Countdown" box on the Screen tab.', cdDate: 'Date', cdAdd: '+ Countdown', saveCd: 'Save countdowns',
     profiles: 'Profiles', profExpl: 'A profile is the look: screens, layouts, which boxes, sleep screen, picture of the day. Wi-Fi, calendars, place and power settings stay the same for all. A tap switches.', profChanged: 'changed', profSave: 'Save', profAdd: 'Save as new profile …', profName: 'Name of the profile', profOk: 'OK', profRename: 'Rename', profDelete: 'Delete', profDelAsk: 'Delete the profile "{n}"?', profFull: 'At most 5 own profiles.', profApplyQ: 'The display switches to this look.', profApply: 'Switch', profDirty: 'First show or save your changes: a profile keeps the look the display has.',
     fixFields: ['Fix this field, then save again:', 'Fix these fields, then save again:'],
     saveN: ['Save {c} change and restart', 'Save {c} changes and restart'],
@@ -161,8 +159,7 @@ var I18N = (function () {
     calName: 'Name', calNameNote: 'Shown here, in the status bar and the log, e.g. "Family", "Work".', calEvery: 'Read', calEveryCal: 'With the calendar', calEvery3h: 'Every 3 h', calEveryMorning: 'Mornings', f_ics_names: 'Name', f_ics_every: 'Read',
     f_printer_merge: 'When the printer is off', mergeAuto: 'Give its space to a neighbour (automatic)', mergeNote: 'A printer that doesn\'t answer twice is taken as switched off: no warning; the chosen box (if it makes a rectangle with the printer box) takes its place until it answers again. A tap checks right away.',
     idleView: 'When the printer is idle', idleMw: 'MakerWorld', idlePrinter: 'Printer (AMS, temperatures)', f_printer_idle: 'When the printer is idle',
-    scrTitle: 'Screens', scrExpl: 'Up to 4 screens, each with its own layout: a tap shows the next one, a time window shows one by the clock (outside all windows: screen 1). A switch loads nothing new; holding 2 s reloads everything.', scrAdd: '+ Screen', scrN: 'Screen {n}', scrName: 'Name', scrWindow: 'Time window (empty = shown by a tap only)', scrFirstWin: 'Time window (empty: shown outside the other windows)', scrKind: 'What it shows', scrKindLayout: 'Own layout', scrKindPrivacy: 'Privacy', scrRemove: 'Remove screen {n}', privacyExpl: 'Nothing personal: a large clock with the date and the weather, no status bar (later: the picture of the day). For guests, or when you don\'t want appointments on show.', scrPreset: 'Preset: "Mornings" (clock, weather, agenda, 6-9 am) and "Private" (by a tap)', presetMorning: 'Mornings', presetPrivate: 'Private', presetDone: 'Screens 2 and 3 set up: check and save', sleepSub: 'Drawn once when the quiet hours start: a moon, "Asleep until …" and a line for tomorrow. A tap shows the day screen for 5 minutes.', f_screen_count: 'Screens', f_screen_layouts: 'Screen', f_screen_windows: 'Time windows', f_screen_names: 'Name', f_sleep_on: 'Sleep screen', picTitle: 'Picture of the day', picSub: 'A public-domain print or drawing (Art Institute of Chicago) or one of your own pictures, new each morning, with a small clock. Off: a large clock with the date and the weather.', f_picture_on: 'Picture of the day',
-    measuredUse: 'Measured: {p} % per day ≈ {d} days per charge (over {h} h)', measuredNone: 'Measured use: shown here after about 12 hours on battery (not charging).',
+    scrTitle: 'Screens', scrExpl: 'Up to 4 screens, each with its own layout: a tap shows the next one, a time window shows one by the clock (outside all windows: screen 1). A switch loads nothing new; holding 2 s reloads everything.', scrAdd: '+ Screen', scrN: 'Screen {n}', scrName: 'Name', scrWindow: 'Time window (empty = shown by a tap only)', scrFirstWin: 'Time window (empty: shown outside the other windows)', scrKind: 'What it shows', scrKindLayout: 'Own layout', scrKindPrivacy: 'Privacy', scrRemove: 'Remove screen {n}', privacyExpl: 'Nothing personal, no status bar: the picture of the day with a small clock, or a large clock with the date and the weather (switch below). For guests, or when you don\'t want appointments on show.', scrPreset: 'Preset: "Mornings" (clock, weather, agenda, 6-9 am) and "Private" (by a tap)', presetMorning: 'Mornings', presetPrivate: 'Private', presetDone: 'Screens 2 and 3 set up: check and save', sleepSub: 'Drawn once when the quiet hours start: a moon, "Asleep until …" and a line for tomorrow. A tap shows the day screen for 5 minutes.', f_screen_count: 'Screens', f_screen_layouts: 'Screen', f_screen_windows: 'Time windows', f_screen_names: 'Name', f_sleep_on: 'Sleep screen', picTitle: 'Picture of the day', picSub: 'A public-domain print or drawing (Art Institute of Chicago) or one of your own pictures, new each morning, with a small clock. Off: a large clock with the date and the weather.', f_picture_on: 'Picture of the day',
     estStale: 'The estimates are updated after saving the changed quiet hours or battery capacity.',
     quietTitle: 'Quiet hours at night', quietRange: '{a} to {b}', quietOff: 'Off: updates day and night', from: 'From', until: 'Until',
     quietExpl: 'No updates during these hours. A tap on the button shows the current dashboard.',
@@ -205,23 +202,15 @@ var I18N = (function () {
     installed: 'Installed', checkUpd: 'Check for updates now', about: 'About', mode: 'Mode',
     modeHome: 'Edit mode on the home network', modeAp: 'Setup hotspot', homeNet: 'Home network', factoryReset: 'Factory reset',
     langLbl: 'Sprache / Language', langNote: 'For the display and this page. Saved with the other settings (the device restarts).',
-    noDiag: 'The device sent no diagnostics.', never: 'never since power-on', clockNotSetLow: 'clock not set', justNow: 'just now',
-    minAgo: '{n} min ago', hAgo: '{n} h ago', dAgo: '{n} d ago', none: 'none', now: 'now', inMin: 'in {n} min', inH: 'in {n} h',
-    noBattery: ': on USB power (no battery, or a full one on the charger)', noSensor: 'No battery sensor on this board.',
-    wifiOff: ' (with Wi-Fi off{t})', nowWifi: 'Now, with Wi-Fi on: {v}', sag: ' (the radio makes the voltage sag a little)',
-    workingBat: 'working battery', chartLabel: 'Battery voltage, last 7 days: {n} values, from {a} to {b}, the newest {b}.',
-    noLine: 'No line contains "{f}".', logEmpty: 'The log is empty.', nOfLines: '{n} of {m} lines', linesNewest: '{m} lines, newest first',
-    refresh: 'Refresh', usbComputer: 'USB from a computer.',
-    hatchNote: 'Hatched: 3.0-4.16 V, a battery at rest. Filled dots: USB from a computer. One value per hour.',
-    noHistory: 'No history yet: one value per hour.', services: 'Services', old: 'old',
-    thService: ['Service', 'Last success', 'Failures', 'Next retry'], wifiFails: 'Wi-Fi failures', nextTry: ', next try {t}',
-    wifiSignal: 'Wi-Fi signal', lastSync: 'Last time sync', freeMem: 'Free memory', memText: '{f} (lowest {m}, largest block {l})',
-    starts: 'Starts since power-on', devClock: 'Device clock', notSet: 'not set', log: 'Log', logFilterPh: 'For example ICS or WiFi',
-    logFilter: 'Show lines containing', downloadLog: 'Download log', copy: 'Copy', copied: 'Copied the shown lines.',
-    copyFail: 'Copying didn\'t work here: use "Download log".', clearLog: 'Clear log', clearQ: 'Clear the log?',
-    clearText: 'The stored log on the device is erased. The battery history and settings stay.', cleared: 'The log is cleared.',
-    clearFail: 'Clearing didn\'t work. Try again.',
-    logNote: 'Download log saves the whole stored log as a text file; the list shows the last 200 lines.', diagnostics: 'Diagnostics',
+    none: 'none', 
+    
+    
+    
+    
+    
+    
+    
+    diagnostics: 'Diagnostics',
     guideSteps: ['Sprache / Language', 'Wi-Fi', 'Name and place', 'Calendars', 'Screen', 'Done'], guideTitle: 'Set up your display',
     stepOf: 'Step {n} of {m}', langIntro: 'Choose the language for the display and this page. / Wähle die Sprache für die Anzeige und diese Seite.',
     wifiIntro: 'Pick your home Wi-Fi. The display uses it to load calendars, weather and updates.',
@@ -320,17 +309,15 @@ var I18N = (function () {
     restartHome: 'Gespeichert. Das Gerät startet neu und ist in etwa 20 Sekunden wieder da (es verbindet sich wieder mit deinem WLAN). Diese Seite lädt sich selbst neu.',
     restartAp: 'Gespeichert. Das Gerät startet neu und ist in etwa 10 Sekunden wieder da. Dein Handy verbindet sich von selbst wieder mit Dashboard-Setup; falls diese Seite nicht zurückkommt, verbinde dich erneut mit Dashboard-Setup (Passwort auf der Anzeige) und öffne http://192.168.4.1.',
     close: 'Schließen', cancel: 'Abbrechen',
-    helpTitle: 'Hilfe', helpGestT: 'Die Taste', helpGest: 'Tippen: alles neu laden (mehrere Bildschirme: der nächste) · zweimal tippen: Geräte-Info und Update · 2 s halten: Neustart · 4 s halten: diese App.',
-    helpMarksT: 'Die Statusleiste', helpMarks: '⚠ mit Text: ein Problem (was tun: Start-Tab) · „alt“ in einem Feld: diese Daten konnten länger nicht geladen werden · Punkte: welcher Bildschirm · „Nacht bis 06:00“: Ruhezeit.',
-    helpWhat: 'Was mache ich, wenn …', helpMore: 'Alles Weitere:', helpGuide: 'die ganze Anleitung',
-    helpQ: [['… kein WLAN da ist?', 'Läuft der Router? 4 s halten: ohne WLAN öffnet die Anzeige ihren Hotspot; dort das WLAN wählen.'],
-      ['… sich die Anzeige nicht ändert?', 'Einmal tippen. In der Ruhezeit wartet sie bis zum Morgen. Akku leer? Laden.'],
-      ['… der Akku schwach ist?', 'Unter 20 % aktualisiert sie alle 15 Minuten, unter 5 % bittet sie ums Laden. Mit USB laden.'],
-      ['… die Uhrzeit falsch ist?', 'Zeitzone auf dem Geräte-Tab prüfen; die Zeit kommt aus dem Internet.'],
-      ['… keine Updates kommen?', 'Geräte-Tab → Updates: automatisch an? „Jetzt nach Updates suchen“.'],
-      ['… ein Fehler auf der Anzeige steht?', 'Der Start-Tab nennt das Problem und was zu tun ist.']],
-    cardTitle: 'Kurzanleitung', cardIntro: 'Eine Karte zum Ausdrucken (Postkartengröße) mit dem Hotspot-QR-Code, der Taste und wo die Hilfe ist.', cardBtn: 'Kurzanleitung drucken…', cardPrint: 'Drucken', cardHotspot: 'QR-Code des Hotspots', cardSetupT: 'Einrichten', cardSetup: 'Ohne WLAN (oder nach „Neu einrichten“): den Code mit der Handykamera scannen, in der App das WLAN wählen, fertig.', cardHelp: 'Hilfe: das ? in der App. Die ganze Anleitung: diesen Code scannen.',
+    helpTitle: 'Hilfe', 
+    
+    cardTitle: 'Kurzanleitung', cardIntro: 'Eine Karte zum Ausdrucken (Postkartengröße) mit dem Hotspot-QR-Code, der Taste und wo die Hilfe ist.', cardBtn: 'Kurzanleitung drucken…', 
     giftTitle: 'Neu einrichten (Geschenk)', giftIntro: 'Vergisst nur das WLAN; alles andere bleibt. Die Anzeige zeigt einen Geschenk-Bildschirm mit deinem Gruß und schläft, bis jemand antippt: dann fragt sie nach dem WLAN des neuen Zuhauses.', giftBtn: 'Neu einrichten…', giftQ: 'Neu einrichten?', giftText: 'Das WLAN wird vergessen, das Gerät verlässt die App und zeigt den Geschenk-Bildschirm. Für den Transport den Akku abstecken; das Bild bleibt.', giftLbl: 'Gruß', giftPh: 'Frohe Weihnachten! (leer: „Willkommen!“)', giftOk: 'Geschenk-Bildschirm zeigen', giftDone: 'Geschenk-Bildschirm gezeigt', giftDone1: 'Die Anzeige zeigt jetzt deinen Gruß und schläft.', giftDone2: 'Ein Tipp (oder den Akku anstecken) startet sie: sie zeigt ihren Hotspot und fragt nur nach dem WLAN.',
+    extraFail: 'Dieser Teil der App wurde nicht geladen: ist das Handy noch mit der Anzeige verbunden?',
+    backupTitle: 'Sichern und übertragen', backupIntro: 'Profile, Einstellungen und persönliche Daten als Datei sichern, oder eine Datei von einer anderen Anzeige übernehmen.', backupBtn: 'Sichern und übertragen…',
+    sWaste: 'Müllabfuhr', sWasteRows: [['heute', 'Restmüll'], ['morgen', 'Gelbe Tonne'], ['Fr', 'Papier']], sCountdown: 'Countdown', sCountdownRows: ['Noch 17 Tage bis Urlaub', 'Morgen: Omas 80.'],
+    wasteTitle: 'Müllabfuhr', f_waste_url: 'Abfuhrkalender (Link)', wasteNote: 'Der iCal-Link der Stadt oder des Abfallbetriebs (z. B. von abfall.io), einmal am Tag gelesen. Ein Jahr im Link („timeperiod=…“) rückt von selbst weiter. Das Feld „Müllabfuhr“ auf dem Bildschirm-Tab platzieren; am Abend vor einer Abholung steht „Morgen: …“ in der Statusleiste.',
+    countdowns: 'Countdown', cdNote: 'Bis zu 3, je ein Name und ein Datum: „Noch 17 Tage bis Urlaub“, am Tag „Heute: Urlaub!“, danach verschwindet er. Das Feld „Countdown“ auf dem Bildschirm-Tab platzieren.', cdDate: 'Datum', cdAdd: '+ Countdown', saveCd: 'Countdowns speichern',
     profiles: 'Profile', profExpl: 'Ein Profil ist das Aussehen: Bildschirme, Layouts, welche Felder, Schlafbildschirm, Bild des Tages. WLAN, Kalender, Ort und Strom-Einstellungen gelten für alle. Ein Tipp wechselt.', profChanged: 'geändert', profSave: 'Speichern', profAdd: 'Als neues Profil speichern …', profName: 'Name des Profils', profOk: 'OK', profRename: 'Umbenennen', profDelete: 'Löschen', profDelAsk: 'Profil „{n}“ löschen?', profFull: 'Höchstens 5 eigene Profile.', profApplyQ: 'Die Anzeige wechselt zu diesem Aussehen.', profApply: 'Wechseln', profDirty: 'Erst deine Änderungen zeigen oder speichern: ein Profil behält das Aussehen, das die Anzeige hat.',
     fixFields: ['Korrigiere dieses Feld und speichere dann erneut:', 'Korrigiere diese Felder und speichere dann erneut:'],
     saveN: ['{c} Änderung speichern und neu starten', '{c} Änderungen speichern und neu starten'],
@@ -396,8 +383,7 @@ var I18N = (function () {
     calName: 'Name', calNameNote: 'Erscheint hier, in der Statusleiste und im Protokoll, z. B. „Familie“, „Arbeit“.', calEvery: 'Lesen', calEveryCal: 'Mit dem Kalender', calEvery3h: 'Alle 3 Std.', calEveryMorning: 'Morgens', f_ics_names: 'Name', f_ics_every: 'Lesen',
     f_printer_merge: 'Wenn der Drucker aus ist', mergeAuto: 'Platz an einen Nachbarn geben (automatisch)', mergeNote: 'Antwortet der Drucker zweimal nicht, gilt er als ausgeschaltet: keine Warnung; der gewählte Kasten (wenn er mit dem Druckerfeld ein Rechteck bildet) übernimmt den Platz, bis er wieder antwortet. Tippen prüft sofort.',
     idleView: 'Wenn der Drucker ruht', idleMw: 'MakerWorld', idlePrinter: 'Drucker (AMS, Temperaturen)', f_printer_idle: 'Wenn der Drucker ruht',
-    scrTitle: 'Bildschirme', scrExpl: 'Bis zu 4 Bildschirme, jeder mit eigenem Layout: Tippen zeigt den nächsten, ein Zeitfenster zeigt einen nach der Uhr (außerhalb aller Fenster: Bildschirm 1). Ein Wechsel lädt nichts neu; 2 s halten lädt alles neu.', scrAdd: '+ Bildschirm', scrN: 'Bildschirm {n}', scrName: 'Name', scrWindow: 'Zeitfenster (leer = nur per Tippen)', scrFirstWin: 'Zeitfenster (leer: außerhalb der anderen Fenster)', scrKind: 'Was er zeigt', scrKindLayout: 'Eigenes Layout', scrKindPrivacy: 'Privat', scrRemove: 'Bildschirm {n} entfernen', privacyExpl: 'Nichts Persönliches: eine große Uhr mit Datum und das Wetter, keine Statusleiste (später: das Bild des Tages). Für Gäste, oder wenn Termine nicht offen sichtbar sein sollen.', scrPreset: 'Vorlage: „Morgens“ (Uhr, Wetter, Termine, 6–9 Uhr) und „Privat“ (per Tippen)', presetMorning: 'Morgens', presetPrivate: 'Privat', presetDone: 'Bildschirme 2 und 3 eingerichtet: prüfen und speichern', sleepSub: 'Zu Beginn der Nachtruhe einmal gezeichnet: Mond, „Schläft bis …“ und ein Hinweis auf morgen. Tippen zeigt 5 Minuten den Tag-Bildschirm.', f_screen_count: 'Bildschirme', f_screen_layouts: 'Bildschirm', f_screen_windows: 'Zeitfenster', f_screen_names: 'Name', f_sleep_on: 'Schlafbildschirm', picTitle: 'Bild des Tages', picSub: 'Ein gemeinfreier Druck oder eine Zeichnung (Art Institute of Chicago) oder eins deiner eigenen Bilder, jeden Morgen neu, mit einer kleinen Uhr. Aus: eine große Uhr mit Datum und das Wetter.', f_picture_on: 'Bild des Tages',
-    measuredUse: 'Gemessen: {p} % pro Tag ≈ {d} Tage pro Ladung (über {h} Std.)', measuredNone: 'Gemessener Verbrauch: nach etwa 12 Stunden im Akkubetrieb (ohne Laden) hier.',
+    scrTitle: 'Bildschirme', scrExpl: 'Bis zu 4 Bildschirme, jeder mit eigenem Layout: Tippen zeigt den nächsten, ein Zeitfenster zeigt einen nach der Uhr (außerhalb aller Fenster: Bildschirm 1). Ein Wechsel lädt nichts neu; 2 s halten lädt alles neu.', scrAdd: '+ Bildschirm', scrN: 'Bildschirm {n}', scrName: 'Name', scrWindow: 'Zeitfenster (leer = nur per Tippen)', scrFirstWin: 'Zeitfenster (leer: außerhalb der anderen Fenster)', scrKind: 'Was er zeigt', scrKindLayout: 'Eigenes Layout', scrKindPrivacy: 'Privat', scrRemove: 'Bildschirm {n} entfernen', privacyExpl: 'Nichts Persönliches, keine Statusleiste: das Bild des Tages mit kleiner Uhr, oder eine große Uhr mit Datum und das Wetter (Schalter darunter). Für Gäste, oder wenn Termine nicht offen sichtbar sein sollen.', scrPreset: 'Vorlage: „Morgens“ (Uhr, Wetter, Termine, 6–9 Uhr) und „Privat“ (per Tippen)', presetMorning: 'Morgens', presetPrivate: 'Privat', presetDone: 'Bildschirme 2 und 3 eingerichtet: prüfen und speichern', sleepSub: 'Zu Beginn der Nachtruhe einmal gezeichnet: Mond, „Schläft bis …“ und ein Hinweis auf morgen. Tippen zeigt 5 Minuten den Tag-Bildschirm.', f_screen_count: 'Bildschirme', f_screen_layouts: 'Bildschirm', f_screen_windows: 'Zeitfenster', f_screen_names: 'Name', f_sleep_on: 'Schlafbildschirm', picTitle: 'Bild des Tages', picSub: 'Ein gemeinfreier Druck oder eine Zeichnung (Art Institute of Chicago) oder eins deiner eigenen Bilder, jeden Morgen neu, mit einer kleinen Uhr. Aus: eine große Uhr mit Datum und das Wetter.', f_picture_on: 'Bild des Tages',
     estStale: 'Die Schätzungen werden nach dem Speichern der geänderten Ruhezeit oder Akku-Kapazität aktualisiert.',
     quietTitle: 'Ruhezeit in der Nacht', quietRange: '{a} bis {b}', quietOff: 'Aus: Aktualisierung Tag und Nacht', from: 'Von', until: 'Bis',
     quietExpl: 'In dieser Zeit keine Aktualisierung. Ein Tipp auf die Taste zeigt das aktuelle Dashboard.',
@@ -440,23 +426,15 @@ var I18N = (function () {
     installed: 'Installiert', checkUpd: 'Jetzt nach Updates suchen', about: 'Über das Gerät', mode: 'Modus',
     modeHome: 'Bearbeitungsmodus im Heimnetz', modeAp: 'Einrichtungs-Hotspot', homeNet: 'Heimnetz', factoryReset: 'Werkseinstellungen',
     langLbl: 'Sprache / Language', langNote: 'Für die Anzeige und diese Seite. Wird mit den anderen Einstellungen gespeichert (das Gerät startet neu).',
-    noDiag: 'Das Gerät hat keine Diagnosedaten gesendet.', never: 'nie seit dem Einschalten', clockNotSetLow: 'Uhr nicht gestellt', justNow: 'gerade eben',
-    minAgo: 'vor {n} Min.', hAgo: 'vor {n} Std.', dAgo: 'vor {n} T.', none: 'keiner', now: 'jetzt', inMin: 'in {n} Min.', inH: 'in {n} Std.',
-    noBattery: ': am USB-Strom (kein Akku, oder ein voller am Ladegerät)', noSensor: 'Diese Platine hat keinen Akku-Sensor.',
-    wifiOff: ' (bei ausgeschaltetem WLAN{t})', nowWifi: 'Jetzt, mit WLAN an: {v}', sag: ' (das Funkmodul lässt die Spannung etwas absinken)',
-    workingBat: 'funktionierender Akku', chartLabel: 'Akkuspannung, letzte 7 Tage: {n} Werte, von {a} bis {b}, zuletzt {b}.',
-    noLine: 'Keine Zeile enthält „{f}“.', logEmpty: 'Das Protokoll ist leer.', nOfLines: '{n} von {m} Zeilen', linesNewest: '{m} Zeilen, neueste zuerst',
-    refresh: 'Aktualisieren', usbComputer: 'USB von einem Computer.',
-    hatchNote: 'Schraffiert: 3,0–4,16 V, ein Akku in Ruhe. Gefüllte Punkte: USB von einem Computer. Ein Wert pro Stunde.',
-    noHistory: 'Noch kein Verlauf: ein Wert pro Stunde.', services: 'Dienste', old: 'alt',
-    thService: ['Dienst', 'Zuletzt erfolgreich', 'Fehler', 'Nächster Versuch'], wifiFails: 'WLAN-Fehler', nextTry: ', nächster Versuch {t}',
-    wifiSignal: 'WLAN-Signal', lastSync: 'Letzter Zeitabgleich', freeMem: 'Freier Speicher', memText: '{f} (niedrigster {m}, größter Block {l})',
-    starts: 'Starts seit dem Einschalten', devClock: 'Geräteuhr', notSet: 'nicht gestellt', log: 'Protokoll', logFilterPh: 'Zum Beispiel ICS oder WiFi',
-    logFilter: 'Zeilen zeigen mit', downloadLog: 'Protokoll herunterladen', copy: 'Kopieren', copied: 'Die gezeigten Zeilen wurden kopiert.',
-    copyFail: 'Kopieren geht hier nicht: nutze „Protokoll herunterladen“.', clearLog: 'Protokoll löschen', clearQ: 'Protokoll löschen?',
-    clearText: 'Das gespeicherte Protokoll auf dem Gerät wird gelöscht. Akkuverlauf und Einstellungen bleiben.', cleared: 'Das Protokoll ist gelöscht.',
-    clearFail: 'Löschen hat nicht geklappt. Versuche es noch einmal.',
-    logNote: '„Protokoll herunterladen“ speichert das ganze Protokoll als Textdatei; die Liste zeigt die letzten 200 Zeilen.', diagnostics: 'Diagnose',
+    none: 'keiner', 
+    
+    
+    
+    
+    
+    
+    
+    diagnostics: 'Diagnose',
     guideSteps: ['Sprache / Language', 'WLAN', 'Name und Ort', 'Kalender', 'Bildschirm', 'Fertig'], guideTitle: 'Anzeige einrichten',
     stepOf: 'Schritt {n} von {m}', langIntro: 'Wähle die Sprache für die Anzeige und diese Seite. / Choose the language for the display and this page.',
     wifiIntro: 'Wähle dein WLAN zu Hause. Die Anzeige lädt darüber Kalender, Wetter und Updates.',
@@ -474,7 +452,6 @@ var I18N = (function () {
     setupTitle: '{n} – Einrichtung', sections: 'Bereiche', connectingDev: 'Verbinde mit dem Gerät…',
     badAnswer: 'Das Gerät hat eine Antwort geschickt, die diese Seite nicht versteht. Aktualisiere die Firmware.'
   };
-
   var cur = 'de';
   function setLang(l) { cur = D[l] ? l : 'de'; }
   function lang() { return cur; }
@@ -495,5 +472,4 @@ var I18N = (function () {
   function num(x, digits) { var s = Number(x).toFixed(digits); return cur === 'de' ? s.replace('.', ',') : s; }
   return { dict: D, t: t, tn: tn, num: num, setLang: setLang, lang: lang };
 })();
-
 if (typeof module !== 'undefined') module.exports = I18N;

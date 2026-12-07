@@ -3,6 +3,7 @@
 // tasks, the note, birthdays (hand-entered and from the birthday calendar link). OTA writes only the
 // app slots, so the data survives updates. Loaded once per wake, on first use.
 #include "Birthdays.h"
+#include "Countdowns.h"
 #include "Notes.h"
 #include "Tasks.h"
 
@@ -22,6 +23,9 @@ bool saveUserFeedBirthdays(const personal::BirthdayList& list);
 // Written only if different from what is stored (the calendar is read every 30-60 minutes).
 bool saveUserCalBirthdays(const personal::BirthdayList& list);
 bool clearUserCalBirthdays();  // empty (setting off); no write if it is already empty
+// Stage 10: the countdown box's entries (up to 3).
+const personal::CountdownList& userCountdowns();
+bool saveUserCountdowns(const personal::CountdownList& list);
 
 // The stored files as JSON, for the API (empty lists when there is none). Returns the length.
 size_t readUserFile(const char* path, char* out, size_t cap);
@@ -50,3 +54,4 @@ bool screenFontHas(uint32_t codepoint);
 #define USER_BDAY_FILE "/birthdays.json"
 #define USER_BDAY_FEED_FILE "/bday_feed.json"
 #define USER_BDAY_CAL_FILE "/bday_cal.json"
+#define USER_COUNTDOWN_FILE "/countdowns.json"  // stage 10

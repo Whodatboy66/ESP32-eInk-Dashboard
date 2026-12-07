@@ -27,7 +27,7 @@ says so; the rest once.
 - [x] Once after the first push of build 79: Actions → **Data feeds** → Run workflow (branch main)
 - [x] Releases: the pre-release **feeds** has 16 files `ferien-BW.ics` … `ferien-TH.ics`, and it is
       **not** marked "Latest" (the stable firmware release stays "Latest")
-- [ ] A week later: the Monday run happened by itself (Actions → Data feeds, scheduled), green
+- [x] A week later: the Monday run happened by itself (Actions → Data feeds, scheduled), green
 - [x] If a run fails: the old files stay online (devices keep their holidays); look at the log of the
       failed state, run again by hand later
 
@@ -149,7 +149,7 @@ correctly on the device.
       the weather there (Classic's list in the app) and the neighbours close the gap
 - [x] 12-hour clock: "9:41" with AM/PM; at 12:xx without AM/PM where it doesn't fit
 - [x] Partial refreshes over a few minutes: clock changes every minute without ghosting
-- [ ] "old" badge (updated for build 87): set **Load new data → Weather** to 15 min, then a wrong weather
+- [x] "old" badge (updated for build 87): set **Load new data → Weather** to 15 min, then a wrong weather
       place: weather keeps its last data (kept in sleep memory); after 30 min (2 × its interval) "old"
       appears and the status bar says "Das Wetter kann nicht geladen werden". Log: retries after 2, 4,
       8, 16 minutes, then every 15 min
@@ -176,13 +176,14 @@ Open (set channel **Beta**, auto install **off** first: setup app, Device tab):
       channel beta, "What's new" text. Then double tap: "Up to date: .75" (the device already has it)
 - [ ] **Hang test with the fix (build 69+):** OTA test release → `hang`; double tap, confirm tap:
       "Updated to .90005", then hangs. **Hold the button 2 s** during the hang: it must restart and come
-      back as .75 with "Update failed: previous version kept" (before build 69 a hold kept the test build)
-- [ ] OTA test release → `restore`; double tap: "Up to date: .75"
+      back as the installed build (e.g. .96) with "Update failed: previous version kept" (before build 69
+      a hold kept the test build)
+- [ ] OTA test release → `restore`; double tap: "Up to date: .96" (the installed build)
 - [ ] **Notify only:** auto install off, a newer beta release (bump `FW_BUILD`, release to beta, or use
-      the next real release): after the night check (03:00-03:59) the status bar shows the "Update
-      available" mark (with night quiet hours over 03:00: after their end, block 6b)
-- [ ] **Night install:** auto install on, a newer beta release: installs by itself between 03:00 and
-      03:59; next morning "Updated to …" was shown and the version is new
+      the next real release): after the daily check (the first wake from 03:00, until noon) the status
+      bar shows the "Update available" mark (with night quiet hours over 03:00: after their end, block 6b)
+- [ ] **Night install:** auto install on, a newer beta release: installs by itself at the first wake
+      from 03:00 (or the end of the quiet hours); in the morning the version is new
 - [x] **Battery guard:** on battery below 30 % (no USB), "Check for updates now": "Battery too low for
       an update: please charge" and nothing is installed (skip if no battery is connected yet)
 - [x] Set the channel back to Stable and auto install as you want it
@@ -251,7 +252,7 @@ phone (try it once with someone else at the end of this block).
 
 ### First start (on a reset device, see block 7)
 
-- [ ] After a factory reset: setup screen with password + QR; the app shows the 5-step guide instead of
+- [ ] After a factory reset: setup screen with password + QR; the app shows the 6-step guide instead of
       the tabs: Wi-Fi (scan, test), name + time zone (pre-filled from the phone) + place, calendars,
       screen, done
 - [ ] "Done": one restart, the dashboard appears with what was chosen
@@ -337,14 +338,14 @@ described in the app.
 - [ ] Quiet hours off: normal updates through the night
 - [ ] Night update check with quiet hours over 03:00: the log shows `[OTA] beta manifest` at the end of
       the quiet hours (06:00), not at 03:00
-- [ ] dBattery saver: below 20 % on battery (no computer USB) the status bar says "Battery saver: every
+- [ ] Battery saver: below 20 % on battery (no computer USB) the status bar says "Battery saver: every
       15 min" an the log shows `[Power] battery saver on`; above 30 % (or with a computer's USB) off again
 - [ ] Below 5 %: "Battery empty: please charge"; the log shows one short wake per hour; a tap shows the
       same screen; after charging above 10 % the dashboard comes back by itself (full refresh)
 
 ## 7. Factory reset (last, it erases everything)
 
-- [ ] App → Device → Factory reset (confirm): restarts into setup mode with a **new** hotspot password;
+- [x] App → Device → Factory reset (confirm): restarts into setup mode with a **new** hotspot password;
       tasks, note and birthdays are gone; first-start guide appears (block 6)
 
 ## 8. Battery use, measured by the device (build 89)
@@ -361,7 +362,7 @@ described in the app.
 - [x] Screen tab → clock refresh: the days per choice now say "Aus der Messung des Geräts: …"
 - [x] The same with the clock every 5 minutes for a day (optional): ____ % per day
 - [x] Send the numbers: they go into the cost model (`src/core/PowerPlan.h`, stage 10)
-- [ ] Found with them: the clock card shows ≈ 61 days for every minute, Diagnostics ≈ 131. The card
+- [x] Found with them: the clock card shows ≈ 61 days for every minute, Diagnostics ≈ 131. The card
       scales the old model (about 20 days) by measured ÷ model, clamped at 3 (`battrate::calibration`):
       the measurement is about 6.5 × the model. Stage 10: the cost model from the measurement, the
       quiet hours of the measured stretch taken into account
@@ -438,8 +439,8 @@ The names are cleaned at the next calendar update (within the hour, or double ta
 - [x] The age stays visible in every month size: "Anna wird 60" where it fits, otherwise
       "Lennart Kempf (30)", "Lennart K. (30)", or the name cut before the age ("Lenn… (30)")
 - [x] The same in the birthday widget: a long name is shortened, the "(30)" stays
-- [ ] Full-screen month, side column: school holidays read "Fr 8. Jan · Ende" above the holiday's
-      name (the name is no longer cut off)
+- [x] Full-screen month, side column: school holidays read "Fr 8. Jan · Ende" above the holiday's
+      name (the name is no longer cut off) (PC render `month-full`, 2026-12-07)
 
 ### Build 82: quiet hours and battery (log of 2026-11-25)
 
@@ -536,13 +537,13 @@ use; sleep screen and picture of the day work. Plan: [plans/STAGE8_DATA_AND_SCRE
 - [x] Each further tap moves on (1 → 2 → 3 → 1); the dots in the status bar show which (● filled)
 - [x] Time windows: e.g. screen 2 06:00-09:00: at 06:00 the normal clock wake switches to it (full
       refresh), at 09:00 back; windows that overlap are refused in the app
-- [ ] Hold 2 s: restart, everything loaded fresh (the "reload")
-- [ ] A screen set to **Schlafbildschirm** with a window: the moon, "Schläft bis <end of the window>"
-- [ ] Preset "morgens Uhr + Wetter + Termine, nachts Schlafbildschirm": three screens as described
-- [ ] Night → **Nachts: Schlafbildschirm** on: at the start of the quiet hours the sleep screen
+- [x] Hold 2 s: restart, everything loaded fresh (the "reload")
+- [x] A screen set to **Schlafbildschirm** with a window: the moon, "Schläft bis <end of the window>"
+- [x] Preset "morgens Uhr + Wetter + Termine, nachts Schlafbildschirm": three screens as described
+- [x] Night → **Nachts: Schlafbildschirm** on: at the start of the quiet hours the sleep screen
       ("Schläft bis 06:00", the tomorrow line: first appointment, weather, holiday); no wakes in the
       night (log); a tap shows the day screen, after the tap time the sleep screen comes back
-- [ ] Off (default): the night note in the status bar, as before
+- [x] Off (default): the night note in the status bar, as before
 
 ### Build 90: screens reworked, privacy screen, new weather box (owner feedback on build 89)
 
@@ -558,7 +559,7 @@ Replaces the screen checks of build 89 above where they differ (tap minutes, tem
       start / end of a time window changes it (log `[Screens] screen 2 -> 1`)
 - [x] Privacy screen: large clock with the date and the weather row, no status bar, nothing personal;
       the clock still updates every minute
-- [ ] Night sleep screen (Night card only): a tap at night shows the day screen for 5 minutes
+- [x] Night sleep screen (Night card only): a tap at night shows the day screen for 5 minutes
 - [x] Weather box in every size (renders: `tools/render/render.sh`): now with icon, temperature,
       condition, max / min; from 2 × 2: feels like, humidity, rain chance, wind, UV, dew point (and
       sunrise / sunset / clouds in the full one); the days across a full-width row start tomorrow
@@ -602,13 +603,13 @@ reach (the wake cycle, the app and its settings). A photo of the screen with bui
 
 ### Build 93: night card, sleep screen default, estimates (2026-12-04)
 
-- [ ] Screen tab → Nacht: one switch **Ruhezeit in der Nacht**; with it off nothing else shows; on:
+- [x] Screen tab → Nacht: one switch **Ruhezeit in der Nacht**; with it off nothing else shows; on:
       the times and **Nachts zeigt die Anzeige: Letztes Bild | Schlafbildschirm**, your choice as before
-- [ ] **Letztes Bild**: at the start of the quiet hours the dashboard stays with "Nacht bis …";
+- [x] **Letztes Bild**: at the start of the quiet hours the dashboard stays with "Nacht bis …";
       **Schlafbildschirm**: the moon (as in build 89)
-- [ ] Clock card and "Mit Ruhezeit / ohne": about the measured days (≈ 131 with every minute), no
+- [x] Clock card and "Mit Ruhezeit / ohne": about the measured days (≈ 131 with every minute), no
       longer stuck at 61 (set the quiet hours back to the real night first, e.g. 23:00-06:00)
-- [ ] After a factory reset (block 7): the night shows the sleep screen without changing anything
+- [x] After a factory reset (block 7): the night shows the sleep screen without changing anything
 
 ### Stage 8 as a whole (after the last part)
 
@@ -623,32 +624,84 @@ reach (the wake cycle, the app and its settings). A photo of the screen with bui
 - [x] Picture of the day: a new picture each day with title and artist; with Wi-Fi off the last one stays
 - [x] Battery: a day with 2 screens and the picture uses about the same as a day before (Diagnostics)
 
-## 11. Stage 9: profiles, gift mode, help *(not built yet)*
+## 11. Stage 9: profiles, gift mode, help (builds 94-96, one beta: .96)
 
 **Confirms stage 9:** profiles switch in one tap, a device can be prepared as a gift and set up at
-the recipient's home with WLAN only.
+the recipient's home with WLAN only, the help and the quick-start card work. Plan:
+[plans/STAGE9_PROFILES_GIFT_HELP.md](plans/STAGE9_PROFILES_GIFT_HELP.md). The PC renders of every
+existing screen are unchanged; `screen-gift`, `screen-gift-default`, `screen-setup-gift` are new
+(`tools/render/render.sh /tmp/r de screens`).
 
-- [ ] Switch between ready-made profiles: the screen redraws right away; calendars, tasks, location,
-      clock interval and quiet hours stay
-- [ ] Save an own profile with a name, change something, switch away and back; rename, delete
-- [ ] "Neu einrichten" with a greeting: the gift screen, then deep sleep; with the battery
-      disconnected the gift screen stays
-- [ ] Battery connected again (or a tap): the welcome screen with QR; the app opens on the WLAN step;
-      after WLAN the prepared dashboard appears
-- [ ] Help from every tab, German and English; the link to the full guide opens it
-- [ ] Quick-start card printed; its QR code joins the device's hotspot
+### Part A, build 94: profiles
 
-## 12. Stage 10: export / import and extras *(not built yet)*
+- [ ] Start tab → **Profile**: the five ready-made ones (Familienplaner, Persönlicher Planer,
+      Schreibtischuhr, Technik, Klassisch), none checked on a device that never chose one
+- [ ] A tap on one: the display draws that look within a few seconds, the app stays open and shows it
+      checked (Familienplaner: a tap on the device shows the privacy screen; Schreibtischuhr: large
+      clock with the weather, no status bar)
+- [ ] Calendars, tasks, place, Wi-Fi, the clock refresh and the quiet hours stay as they were
+- [ ] Change something on the Screen tab and show it on the display: **geändert** after the profile's
+      name; a tap on the checked profile brings its saved look back
+- [ ] With changes not shown yet: a tap on another profile asks first; **Speichern** / **Als neues
+      Profil** are off with a note
+- [ ] **Als neues Profil speichern …** "Küche": listed and checked; change the look, show it,
+      **Speichern**: "geändert" gone; **Umbenennen**; **Löschen** (also the checked one: none is
+      checked afterwards)
+- [ ] A 6th own profile: refused with "Höchstens 5 eigene Profile"; a name with an emoji or 25
+      characters: refused with the message under the list
+- [ ] Settings saved on the Data tab (e.g. a calendar name): no "geändert"
+- [ ] Factory reset (block 7): the own profiles are gone
 
-**Confirms stage 10:** a set-up copies to another device; waste and countdown boxes work.
+### Part B, build 95: gift mode ("Neu einrichten")
 
-- [ ] Export a file, import it on a second device (or after a factory reset): profiles and settings
-      arrive, the target's WLAN and links stay; the file contains no password or link
-- [ ] Waste box with the town's link: next pickups with icons; "Morgen: …" in the status bar from 18:00
-- [ ] Countdown: "Noch n Tage bis …", "Heute: …" on the day, gone the day after
-- [ ] Experiment (beta): on a USB charger the app is reachable at `<name>.local` without the hold;
-      unplugged, the device is back to normal sleep within a few minutes (log); a nearly full battery
-      without a charger isn't mistaken for one for long
+- [ ] Device tab → **Neu einrichten (Geschenk)** → greeting "Frohe Weihnachten!" → **Geschenk-Bildschirm
+      zeigen**: the app says so; the display: frame, bow, the greeting large, "Antippen zum Starten";
+      the log `Gift: gift screen, sleeping until the button`; no clock wakes afterwards
+- [ ] Battery off for a while and on again (or a tap): the **welcome screen**: the greeting as title,
+      the QR code, three steps, "Nach 5 Minuten Pause: antippen zum Neustart"
+- [ ] The app opens with only the Wi-Fi step, in the device's language (an English device stays
+      English); a wrong password: "testing" fails and offers to go on; the right one: saved, the
+      dashboard appears with every setting, profile and personal data as before
+- [ ] Leave the welcome screen alone for 5 minutes: it stays, the device sleeps (log `Gift: hotspot
+      timed out`); a tap brings the hotspot back
+- [ ] Empty greeting: "Willkommen!" ("Welcome!" in English); an emoji: refused at the field
+- [ ] A long greeting (60 characters): up to three lines on the gift screen; on the welcome screen cut
+      with "…"
+
+### Part C, build 96: help, guide, quick-start card
+
+- [ ] The **?** at the top right on every tab: the help (button, status bar marks, six "Was mache ich,
+      wenn …"), German and English; another tab or **Schließen** closes it
+- [ ] The link **die ganze Anleitung** opens `docs/ANLEITUNG.md` (English: `docs/GUIDE.md`) on GitHub
+- [ ] Device tab → **Kurzanleitung drucken**: the card with the device's name, two QR codes, the
+      gestures; **Drucken** prints only the card (A6 / postcard size)
+- [ ] The card's first QR code joins the device's hotspot (phone camera); the second opens the guide
+      in the app's language
+- [ ] Edit mode on the home network: the card's hotspot QR code still shows the hotspot's password
+
+## 12. Stage 10: complete the features (build 97)
+
+**Confirms stage 10:** the estimates match the measurement, the small inconsistencies are gone, the
+waste and countdown boxes work, a set-up copies to another device. Plan:
+[plans/STAGE10_COMPLETE.md](plans/STAGE10_COMPLETE.md). Renders: `waste-countdown`, `waste-large`,
+`waste-evening` are new; Classic and the sleep screen show "0°" where they showed "-0°".
+
+- [ ] The **?** help, the quick-start card and Device → Diagnostics open as before (they load a moment
+      the first time); also in the hotspot (no internet)
+- [ ] Screen tab → clock refresh: the days per choice follow the measurement (every minute: about the
+      measured days); with quiet hours on, "Mit Ruhezeit" is longer than "ohne"
+- [ ] A temperature just below zero shows "0°" in Classic's weather row and on the sleep screen
+- [ ] Diagnostics: "alt" in the services table exactly when the screen's box shows its "old" badge
+- [ ] Data → **Abfuhrkalender**: your abfall.io link (with an old year in it): **Prüfen** finds the
+      pickups; place **Müllabfuhr** on the Screen tab: the next pickups with icons, today's in a black box
+- [ ] The evening before a pickup (from 18:00): "· Morgen: Gelbe Tonne" in the status bar; gone the next
+      day (with quiet hours it stays on the resting screen until they end)
+- [ ] Data → **Countdown**: "Urlaub" on a date: "Noch n Tage bis Urlaub"; the day before "Morgen: …", on
+      the day "Heute: …!" in a black box, gone the day after; a 4th entry can't be added
+- [ ] Device → **Sichern und übertragen** → **Datei herunterladen**: the file has profiles, settings,
+      tasks, note, birthdays, countdowns, and no password, link or key (open it in a text editor)
+- [ ] **Datei wählen** on another device (or after a factory reset): choose the parts; profiles, the look,
+      settings and personal data arrive, the target's Wi-Fi and links stay
 
 ## 13. Release validation (stage 11, separate session)
 
@@ -688,4 +741,9 @@ Only tests actually performed on the device go here.
 | 2026-11-19 | before 71 | Button (stage 0 / A.6): boot without sensor, tap, double tap, 2 s and 5 s holds, sensor held HIGH 15 s, BOOT backup | All as expected (reported by user). Opening edit mode with the 5 s hold is new in build 71 and is checked in DEVICE_TESTS block 6 |
 | 2026-11-19 | .72 | Diagnostics view and log download on the device; battery reading over time | Diagnostics work (firmware line, log, download). Battery: 0.06-0.11 V without a battery, a steady 1.16-1.17 V with it on the charger (charge LED on): not charging. Either the cell is over-discharged, or the inline adapter (red and black crossed) connects it reversed: with a charger attached a reversed cell is reverse-charged, so the positive reading proves nothing. To check: battery red must end on the board's "+" pin; cell voltage at the battery's own plug (reported by user). The log showed: each printer connection attempt 30 s (printer not answering, 1 minute per wake), times jumping between UTC and local time after every Wi-Fi connect, a calendar with 1090 events (10 s per read). Fixed in build 73 |
 | 2026-11-19 | .72 | Battery after flipping the wires of the inline adapter (battery red now on the board's "+") | Charges: 4.22 V on the charger, 3.91 V (67 %) shortly after; the cell survived the reversed connection. Cause of the 1.17 V: the adapter connected the battery reversed (reported by user) |
+| by 2026-11-20 | .71-.75 | Blocks 0 (to the current build), 2 (every service still loads), 6 hotspot (setup mode) | All as expected (ticked by the owner) |
+| by 2026-11-25 | .72-.80 | Block 5 (tasks, note, birthdays), 6 diagnostics, fixes of builds 73 / 76 / 78, 9b (own code base) | As expected; open: 4 fixes of build 73, 1 of build 78 (in their blocks) (ticked by the owner) |
+| by 2026-11-30 | .79-.89 | Block 9 (stage 7 new look, 18 of 18), 6 layout editor and edit mode, 0b battery and power (10 of 10), 6b stage 6 power (4 of 8), stage 8 part A (8 of 9) | As expected; open items stay in their blocks (ticked by the owner) |
+| by 2026-12-04 | .83-.92 | Builds 83-86 (packed calendar downloads, own decompressor), stage 8 part B (8 of 8), block 4 OTA (7 of 11), build 91 (6 of 7), build 92 tidy-up smoke test (8 of 8), stage 8 as a whole (8 of 8) | As expected (ticked by the owner) |
 | 2026-12-04 | .91 | Battery use measured by the device (block 8), clock every minute, about 89 h on battery, quiet hours not active at night | 0.8 % per day ≈ 131 days per charge (Diagnostics); the clock card shows ≈ 61 days because the model factor is clamped at 3 (stage 10) (reported by user) |
+| by 2026-12-07 | .89-.93 | Stage 8 part C (9 of 9), build 90 (9 of 9), build 93 (4 of 4), block 3 layouts and data age, block 8 battery measurement, block 7 factory reset, manual tasks M (17 of 18) | As expected; stage 8 confirmed (ticked by the owner) |

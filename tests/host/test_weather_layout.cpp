@@ -63,6 +63,14 @@ void test_temp_text() {
   CHECK_STR(b, "-3°");
   tempText(4.5f, b, sizeof(b));
   CHECK_STR(b, "5°");
+  // Stage 10: Classic's row and the sleep screen ("max / min" in %.0f's rounding) without "-0°".
+  char m[24];
+  wxlayout::maxMinText(3.4f, -0.4f, m, sizeof(m));
+  CHECK_STR(m, "3° / 0°");
+  wxlayout::maxMinText(-0.2f, -4.7f, m, sizeof(m));
+  CHECK_STR(m, "0° / -5°");
+  wxlayout::maxMinText(12.6f, 7.2f, m, sizeof(m));
+  CHECK_STR(m, "13° / 7°");
 }
 
 }  // namespace

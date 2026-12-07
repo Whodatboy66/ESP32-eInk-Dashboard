@@ -12,6 +12,7 @@
 #include "../ui/SparseFont.h"
 #include "TextFit.h"
 #include "Widgets.h"
+#include "WeatherLayout.h"
 
 namespace {
 
@@ -60,7 +61,7 @@ void tomorrowLine(char* out, size_t cap) {
     else snprintf(parts[0], sizeof(parts[0]), "%d:%02d %s", s.tm_hour, s.tm_min, cal.next24hEvents[i].title);
     break;
   }
-  if (weather.count > 1) snprintf(parts[1], sizeof(parts[1]), "%.0f° / %.0f°", weather.day[1].temp_max, weather.day[1].temp_min);
+  if (weather.count > 1) wxlayout::maxMinText(weather.day[1].temp_max, weather.day[1].temp_min, parts[1], sizeof(parts[1]));
   holidays::Holiday h;
   if (holidays_on && holidays::holidayOn(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, holidays::parseState(holiday_state), &h))
     snprintf(parts[2], sizeof(parts[2]), "%s", tr(h.name));
