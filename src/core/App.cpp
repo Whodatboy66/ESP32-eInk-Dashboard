@@ -6,6 +6,7 @@
 // planWork, drawClockEarly, download, drawScreen, finishWake. A step that ends the wake (setup mode,
 // the charge screen, the night) returns true or sleeps itself.
 #include "App.h"
+#include "CrashTrail.h"
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -13,6 +14,7 @@
 #include <new>
 #include <driver/rtc_io.h>
 #include <esp_sleep.h>
+#include <esp_system.h>
 #include <string.h>
 #include <sys/time.h>
 #include <time.h>
@@ -280,6 +282,25 @@ static void startWake(Wake& w) {
   }
 }
 
+// Why the board started without a wake from deep sleep (build 99: a crash in setup mode looked like a
+// plain start in the log).
+RTC_NOINIT_ATTR crashtrail::Trail crashtrail::trail;
+
+static const char* resetReasonText() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON: return "power on";
+    case ESP_RST_EXT: return "reset pin";
+    case ESP_RST_SW: return "software restart";
+    case ESP_RST_PANIC: return "CRASH (panic)";
+    case ESP_RST_INT_WDT: return "CRASH (interrupt watchdog)";
+    case ESP_RST_TASK_WDT: return "CRASH (task watchdog)";
+    case ESP_RST_WDT: return "CRASH (watchdog)";
+    case ESP_RST_BROWNOUT: return "brownout (power too low)";
+    case ESP_RST_DEEPSLEEP: return "deep sleep";
+    default: return "other";
+  }
+}
+
 // The settings, the local time zone, the log's first lines, the update state after a restart.
 static void loadSettings(Wake& w) {
   configLoad();
@@ -288,6 +309,16 @@ static void loadSettings(Wake& w) {
   // a layout may have no clock).
   useDeviceTimezone();
   logPrintln(w.wakeMsg);
+  if (w.coldBoot) {
+    logPrintf("Restart reason: %s\n", resetReasonText());
+    const esp_reset_reason_t why = esp_reset_reason();
+    if (why != ESP_RST_POWERON && why != ESP_RST_SW && crashtrail::trail.magic == crashtrail::MAGIC) {
+      crashtrail::trail.step[sizeof(crashtrail::trail.step) - 1] = '\0';
+      logPrintf("Last step before the restart: %s\n", crashtrail::trail.step);
+      logKeepThisWake();
+    }
+  }
+  crashtrail::trail.magic = 0;
   DBGF("Firmware %s (build %d, %s, %s, settings schema %d), auto update %s, channel %s", FW_VERSION,
        FW_BUILD, FW_VARIANT, FW_DISPLAY, FW_CONFIG_SCHEMA, otaAutoInstall ? "on" : "off",
        ota::channelName(otaBeta));

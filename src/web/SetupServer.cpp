@@ -13,6 +13,7 @@
 
 #include "../../app.h"
 #include "../core/AppState.h"
+#include "../core/CrashTrail.h"
 #include "../hardware/EpaperDriver.h"
 #include "../hardware/PinMapping.h"
 #include "../hardware/TouchController.h"
@@ -239,12 +240,14 @@ static void handleExtra() {
 
 // The dashboard with the saved layout, drawn in setup mode (no restart after a layout change).
 static void drawDashboardNow() {
+  crashtrail::step("setup draw: layout");
   loadLayout();
   if (hasDisplayPowerPin()) {
     pinMode(activePins.displayPower, OUTPUT);
     digitalWrite(activePins.displayPower, HIGH);
     delay(50);
   }
+  crashtrail::step("setup draw: display init");
   SPI.begin(activePins.epdSck, -1, activePins.epdMosi, activePins.epdCs);
   display.init(115200, true, 2, false);
   display.setRotation(0);
@@ -256,7 +259,11 @@ static void drawDashboardNow() {
     canvas().fillScreen(GxEPD_WHITE);
     drawFullScreen(parts);
   } while (display.nextPage());
+  crashtrail::step("setup draw: hibernate");
   display.hibernate();
+  crashtrail::step("setup draw: done");
+  logPrintf("Setup draw done; heap %u free, %u largest block, stack %u bytes never used\n", (unsigned)ESP.getFreeHeap(),
+            (unsigned)ESP.getMaxAllocHeap(), (unsigned)uxTaskGetStackHighWaterMark(nullptr));
   redrawAll = true;  // the next normal wake draws everything fresh
   codeOnScreen = false;  // edit mode: the next login attempt brings the code back
 }
@@ -346,6 +353,7 @@ void startEditMode() {
   registerRoutes(false);
   String ip = WiFi.localIP().toString();
   logPrintf("Edit mode: http://%s.local or http://%s\n", hostName, ip.c_str());
+  logPrintf("Edit mode: heap %u free, %u largest block\n", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
   char host[48];
   snprintf(host, sizeof(host), "%s.local", hostName);
   drawSetupScreenHome(host, ip.c_str(), loginCode);
@@ -361,6 +369,7 @@ void setupModeLoop() {
 
   if (dashboardPending) {  // a layout or personal data was saved: show it (no restart)
     dashboardPending = false;
+    logFlush(true);  // build 99: what this session did is on flash before the display draws
     drawDashboardNow();
   }
   if (homeScreenPending) {  // too many wrong codes: a new code on the screen

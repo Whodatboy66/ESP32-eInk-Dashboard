@@ -711,7 +711,15 @@ waste and countdown boxes work, a set-up copies to another device. Plan:
 - [ ] Switching tabs is as quick as before build 97
 - [ ] Start tab: a tap on a profile: "Die Anzeige zeichnet …", the display shows the look, the app comes
       back with it checked; **Speichern** / **Als neues Profil** answer within a second or two
-- [ ] Data → Abfuhrkalender with your abfall.io link: **Prüfen** finds the pickups (was "HTTP 403")
+- [x] Data → Abfuhrkalender with your abfall.io link: **Prüfen** finds the pickups (was "HTTP 403")
+
+### Build 99: Diagnostics without the log inside, restart reason and memory in the log (2026-12-09)
+
+- [ ] The app's version (Device tab or Diagnostics) shows **.99**
+- [ ] Device → Diagnose: the numbers appear within a few seconds, the log follows
+- [ ] The **?** shows the help (else: the browser's network list for `extra.js`)
+- [ ] A tap on a profile: the look is drawn and setup stays; if setup ends: Diagnose → log shows
+      `Restart reason: …` and `Last step before the restart: …` (the place of the crash)
 
 ## 13. Release validation (stage 11, separate session)
 
@@ -758,3 +766,4 @@ Only tests actually performed on the device go here.
 | 2026-12-04 | .91 | Battery use measured by the device (block 8), clock every minute, about 89 h on battery, quiet hours not active at night | 0.8 % per day ≈ 131 days per charge (Diagnostics); the clock card shows ≈ 61 days because the model factor is clamped at 3 (stage 10) (reported by user) |
 | by 2026-12-07 | .89-.93 | Stage 8 part C (9 of 9), build 90 (9 of 9), build 93 (4 of 4), block 3 layouts and data age, block 8 battery measurement, block 7 factory reset, manual tasks M (17 of 18) | As expected; stage 8 confirmed (ticked by the owner) |
 | 2026-12-09 | .97 | Device test of build 97: Diagnostics, the ? help, tab switching, profiles, the waste link | Diagnostics stuck at "Lade…", the ? did nothing, tabs slow, a profile tap or save hung and wasn't applied: one cause, a flood of Diagnostics requests (fixed in .98). The abfall.io link answered 403: abfall.io refuses the HTTP library's default client name (fixed in .98) (reported by user) |
+| 2026-12-09 | .98 | Device test of build 98: Diagnostics, the ? help, a profile tap, the waste link | The abfall.io link works and shows the pickups. Diagnostics still slow, the ? didn't load, a profile tap still ended setup: build 99 takes the log out of the Diagnostics answer and logs the restart reason and free memory to find the cause (reported by user). Checked directly over the home network the same day: all requests 0.03-0.2 s, 164 KB free; a profile tap and an import reset the board with no log line, re-saving the note (redraw, same look) did not; build 99 adds the crash trail |

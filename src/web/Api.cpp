@@ -14,6 +14,7 @@
 #include <WiFi.h>
 
 #include "../../app.h"
+#include "../core/CrashTrail.h"
 #include "../core/DataStore.h"
 #include "../services/CalendarLinks.h"
 #include "../core/AppState.h"
@@ -55,11 +56,38 @@ constexpr size_t MAX_BODY = 8 * 1024;
 WebServer* srv = nullptr;
 
 // ---------- answers ----------
+// Build 99: an answer goes out in pieces of 1 KB, not as one String of its whole length (Diagnostics
+// was about 30 KB: a String that grew by reallocation and needed one large free block).
+class PieceWriter : public Print {
+ public:
+  explicit PieceWriter(WebServer* s) : s_(s) {}
+  size_t write(uint8_t c) override {
+    buf_[n_++] = c;
+    if (n_ == sizeof(buf_)) flush();
+    return 1;
+  }
+  size_t write(const uint8_t* p, size_t len) override {
+    for (size_t i = 0; i < len; i++) write(p[i]);
+    return len;
+  }
+  void flush() override {
+    if (n_) s_->sendContent(reinterpret_cast<const char*>(buf_), n_);
+    n_ = 0;
+  }
+
+ private:
+  WebServer* s_;
+  uint8_t buf_[1024];
+  size_t n_ = 0;
+};
+
 void sendJson(int code, const JsonDocument& doc) {
-  String out;
-  serializeJson(doc, out);
   srv->sendHeader("Cache-Control", "no-store");
-  srv->send(code, "application/json", out);
+  srv->setContentLength(measureJson(doc));
+  srv->send(code, "application/json", "");
+  PieceWriter out(srv);
+  serializeJson(doc, out);
+  out.flush();
 }
 
 void sendError(int code, const char* message) {
@@ -1295,20 +1323,8 @@ void handleDiagnostics() {
   doc["version"] = FW_VERSION;
   doc["bootCount"] = bootCount;
 
-  // The last 200 log lines, oldest first.
-  std::unique_ptr<char[]> text(new (std::nothrow) char[LOG_READ_MAX]);
-  JsonArray log = doc["log"].to<JsonArray>();
-  if (text) {
-    size_t len = logReadAll(text.get(), LOG_READ_MAX);
-    std::unique_ptr<const char*[]> startsP(new (std::nothrow) const char*[200]);
-    const char** starts = startsP.get();
-    int n = starts ? lastLines(text.get(), len, starts, 200) : 0;
-    for (int i = 0; i < n; i++) {
-      const char* end = strchr(starts[i], '\n');
-      size_t l = end ? (size_t)(end - starts[i]) : strlen(starts[i]);
-      log.add(String(starts[i]).substring(0, l));
-    }
-  }
+  // Build 99: the log itself comes from /api/log.txt (the app reads it next): copying its 200 lines
+  // into this answer made it about 30 KB and slow.
 
   // Battery now and the hourly history ("unix,millivolts,usb").
   JsonObject bat = doc["battery"].to<JsonObject>();
@@ -1505,11 +1521,15 @@ void handlePostProfiles() {
     const profiles::Builtin* b = profiles::builtinById(id);
     const profiles::Look* look = b ? &b->look : ownValid ? &own.p[idx].look : nullptr;
     if (!look) return sendProfileError("id", S::ErrProfileUnknown);
+    crashtrail::step("profile apply %d: settings", id);
     applyLook(*look);
     profile_active = (uint8_t)id;
     profile_sig = profiles::lookHash(*look);
     configSave();
+    logPrintf("[Profiles] applied %d; heap %u free, %u largest block\n", id, (unsigned)ESP.getFreeHeap(),
+              (unsigned)ESP.getMaxAllocHeap());
     setupScheduleDashboard();  // the screen shows the new look right away; the app stays connected
+    crashtrail::step("profile apply %d: answer", id);
     sendProfiles(own);
     return;
   }

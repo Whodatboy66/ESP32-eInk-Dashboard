@@ -199,9 +199,23 @@ function loadDiag() {
   S.diag = { busy: true, data: S.diag && S.diag.data };
   render();
   api('GET', '/api/diagnostics', undefined, { timeout: 15000 }).then(function (r) {
-    if (r.ok && r.battery) S.diag = { data: r };
-    else S.diag = { err: r.login ? '' : r.error || t('noDiag'), data: S.diag && S.diag.data };
+    if (!(r.ok && r.battery)) {
+      S.diag = { err: r.login ? '' : r.error || t('noDiag'), data: S.diag && S.diag.data };
+      render();
+      return;
+    }
+    // Build 99: the log comes as text from /api/log.txt (not inside the answer); the last 200 lines.
+    S.diag = { data: r, busy: true };
     render();
+    return api('GET', '/api/log.txt', undefined, { blob: true, timeout: 15000 }).then(function (l) {
+      var done = function (text) {
+        var lines = String(text || '').split('\n').filter(function (x) { return x.length; });
+        r.log = r.log || lines.slice(-200);
+        S.diag = { data: r };
+        render();
+      };
+      if (l.ok && l.blob) l.blob.text().then(done); else done('');
+    });
   });
 }
 // Relative times, against the device's clock.

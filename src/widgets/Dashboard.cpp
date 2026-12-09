@@ -3,6 +3,7 @@
 #include <time.h>
 
 #include "../core/AppState.h"
+#include "../core/CrashTrail.h"
 #include "../services/Bambu.h"
 #include "../ui/Canvas.h"
 #include "Clock.h"
@@ -36,6 +37,7 @@ void drawChargeScreen(float volts) {
 
 void drawWidget(LayoutItem* item, void (*draw)(LayoutItem*)) {
   if (!item) return;
+  crashtrail::step("drawing box %d", item->ID);
   setCanvasClip(item->PosX, item->PosY, item->Width, item->Height);
   draw(item);
   clearCanvasClip();
