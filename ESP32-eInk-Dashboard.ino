@@ -5,6 +5,10 @@
 #include "src/core/App.h"
 #include "src/web/SetupServer.h"
 
+// Build 100: the loop task (the whole wake, the setup app's web server, its JSON answers and the redraw in
+// setup mode) gets 16 KB of stack instead of 8 KB; tools/dev/stack_frames.py keeps single frames small.
+SET_LOOP_TASK_STACK_SIZE(16 * 1024);
+
 void setup() {
   appSetup();  // one wake; ends in deep sleep, or in setup mode
 }

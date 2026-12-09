@@ -1481,7 +1481,12 @@ void sendProfiles(const profiles::OwnList& own, bool full = false) {
     o["name"] = own.p[i].name;
     if (full) profiles::writeLook(o["look"].to<JsonObject>(), own.p[i].look);  // stage 10: the export
   }
-  if (full) profiles::writeLook(doc["look"].to<JsonObject>(), currentLook());
+  // On the heap (not a 1 KB copy on the stack) and alive until the answer is out: the JSON may point into it.
+  std::unique_ptr<profiles::Look> now(full ? new (std::nothrow) profiles::Look() : nullptr);
+  if (now) {
+    currentLook(*now);
+    profiles::writeLook(doc["look"].to<JsonObject>(), *now);
+  }
   sendJson(200, doc);
 }
 
@@ -1501,74 +1506,65 @@ void handleGetProfiles() {
   sendProfiles(*own, srv->hasArg("full"));
 }
 
-// {"action": "apply" | "save" | "add" | "rename" | "delete", "id", "name"} (SETUP_API.md).
-void handlePostProfiles() {
-  if (!allow()) return;
-  JsonDocument in;
-  if (!readJson(in)) return;
-  const char* action = in["action"] | "";
-  const int id = in["id"] | 0;
-  const char* name = in["name"] | "";
-  std::unique_ptr<profiles::OwnList> ownPtr(new (std::nothrow) profiles::OwnList());
-  if (!ownPtr) return sendError(500, tr(S::ErrProfileFile));
-  profiles::OwnList& own = *ownPtr;
-  // A stored list that couldn't be read (memory, or a file of a newer build) is never overwritten.
-  const bool listOk = loadOwnProfiles(own);
+// The profile actions, each its own function (build 100): one function for all of them reserved 6.3 KB of
+// stack for every call, which with the file reading overflowed the web server's 8 KB loop task (the
+// watchdog reset the board on every profile tap). tools/dev/stack_frames.py checks the frames per build.
+__attribute__((noinline)) void profileApply(const profiles::OwnList& own, int id) {
+  const int idx = profiles::ownIndex(id);
+  const profiles::Builtin* b = profiles::builtinById(id);
+  const profiles::Look* look = b ? &b->look : idx >= 0 && idx < own.count ? &own.p[idx].look : nullptr;
+  if (!look) return sendProfileError("id", S::ErrProfileUnknown);
+  crashtrail::step("profile apply %d: settings", id);
+  applyLook(*look);
+  profile_active = (uint8_t)id;
+  profile_sig = profiles::lookHash(*look);
+  configSave();
+  logPrintf("[Profiles] applied %d; heap %u free, %u largest block\n", id, (unsigned)ESP.getFreeHeap(),
+            (unsigned)ESP.getMaxAllocHeap());
+  setupScheduleDashboard();  // the screen shows the new look right away; the app stays connected
+  crashtrail::step("profile apply %d: answer", id);
+  sendProfiles(own);
+}
+
+// Stage 10: the own profiles and the look of an exported file; the list is replaced as a whole.
+__attribute__((noinline)) void profileImport(const JsonDocument& in, profiles::OwnList& fresh) {
+  profiles::clearList(fresh);
+  for (JsonObjectConst o : in["own"].as<JsonArrayConst>()) {
+    if (fresh.count >= profiles::MAX_OWN) break;
+    profiles::Own& p = fresh.p[fresh.count++];
+    profiles::copyText(p.name, sizeof(p.name), o["name"]);
+    profiles::readLook(o["look"], p.look);
+    if (!profiles::validName(p.name, screenFontHas) || !profiles::validLook(p.look))
+      return sendProfileError("own", S::ErrImportLook);
+  }
+  std::unique_ptr<profiles::Look> look(new (std::nothrow) profiles::Look());
+  if (!look) return sendError(503, tr(S::ApiNoMemory));
+  profiles::readLook(in["look"], *look);
+  if (!profiles::validLook(*look)) return sendProfileError("look", S::ErrImportLook);
+  if (!saveOwnProfiles(fresh)) return sendError(500, tr(S::ErrProfileFile));
+  applyLook(*look);
+  profile_active = 0;  // the imported look stands on its own
+  configSave();
+  setupScheduleDashboard();
+  sendProfiles(fresh);
+}
+
+// add / save / rename / delete: the list changes, is stored, and the active profile with it.
+__attribute__((noinline)) void profileEdit(const char* action, int id, const char* name, profiles::OwnList& own) {
   const int idx = profiles::ownIndex(id);
   const bool ownValid = idx >= 0 && idx < own.count;
-
-  if (!strcmp(action, "apply")) {
-    const profiles::Builtin* b = profiles::builtinById(id);
-    const profiles::Look* look = b ? &b->look : ownValid ? &own.p[idx].look : nullptr;
-    if (!look) return sendProfileError("id", S::ErrProfileUnknown);
-    crashtrail::step("profile apply %d: settings", id);
-    applyLook(*look);
-    profile_active = (uint8_t)id;
-    profile_sig = profiles::lookHash(*look);
-    configSave();
-    logPrintf("[Profiles] applied %d; heap %u free, %u largest block\n", id, (unsigned)ESP.getFreeHeap(),
-              (unsigned)ESP.getMaxAllocHeap());
-    setupScheduleDashboard();  // the screen shows the new look right away; the app stays connected
-    crashtrail::step("profile apply %d: answer", id);
-    sendProfiles(own);
-    return;
-  }
-  if (!strcmp(action, "import")) {  // stage 10: the own profiles and the look of an exported file
-    profiles::OwnList& fresh = own;  // replaced as a whole (the old list is no longer needed)
-    fresh = profiles::OwnList();
-    for (JsonObjectConst o : in["own"].as<JsonArrayConst>()) {
-      if (fresh.count >= profiles::MAX_OWN) break;
-      profiles::Own& p = fresh.p[fresh.count++];
-      profiles::copyText(p.name, sizeof(p.name), o["name"]);
-      profiles::readLook(o["look"], p.look);
-      if (!profiles::validName(p.name, screenFontHas) || !profiles::validLook(p.look))
-        return sendProfileError("own", S::ErrImportLook);
-    }
-    std::unique_ptr<profiles::Look> look(new (std::nothrow) profiles::Look());
-    if (!look) return sendError(503, tr(S::ApiNoMemory));
-    profiles::readLook(in["look"], *look);
-    if (!profiles::validLook(*look)) return sendProfileError("look", S::ErrImportLook);
-    if (!saveOwnProfiles(fresh)) return sendError(500, tr(S::ErrProfileFile));
-    applyLook(*look);
-    profile_active = 0;  // the imported look stands on its own
-    configSave();
-    setupScheduleDashboard();
-    sendProfiles(fresh);
-    return;
-  }
-  if (!listOk) return sendError(500, tr(S::ErrProfileFile));
   if (!strcmp(action, "add")) {
     if (own.count >= profiles::MAX_OWN) return sendProfileError("profiles", S::ErrProfilesFull);
     if (!profiles::validName(name, screenFontHas)) return sendProfileError("name", S::ErrProfileName);
     profiles::Own& p = own.p[own.count++];
     snprintf(p.name, sizeof(p.name), "%s", name);
-    p.look = currentLook();
+    currentLook(p.look);
     profile_active = (uint8_t)profiles::ownId(own.count - 1);
     profile_sig = profiles::lookHash(p.look);
   } else if (!ownValid) {
     return sendProfileError("id", S::ErrProfileUnknown);
   } else if (!strcmp(action, "save")) {
-    own.p[idx].look = currentLook();
+    currentLook(own.p[idx].look);
     profile_active = (uint8_t)id;
     profile_sig = profiles::lookHash(own.p[idx].look);
   } else if (!strcmp(action, "rename")) {
@@ -1586,6 +1582,22 @@ void handlePostProfiles() {
   if (!saveOwnProfiles(own)) return sendError(500, tr(S::ErrProfileFile));
   configSave();  // the active profile and its hash
   sendProfiles(own);
+}
+
+// {"action": "apply" | "save" | "add" | "rename" | "delete" | "import", "id", "name"} (SETUP_API.md).
+void handlePostProfiles() {
+  if (!allow()) return;
+  JsonDocument in;
+  if (!readJson(in)) return;
+  const char* action = in["action"] | "";
+  std::unique_ptr<profiles::OwnList> own(new (std::nothrow) profiles::OwnList());
+  if (!own) return sendError(500, tr(S::ErrProfileFile));
+  // A stored list that couldn't be read (memory, or a file of a newer build) is never overwritten.
+  const bool listOk = loadOwnProfiles(*own);
+  if (!strcmp(action, "apply")) return profileApply(*own, in["id"] | 0);
+  if (!strcmp(action, "import")) return profileImport(in, *own);
+  if (!listOk) return sendError(500, tr(S::ErrProfileFile));
+  profileEdit(action, in["id"] | 0, in["name"] | "", *own);
 }
 
 // Stage 9 part B, "Neu einrichten": forget the WLAN, keep everything else, show the gift screen.

@@ -114,10 +114,27 @@ inline bool validName(const char* name, bool (*fontHas)(uint32_t)) {
 
 inline void copyText(char* out, size_t cap, JsonVariantConst v) { std::snprintf(out, cap, "%s", v | ""); }
 
+// Empties a look / a list in place. Build 100: "l = Look()" and "list = OwnList()" built a 1 KB / 5 KB
+// empty copy on the stack; the web server's 8 KB loop task overflowed on every profile action.
+inline void resetLook(Look& l) {
+  l.tpl[0] = l.boxes[0] = l.win[0] = '\0';
+  for (auto& s : l.scr) s[0] = '\0';
+  for (auto& n : l.names) n[0] = '\0';
+  l.show = ALL_WIDGETS;
+  l.count = 1;
+  l.sleep = l.pic = true;
+}
+inline void clearList(OwnList& list) {
+  list.count = 0;
+  for (Own& p : list.p) {
+    p.name[0] = '\0';
+    resetLook(p.look);
+  }
+}
+
 // A look in JSON ({"tpl","boxes","show","n","scr":[3],"win","names":[4],"sleep","pic"}): /profiles.json
 // and the export (stage 10). Missing fields: the defaults; over-long strings are cut.
 inline void readLook(JsonObjectConst o, Look& l) {
-  l = Look();
   copyText(l.tpl, sizeof(l.tpl), o["tpl"]);
   copyText(l.boxes, sizeof(l.boxes), o["boxes"]);
   l.show = o["show"] | ALL_WIDGETS;
@@ -178,7 +195,7 @@ inline bool validLook(const Look& l) {
 // /profiles.json: {"v":1,"own":[{"name","tpl","boxes","show","n","scr":[3],"win","names":[4],"sleep","pic"}]}.
 // False (and an empty list) for a broken file or another version.
 inline bool readOwn(const char* json, OwnList& out) {
-  out = OwnList();
+  clearList(out);
   if (!json || !*json) return false;
   JsonDocument doc;
   if (deserializeJson(doc, json) || doc["v"] != 1 || !doc["own"].is<JsonArrayConst>()) return false;

@@ -721,6 +721,14 @@ waste and countdown boxes work, a set-up copies to another device. Plan:
 - [ ] A tap on a profile: the look is drawn and setup stays; if setup ends: Diagnose → log shows
       `Restart reason: …` and `Last step before the restart: …` (the place of the crash)
 
+### Build 100: profiles no longer crash the device (2026-12-09)
+
+- [ ] Start tab → a tap on a profile: "Die Anzeige zeichnet …", the display shows it, the app comes back
+      with it checked (no disconnect)
+- [ ] **Als neues Profil speichern …**, **Speichern**, **Umbenennen**, **Löschen**: each answers at once
+- [ ] Device → Sichern und übertragen: an import of a back-up file applies its look, setup stays
+- [ ] Diagnose → log: no `Restart reason: CRASH` after these
+
 ## 13. Release validation (stage 11, separate session)
 
 **Confirms stage 11:** a release candidate goes out to the first family device via the stable channel.
@@ -767,3 +775,4 @@ Only tests actually performed on the device go here.
 | by 2026-12-07 | .89-.93 | Stage 8 part C (9 of 9), build 90 (9 of 9), build 93 (4 of 4), block 3 layouts and data age, block 8 battery measurement, block 7 factory reset, manual tasks M (17 of 18) | As expected; stage 8 confirmed (ticked by the owner) |
 | 2026-12-09 | .97 | Device test of build 97: Diagnostics, the ? help, tab switching, profiles, the waste link | Diagnostics stuck at "Lade…", the ? did nothing, tabs slow, a profile tap or save hung and wasn't applied: one cause, a flood of Diagnostics requests (fixed in .98). The abfall.io link answered 403: abfall.io refuses the HTTP library's default client name (fixed in .98) (reported by user) |
 | 2026-12-09 | .98 | Device test of build 98: Diagnostics, the ? help, a profile tap, the waste link | The abfall.io link works and shows the pickups. Diagnostics still slow, the ? didn't load, a profile tap still ended setup: build 99 takes the log out of the Diagnostics answer and logs the restart reason and free memory to find the cause (reported by user). Checked directly over the home network the same day: all requests 0.03-0.2 s, 164 KB free; a profile tap and an import reset the board with no log line, re-saving the note (redraw, same look) did not; build 99 adds the crash trail |
+| 2026-12-09 | .99 | Direct test over the home network: Diagnostics, profiles (crash trail) | Diagnostics 0.07 s (2.6 KB), 207 KB free. A profile tap, an import and even a tap on an unknown profile reset the board: `Restart reason: CRASH (watchdog)`; the trail itself was lost with the reset, the narrowing pointed at the profile handler, whose stack frame (6.3 KB, plus 5.4 KB reading the file) overflows the 8 KB loop task (fixed in .100) (checked by Claude) |

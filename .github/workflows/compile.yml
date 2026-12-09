@@ -214,9 +214,15 @@ jobs:
             --build-property "compiler.cpp.extra_flags=-D${{ matrix.preset }}" \
             --build-property "upload.maximum_size=$APP_SLOT_BYTES" \
             --export-binaries \
+            --build-path build_path \
             --output-dir build_out \
             . 2>&1 | tee compile.log
           exit "${PIPESTATUS[0]}"
+
+      # Build 100: no stack frame of our code above 4 KB; the web server shares the loop task's stack
+      # (a 6.3 KB frame reset the board on every profile tap).
+      - name: Stack frame check
+        run: python3 tools/dev/stack_frames.py build_path 4096
 
       - name: Firmware size check
         run: |

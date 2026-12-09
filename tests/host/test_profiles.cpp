@@ -71,6 +71,44 @@ void test_file_round_trip() {
   CHECK_EQ(lookHash(back.p[1].look), lookHash(list.p[1].look));
 }
 
+// Build 100: looks and lists are emptied in place (no big copies on the device's stack); reading into a
+// filled-in look still gives every missing field its default, and a filled list reads as the file says.
+void test_reuse_in_place() {
+  Look l = sample();
+  JsonDocument doc;
+  deserializeJson(doc, "{\"tpl\":\"planner\"}");
+  readLook(doc.as<JsonObjectConst>(), l);
+  Look fresh;
+  std::snprintf(fresh.tpl, sizeof(fresh.tpl), "planner");
+  CHECK_STR(l.tpl, "planner");
+  CHECK_STR(l.boxes, "");
+  CHECK_STR(l.scr[0], "");
+  CHECK_STR(l.win, "");
+  CHECK_STR(l.names[1], "");
+  CHECK_EQ(l.show, ALL_WIDGETS);
+  CHECK_EQ(l.count, 1);
+  CHECK(l.sleep && l.pic);
+  CHECK_EQ(lookHash(l), lookHash(fresh));
+
+  static OwnList list;
+  list.count = MAX_OWN;
+  for (Own& p : list.p) {
+    std::snprintf(p.name, sizeof(p.name), "alt");
+    p.look = sample();
+  }
+  clearList(list);
+  CHECK_EQ(list.count, 0);
+  CHECK_STR(list.p[4].name, "");
+  CHECK_EQ(lookHash(list.p[4].look), lookHash(Look()));
+  list.count = 3;
+  CHECK(readOwn("{\"v\":1,\"own\":[{\"name\":\"Neu\",\"tpl\":\"minimal\"}]}", list));
+  CHECK_EQ(list.count, 1);
+  CHECK_STR(list.p[0].name, "Neu");
+  CHECK_STR(list.p[0].look.tpl, "minimal");
+  CHECK_EQ(list.p[0].look.count, 1);
+  CHECK_STR(list.p[1].name, "");
+}
+
 void test_file_broken() {
   OwnList l;
   CHECK(!readOwn("", l) && l.count == 0);
@@ -172,6 +210,7 @@ int main() {
   test_hash();
   test_file_round_trip();
   test_file_broken();
+  test_reuse_in_place();
   test_names();
   test_ids();
   test_builtins();
