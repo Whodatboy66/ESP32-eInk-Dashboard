@@ -20,3 +20,4 @@
 95: Neu einrichten: WLAN vergessen, Geschenk-Bildschirm mit deinem Gruß | Am neuen Ort: antippen, nur das WLAN eingeben, fertig
 96: Hilfe: das ? oben in der App | Kurzanleitung zum Ausdrucken mit QR-Code | Anleitung für die Familie im Repo (Deutsch / Englisch)
 97: Neu: Müllabfuhr (mit „Morgen: Gelbe Tonne“) und Countdown | Sichern und übertragen: Profile und Einstellungen als Datei | Akku-Schätzung aus der Messung; kein „-0°“ mehr
+98: Diagnose, Hilfe und Profile reagieren wieder sofort | Müllabfuhr: abfall.io-Links werden gelesen (vorher Fehler 403)

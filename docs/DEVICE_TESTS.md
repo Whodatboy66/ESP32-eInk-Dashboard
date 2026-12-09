@@ -45,7 +45,7 @@ says so; the rest once.
       a "Privatadresse im iCal-Format"? Yes: it can go into the birthday link. No: birthdays as yearly
       events in a normal calendar (found automatically, build 79) or typed into the app. Note the answer
       in the results log
-- [ ] Waste collection: does each family member's town offer a calendar link (ICS) for the pickups?
+- [x] Waste collection: does each family member's town offer a calendar link (ICS) for the pickups?
       (needed for stage 10's waste box) Note per town
 - [x] Signing key: a backup of `~/ota-signing-key/` exists in a safe place (not in the repository);
       copies on the Windows desktop are deleted
@@ -703,6 +703,16 @@ waste and countdown boxes work, a set-up copies to another device. Plan:
 - [ ] **Datei wählen** on another device (or after a factory reset): choose the parts; profiles, the look,
       settings and personal data arrive, the target's Wi-Fi and links stay
 
+### Build 98: fixes from the device test of build 97 (2026-12-09)
+
+- [ ] Device → Diagnose: opens within a few seconds, also after switching tabs and opening it again;
+      **Aktualisieren** works
+- [ ] The **?** shows the help right away (the first time: a moment of "Lade…")
+- [ ] Switching tabs is as quick as before build 97
+- [ ] Start tab: a tap on a profile: "Die Anzeige zeichnet …", the display shows the look, the app comes
+      back with it checked; **Speichern** / **Als neues Profil** answer within a second or two
+- [ ] Data → Abfuhrkalender with your abfall.io link: **Prüfen** finds the pickups (was "HTTP 403")
+
 ## 13. Release validation (stage 11, separate session)
 
 **Confirms stage 11:** a release candidate goes out to the first family device via the stable channel.
@@ -747,3 +757,4 @@ Only tests actually performed on the device go here.
 | by 2026-12-04 | .83-.92 | Builds 83-86 (packed calendar downloads, own decompressor), stage 8 part B (8 of 8), block 4 OTA (7 of 11), build 91 (6 of 7), build 92 tidy-up smoke test (8 of 8), stage 8 as a whole (8 of 8) | As expected (ticked by the owner) |
 | 2026-12-04 | .91 | Battery use measured by the device (block 8), clock every minute, about 89 h on battery, quiet hours not active at night | 0.8 % per day ≈ 131 days per charge (Diagnostics); the clock card shows ≈ 61 days because the model factor is clamped at 3 (stage 10) (reported by user) |
 | by 2026-12-07 | .89-.93 | Stage 8 part C (9 of 9), build 90 (9 of 9), build 93 (4 of 4), block 3 layouts and data age, block 8 battery measurement, block 7 factory reset, manual tasks M (17 of 18) | As expected; stage 8 confirmed (ticked by the owner) |
+| 2026-12-09 | .97 | Device test of build 97: Diagnostics, the ? help, tab switching, profiles, the waste link | Diagnostics stuck at "Lade…", the ? did nothing, tabs slow, a profile tap or save hung and wasn't applied: one cause, a flood of Diagnostics requests (fixed in .98). The abfall.io link answered 403: abfall.io refuses the HTTP library's default client name (fixed in .98) (reported by user) |

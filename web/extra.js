@@ -195,6 +195,7 @@ function cardView() {
 
 // ---------- Diagnostics (Device tab) ----------
 function loadDiag() {
+  if (S.diag && S.diag.busy) return;  // one request at a time (the device answers them one by one)
   S.diag = { busy: true, data: S.diag && S.diag.data };
   render();
   api('GET', '/api/diagnostics', undefined, { timeout: 15000 }).then(function (r) {

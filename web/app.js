@@ -1130,7 +1130,11 @@ function profileAct(body) {
   api('POST', '/api/profiles', body).then(function (r) {
     S.pr.busy = false;
     if (!r.ok) { var e = r.errors || {}; S.pr.err = e.name || e.profiles || e.id || r.error; render(); return; }
-    if (body.action === 'apply') { location.reload(); return; }  // the look changed: load it again
+    if (body.action === 'apply') {  // the display draws the new look first (a full refresh), then the app reloads
+      S.pr.busy = true; S.pr.msg = t('profDrawing'); render();
+      setTimeout(function () { location.reload(); }, 6000);
+      return;
+    }
     S.prof = r; S.pr.mode = ''; render();
   });
 }
@@ -1173,6 +1177,7 @@ function profileCard() {
     if (dirty) out.push(h('p', { class: 'note' }, t('profDirty')));
     if (P.own.length >= P.max) out.push(h('p', { class: 'note' }, t('profFull')));
   }
+  if (pr.msg) out.push(h('p', { class: 'note', role: 'status' }, spin(), ' ', pr.msg));
   if (pr.err) out.push(h('p', { class: 'err', role: 'alert' }, pr.err));
   return card(out);
 }
@@ -1741,9 +1746,12 @@ function deviceTab() {
 
 function diagSection() {
   var el = h('details', { open: !!S.diagOpen, ontoggle: function () {
+    // A newly drawn open <details> fires "toggle" too (every redraw): only a real open / close counts.
+    // (Build 97 queued a Diagnostics load per redraw while extra.js came: dozens of requests at once.)
+    if (el.open === !!S.diagOpen) return;
     S.diagOpen = el.open;
-    if (el.open && !S.diag) withExtra(function () { loadDiag(); });
-    if (el.open && !window.EXTRA) render();  // shows "Lade…" while extra.js comes
+    if (el.open && !S.diag) withExtra(function () { if (!S.diag) loadDiag(); });
+    render();  // shows "Lade…" while extra.js comes
   } }, h('summary', null, t('diagnostics')), h('div', { class: 'card' }, S.diagOpen ? extraPart('diagPart') : null));
   return el;
 }

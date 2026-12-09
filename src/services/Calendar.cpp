@@ -86,6 +86,9 @@ bool readLinesOnce(const char* url, LineFn lineFn, void* ctx, int* httpCode) {
   SecureClient client;  // certificate checked with the CA bundle
   HTTPClient http;
   http.setReuse(false);  // "Connection: close": the server ends the connection after the answer
+  // A client name like the other downloads (HttpJson.cpp): abfall.io refuses HTTPClient's default
+  // "ESP32HTTPClient" with 403 (device test 2026-12-09).
+  http.setUserAgent("Mozilla/5.0 (ESP32 eInk Dashboard)");
   if (plainOnly) http.useHTTP10(true);  // no packing, no chunks: the way that worked up to build 80
   http.setTimeout(ANSWER_TIMEOUT_MS);
   http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
