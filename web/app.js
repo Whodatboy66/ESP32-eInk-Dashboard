@@ -1979,5 +1979,14 @@ window.addEventListener('beforeunload', function (e) {
   if (S.state && !S.screen && unsavedList().length) { e.preventDefault(); e.returnValue = ''; }
 });
 
+// extra.js (help, quick-start card, Diagnostics, back-up; loaded on demand) runs outside this function:
+// the helpers it uses, as globals; S through a getter (start() replaces it). Build 101: they were
+// missing, and every part failed with "btn is not defined" (tests/web/extra_views.test.cjs).
+var SHARED = { api: api, ask: ask, btn: btn, card: card, clockAt: clockAt, cur: cur, dateTimeText: dateTimeText,
+  dayShort: dayShort, esc: esc, focusF: focusF, h: h, kv: kv, langNow: langNow, lbl: lbl, num: num, render: render,
+  restarting: restarting, signalWord: signalWord, spin: spin, t: t, toast: toast, uid: uid };
+Object.keys(SHARED).forEach(function (k) { window[k] = SHARED[k]; });
+Object.defineProperty(window, 'S', { get: function () { return S; }, configurable: true });
+
 load();
 })();

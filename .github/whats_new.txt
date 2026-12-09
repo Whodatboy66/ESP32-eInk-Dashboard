@@ -23,3 +23,4 @@
 98: Diagnose, Hilfe und Profile reagieren wieder sofort | Müllabfuhr: abfall.io-Links werden gelesen (vorher Fehler 403)
 Diagnose lädt schneller (Protokoll getrennt) | Protokoll zeigt Grund und Stelle eines Absturzes | Speicher-Werte im Protokoll
 Profile: Antippen, Speichern und Import stürzen nicht mehr ab | Einrichtung bleibt verbunden | mehr Reserve im Speicher
+Hilfe (?), Diagnose, Kurzanleitung und Sichern öffnen wieder | Profilnamen und Grüße mit Leerzeichen gehen

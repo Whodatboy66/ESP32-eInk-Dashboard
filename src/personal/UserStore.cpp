@@ -9,6 +9,7 @@
 #include <new>
 
 #include "../../app.h"
+#include "../ui/GlyphText.h"
 #include "../ui/SparseFont.h"
 #include "../core/ProfileStore.h"
 
@@ -371,5 +372,5 @@ personal::Date localToday() {
 }
 
 bool screenFontHas(uint32_t codepoint) {
-  return findGlyph(&epaperFont, codepoint) != nullptr;
+  return glyphtext::canShow(&epaperFont, codepoint);  // the space too (build 100: it has no glyph)
 }

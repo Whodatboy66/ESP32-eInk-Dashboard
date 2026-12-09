@@ -51,6 +51,10 @@ inline const GFXglyph* findGlyph(const SparseGFXfont* font, uint32_t code) {
   return nullptr;
 }
 
+// Whether the font can show a code point: a glyph of it, or the space (no glyph: drawn as a gap by
+// advanceOf). Names and greetings the user types are checked with it (build 100).
+inline bool canShow(const SparseGFXfont* font, uint32_t code) { return code == ' ' || glyphtext::findGlyph(font, code) != nullptr; }
+
 // How far a code point moves the pen: its advance, or half the font size if the font lacks it.
 inline int advanceOf(const SparseGFXfont* font, uint32_t code) {
   const GFXglyph* g = glyphtext::findGlyph(font, code);  // qualified: SparseFont.h has a global one

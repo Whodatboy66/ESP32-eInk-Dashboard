@@ -634,8 +634,8 @@ existing screen are unchanged; `screen-gift`, `screen-gift-default`, `screen-set
 
 ### Part A, build 94: profiles
 
-- [ ] Start tab → **Profile**: the five ready-made ones (Familienplaner, Persönlicher Planer,
-      Schreibtischuhr, Technik, Klassisch), none checked on a device that never chose one
+- [x] Start tab → **Profile**: the five ready-made ones (Familienplaner, Persönlicher Planer,
+      Schreibtischuhr, Technik, Klassisch), none checked on a device that never chose one (checked by Claude on the device, .100)
 - [ ] A tap on one: the display draws that look within a few seconds, the app stays open and shows it
       checked (Familienplaner: a tap on the device shows the privacy screen; Schreibtischuhr: large
       clock with the weather, no status bar)
@@ -647,8 +647,8 @@ existing screen are unchanged; `screen-gift`, `screen-gift-default`, `screen-set
 - [ ] **Als neues Profil speichern …** "Küche": listed and checked; change the look, show it,
       **Speichern**: "geändert" gone; **Umbenennen**; **Löschen** (also the checked one: none is
       checked afterwards)
-- [ ] A 6th own profile: refused with "Höchstens 5 eigene Profile"; a name with an emoji or 25
-      characters: refused with the message under the list
+- [x] A 6th own profile: refused with "Höchstens 5 eigene Profile"; a name with an emoji or 25
+      characters: refused with the message under the list (checked by Claude on the device, .100)
 - [ ] Settings saved on the Data tab (e.g. a calendar name): no "geändert"
 - [ ] Factory reset (block 7): the own profiles are gone
 
@@ -708,26 +708,36 @@ waste and countdown boxes work, a set-up copies to another device. Plan:
 - [ ] Device → Diagnose: opens within a few seconds, also after switching tabs and opening it again;
       **Aktualisieren** works
 - [ ] The **?** shows the help right away (the first time: a moment of "Lade…")
-- [ ] Switching tabs is as quick as before build 97
-- [ ] Start tab: a tap on a profile: "Die Anzeige zeichnet …", the display shows the look, the app comes
-      back with it checked; **Speichern** / **Als neues Profil** answer within a second or two
+- [x] Switching tabs is as quick as before build 97 (8-30 ms in a browser on the device, under 0.4 s with a 6 x slower CPU; checked by Claude, .100)
+- [x] Start tab: a tap on a profile: "Die Anzeige zeichnet …", the display shows the look, the app comes
+      back with it checked; **Speichern** / **Als neues Profil** answer within a second or two (.100; checked by Claude on the device, .100)
 - [x] Data → Abfuhrkalender with your abfall.io link: **Prüfen** finds the pickups (was "HTTP 403")
 
 ### Build 99: Diagnostics without the log inside, restart reason and memory in the log (2026-12-09)
 
-- [ ] The app's version (Device tab or Diagnostics) shows **.99**
+- [x] The app's version (Device tab or Diagnostics) shows **.99** (checked by Claude)
 - [ ] Device → Diagnose: the numbers appear within a few seconds, the log follows
 - [ ] The **?** shows the help (else: the browser's network list for `extra.js`)
-- [ ] A tap on a profile: the look is drawn and setup stays; if setup ends: Diagnose → log shows
-      `Restart reason: …` and `Last step before the restart: …` (the place of the crash)
+- [x] A tap on a profile: the look is drawn and setup stays; if setup ends: Diagnose → log shows
+      `Restart reason: …` and `Last step before the restart: …` (the place of the crash) (setup ended
+      with `CRASH (watchdog)`, which pointed at the profile handler: fixed in .100)
 
 ### Build 100: profiles no longer crash the device (2026-12-09)
 
-- [ ] Start tab → a tap on a profile: "Die Anzeige zeichnet …", the display shows it, the app comes back
-      with it checked (no disconnect)
-- [ ] **Als neues Profil speichern …**, **Speichern**, **Umbenennen**, **Löschen**: each answers at once
-- [ ] Device → Sichern und übertragen: an import of a back-up file applies its look, setup stays
-- [ ] Diagnose → log: no `Restart reason: CRASH` after these
+- [x] Start tab → a tap on a profile: "Die Anzeige zeichnet …", the display shows it, the app comes back
+      with it checked (no disconnect) (checked by Claude on the device, .100)
+- [x] **Als neues Profil speichern …**, **Speichern**, **Umbenennen**, **Löschen**: each answers at once (0.03-0.22 s; checked by Claude on the device, .100)
+- [x] Device → Sichern und übertragen: an import of a back-up file applies its look, setup stays (the import call itself; the view opens with build 101; checked by Claude on the device, .100)
+- [x] Diagnose → log: no `Restart reason: CRASH` after these (checked by Claude on the device, .100)
+
+### Build 101: the on-demand parts open, names with spaces (2026-12-09)
+
+- [ ] The **?** shows the help; Device → **Diagnose** shows the numbers and the log; the quick-start card
+      and **Sichern und übertragen** open (since build 97 they stayed at "Lade…": `extra.js` couldn't
+      reach the app's helpers)
+- [ ] **Als neues Profil speichern …** "Mein Profil" (with a space): accepted
+- [ ] Gift mode greeting with spaces ("Frohe Weihnachten, Oma!"): accepted (only check the field's
+      answer; no need to finish "Neu einrichten")
 
 ## 13. Release validation (stage 11, separate session)
 
@@ -776,3 +786,4 @@ Only tests actually performed on the device go here.
 | 2026-12-09 | .97 | Device test of build 97: Diagnostics, the ? help, tab switching, profiles, the waste link | Diagnostics stuck at "Lade…", the ? did nothing, tabs slow, a profile tap or save hung and wasn't applied: one cause, a flood of Diagnostics requests (fixed in .98). The abfall.io link answered 403: abfall.io refuses the HTTP library's default client name (fixed in .98) (reported by user) |
 | 2026-12-09 | .98 | Device test of build 98: Diagnostics, the ? help, a profile tap, the waste link | The abfall.io link works and shows the pickups. Diagnostics still slow, the ? didn't load, a profile tap still ended setup: build 99 takes the log out of the Diagnostics answer and logs the restart reason and free memory to find the cause (reported by user). Checked directly over the home network the same day: all requests 0.03-0.2 s, 164 KB free; a profile tap and an import reset the board with no log line, re-saving the note (redraw, same look) did not; build 99 adds the crash trail |
 | 2026-12-09 | .99 | Direct test over the home network: Diagnostics, profiles (crash trail) | Diagnostics 0.07 s (2.6 KB), 207 KB free. A profile tap, an import and even a tap on an unknown profile reset the board: `Restart reason: CRASH (watchdog)`; the trail itself was lost with the reset, the narrowing pointed at the profile handler, whose stack frame (6.3 KB, plus 5.4 KB reading the file) overflows the 8 KB loop task (fixed in .100) (checked by Claude) |
+| 2026-12-09 | .100 | Direct test over the home network and in a browser on the device: every profile action, limits and names, import, tab switching, the ? and Diagnostics | Profiles: tap, add, save, rename, delete, the 6th refused, emoji / 25 characters refused, import: all answer in 0.03-0.22 s, no crash (redraw: 11.8 of 16 KB stack unused). Tabs 8-30 ms. Found: the ? / Diagnostics / card / back-up fail with `ReferenceError: btn is not defined` (app.js shares no helpers with extra.js, since .97); profile names with a space refused (the font has no space glyph); both fixed in .101 (checked by Claude) |

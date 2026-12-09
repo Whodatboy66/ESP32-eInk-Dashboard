@@ -76,8 +76,20 @@ void test_draw() {
 
 }  // namespace
 
+// Build 100: the screen font has no glyph for the space (it is drawn as a gap), so a check by glyph
+// alone refused every profile name and gift greeting with a space ("Mein Profil", "Frohe Weihnachten").
+void test_can_show() {
+  CHECK(findGlyph(&epaperFont, ' ') == nullptr);  // why canShow exists
+  CHECK(canShow(&epaperFont, ' '));
+  CHECK(canShow(&epaperFont, 'A'));
+  CHECK(canShow(&epaperFont, 0xE4));      // ä
+  CHECK(!canShow(&epaperFont, 0x2603));   // snowman: not in the font
+  CHECK(!canShow(&epaperFont, '\n'));
+}
+
 int main() {
   test_utf8();
+  test_can_show();
   test_utf8_broken();
   test_lookup_and_width();
   test_draw();
