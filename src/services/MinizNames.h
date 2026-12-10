@@ -1,7 +1,7 @@
 #pragma once
 // Own names for the miniz functions compiled into the firmware (src/services/Inflate.c): the ESP32-C6
 // ROM linker script assigns tinfl_decompress & co. to the ROM's older copy (miniz 1.15) and that
-// assignment wins over a compiled function of the same name (build 84 still ran the ROM's). Included
+// assignment wins over a compiled function of the same name. Included
 // before miniz.h everywhere (HttpBody.h, Inflate.c, the PC tests' build of miniz.c).
 #define tinfl_decompress hb_tinfl_decompress
 #define tinfl_decompress_mem_to_heap hb_tinfl_decompress_mem_to_heap

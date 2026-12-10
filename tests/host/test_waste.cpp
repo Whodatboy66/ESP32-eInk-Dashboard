@@ -1,4 +1,4 @@
-// Host test for src/services/Waste.h (stage 10 step C): the kind of bin from a pickup's title, the
+// Host test for src/services/Waste.h: the kind of bin from a pickup's title, the
 // abfall.io period in the link, the list of the next pickups, the "Morgen: …" note. Run: tests/host/run.sh
 #include <cstring>
 

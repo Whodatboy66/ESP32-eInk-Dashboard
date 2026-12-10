@@ -1,5 +1,5 @@
 #pragma once
-// The waste collection box (stage 10 step C, docs/plans/STAGE10_COMPLETE.md): the town's pickup
+// The waste collection box: the town's pickup
 // calendar (an iCal link, e.g. abfall.io's export), the next pickups with the kind of bin, and the
 // "Morgen: Gelbe Tonne" note in the status bar from 18:00 the day before. Plain C++, tested on the PC
 // (tests/host/test_waste.cpp); Waste.cpp downloads, Widgets draw.

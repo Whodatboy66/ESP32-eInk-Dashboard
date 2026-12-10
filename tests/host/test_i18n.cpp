@@ -103,7 +103,7 @@ void test_every_text() {
   CHECK_STR(i18n::text(S::Count, Lang::De), "");  // "no text" (Registry.h NO_HINT)
   CHECK(i18n::parseLang("en") == Lang::En);
   CHECK(i18n::parseLang("de") == Lang::De);
-  CHECK(i18n::parseLang("") == Lang::De);  // devices from before build 78
+  CHECK(i18n::parseLang("") == Lang::De);  // a device that never stored a language
   CHECK(i18n::parseLang("fr") == Lang::De);
   CHECK(i18n::parseLang(nullptr) == Lang::De);
   CHECK_STR(i18n::langCode(Lang::En), "en");
@@ -223,7 +223,7 @@ void test_fits_on_screen() {
   fits(S::Unavailable1, 190);  // centered in a one-cell box (196 px)
   fits(S::Unavailable2, 190);
   fits(S::Stale, 34);
-  // MakerWorld (stage 7b): a label, then its number right-aligned at the end of a 196 px half.
+  // MakerWorld: a label, then its number right-aligned at the end of a 196 px half.
   for (S k : {S::MwLikes, S::MwDownloads, S::MwPrints, S::MwCollections, S::MwBoosts})
     fits(k, 196 - 8 - width("99999") - 8);
   fits(S::BdayToday, 92 - 10);  // birthday names start at 92 px; "Heute" in a black box (+6)
@@ -237,7 +237,7 @@ void test_fits_on_screen() {
   for (S k : {S::TrackChecking, S::TrackNoInfo, S::TrackInTransit, S::TrackPickup, S::TrackNotDelivered,
               S::TrackError, S::TrackPreparing, S::TrackEnded, S::TrackUnknown})
     for (Lang l : LANGS) {  // Classic's parcel line: icon (28 px) + 332 px
-      // Number, status and arrival with 10 px between them (stage 7b: no double spaces).
+      // Number, status and arrival with 10 px between them (no double spaces).
       char eta[48];
       std::snprintf(eta, sizeof(eta), "%s 30.12.", i18n::text(S::TrackEta, l));
       int w = width("12345678") + 10 + width(i18n::text(k, l)) + 10 + width(eta);
@@ -293,7 +293,7 @@ void checkCovers(const SparseGFXfont& f, const char* fontName, const char* s) {
   CHECK(cp == 0);
 }
 
-// Stage 7: headings, the date under the clock and AM/PM use Heading_22; the clock digits and the
+// Headings, the date under the clock and AM/PM use Heading_22; the clock digits and the
 // bold weekend digits have exactly what they draw.
 void test_heading_font_covers() {
   const S heads[] = {S::HeadAgenda, S::WTasks, S::WBirthdays, S::WNote, S::WStocks, S::HeadTracking};
@@ -312,7 +312,7 @@ void test_heading_font_covers() {
   for (Lang l : LANGS) checkCovers(Heading_22, "Heading_22", i18n::text(S::HeadUpcoming, l));
 }
 
-// Review Focus 2 (stage 7): the longest holiday name after the longest date in the status bar,
+// The longest holiday name after the longest date in the status bar,
 // with the longest power note and the right part (version, Wi-Fi bars, battery, "100 %"). The name
 // shows in full without a note; with the battery saver's note it still gets room (shortened if
 // needed), and nothing overlaps.
@@ -339,8 +339,8 @@ void test_status_holiday_fit() {
   CHECK(dateEnd + space + 12 + saver <= right - 8 || space == 0);
 }
 
-// The status bar's problem line (build 84, owner: "the attention mark with what is failing helps
-// little"): the first problem's sentence, as in the app; "Kalender 2 …" when one link failed.
+// The status bar's problem line (the attention mark alone says little about what is failing):
+// the first problem's sentence, as in the app; "Kalender 2 …" when one link failed.
 static void test_status_problem_line() {
   char line[96];
   CHECK_EQ(problemLine(0, 0, nullptr, Lang::De, line, sizeof(line)), 0);
@@ -350,7 +350,7 @@ static void test_status_problem_line() {
   CHECK_STR(line, "Ein Kalender kann nicht gelesen werden");
   CHECK_EQ(problemLine(PROBLEM_CALENDAR | PROBLEM_WEATHER, 0x01, nullptr, Lang::En, line, sizeof(line)), 2);
   CHECK_STR(line, "The weather can't be loaded");  // the first in flag order
-  // Stage 8: a link with a name says so ("Arbeit"); an unnamed one keeps "Kalender 2".
+  // A link with a name says so ("Arbeit"); an unnamed one keeps "Kalender 2".
   const char* const names[3] = {"Familie", "Arbeit", ""};
   problemLine(PROBLEM_CALENDAR, 0x02, names, Lang::De, line, sizeof(line));
   CHECK_STR(line, "Arbeit kann nicht gelesen werden");

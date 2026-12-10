@@ -1,6 +1,6 @@
 #pragma once
-// A bounded sorted insert (build 92: one copy for the agenda, its merge, parcels, school holidays and
-// the month's highlights). Plain C++, used on the PC too.
+// A bounded sorted insert (one copy for the agenda, its merge, parcels, school holidays and the
+// month's highlights). Plain C++, used on the PC too.
 
 // Inserts item into out[0..n), which is sorted, keeping at most cap entries; before(a, b): a goes
 // before b. An item equal to one already there goes after it (strict comparison: ties keep their

@@ -1,5 +1,5 @@
 #pragma once
-// Every text the user sees, in German and English (docs/plans/LOOK_AND_LANGUAGE.md, part 1): the
+// Every text the user sees, in German and English: the
 // screen (widgets, status bar, update / setup / charge screens) and what the setup app API sends
 // (problems, field errors, check results). Not here: the diagnostics log (stays English) and user
 // content (task titles, calendar entries, names). Plain C++, tested on the PC
@@ -299,7 +299,7 @@ enum class Lang : uint8_t { De, En };
   X(PtCalendarN,       "Kalender %d kann nicht gelesen werden", "Calendar %d can't be read") \
   X(PtCalendarNamed,   "%s kann nicht gelesen werden",     "%s can't be read") \
   X(CalLinkN,          "Kalender %d",                      "Calendar %d") \
-  /* ---- filament colours (stage 8, PrinterLayout.h) ---- */ \
+  /* ---- filament colours (PrinterLayout.h) ---- */ \
   X(ColBlack,         "Schwarz",                           "Black") \
   X(ColWhite,         "Weiß",                              "White") \
   X(ColGrey,          "Grau",                              "Grey") \
@@ -344,7 +344,7 @@ enum class Lang : uint8_t { De, En };
   X(ErrImportLook,     "Das Aussehen in der Datei passt nicht zu diesem Gerät.", "The look in the file doesn't fit this device.") \
   X(ErrProfileFile,    "Die Profile konnten nicht gespeichert werden.", "The profiles could not be saved.") \
   X(ApiEstimateMeasured, "Aus der Messung des Geräts: %s %% pro Tag (über %d Std. im Akkubetrieb).", "From the device's own measurement: %s %% per day (over %d h on battery).") \
-  X(ApiEstimateNote,   "Schätzung aus den ersten Messungen (20.11.2026); echte Strommessungen folgen.", "Estimate from the first measurements (2026-11-20); real current measurements follow.") \
+  X(ApiEstimateNote,   "Eine Schätzung; die eigene Messung des Geräts macht sie genauer.", "An estimate; the device's own measurement makes it more precise.") \
   X(TplPlanner,        "Planer",                           "Planner") \
   X(TplMinimal,        "Minimal",                          "Minimal") \
   X(TplTechnical,      "Technik",                          "Technical") \

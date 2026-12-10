@@ -1,7 +1,7 @@
 // The wake cycle. Every minute the board wakes from deep sleep, decides what to do (WakePlan),
 // fetches what is due, redraws what changed and sleeps again until the next minute.
 //
-// appSetup() runs the steps of one wake in this order (build 92: the steps were one function):
+// appSetup() runs the steps of one wake in this order:
 // startWake, loadSettings, startedSetup, buttonAndUpdates, chooseScreen, planPower, criticalOrNight,
 // planWork, drawClockEarly, download, drawScreen, finishWake. A step that ends the wake (setup mode,
 // the charge screen, the night) returns true or sleeps itself.
@@ -59,30 +59,30 @@ bool fullRefresh;  // this wake redraws the whole screen
 
 // Minute the clock was drawn in this wake (redrawn if the minute changes during the network work).
 static long clockDrawnMinute = -1;
-// Personal widgets (stage 4): the day they were drawn for (due labels, "in 3 d"), and the birthday
+// Personal widgets: the day they were drawn for (due labels, "in 3 d"), and the birthday
 // calendar link: the day it was read, and when to try again after a failure.
 RTC_DATA_ATTR static long personalDrawnDay = 0;
 RTC_DATA_ATTR static long tasksPurgedDay = 0;  // done tasks older than 30 days: removed once a day
-// The birthday link: once a day, after a failure once an hour. School holidays (stage 7): once a
+// The birthday link: once a day, after a failure once an hour. School holidays: once a
 // week, after a failure after 6 hours (src/core/FeedSchedule.h).
 RTC_DATA_ATTR static FeedState bdayFeed;
 RTC_DATA_ATTR static FeedState schoolFeed;
-RTC_DATA_ATTR static FeedState wasteFeed;  // stage 10: the town's pickups, once a day, 6 h after a failure
+RTC_DATA_ATTR static FeedState wasteFeed;  // the town's pickups, once a day, 6 h after a failure
 // Printer (MQTT): failed connections in a row and the time before which it isn't asked again.
 RTC_DATA_ATTR static uint8_t bambuFailures = 0;
 RTC_DATA_ATTR static time_t bambuRetryAfter = 0;  // a changed link is read right away
 
-// Power (stage 6): battery saver on at the last wake (hysteresis), the night note already shown,
+// Power: battery saver on at the last wake (hysteresis), the night note already shown,
 // the "please charge" screen shown.
 RTC_DATA_ATTR static bool saverWasOn = false;
 RTC_DATA_ATTR static bool nightShown = false;
 RTC_DATA_ATTR static bool criticalShown = false;
-// Several screens (stage 8 part C, Screens.h): the one shown, a tapped one, and the scheduled screen
-// when it was tapped (build 90: the tapped one stays until that changes).
+// Several screens (Screens.h): the one shown, a tapped one, and the scheduled screen when it was
+// tapped (the tapped one stays until that changes).
 RTC_DATA_ATTR int8_t screenShown = 0;
 RTC_DATA_ATTR static int8_t tapScreen = -1;
 RTC_DATA_ATTR static int8_t tapScheduled = -1;
-// The picture of the day (part D): the day it was loaded, and when to try again after a failure.
+// The picture of the day: the day it was loaded, and when to try again after a failure.
 RTC_DATA_ATTR static long pictureDay = 0;
 RTC_DATA_ATTR static time_t pictureRetryAt = 0;
 
@@ -90,7 +90,7 @@ constexpr uint32_t LOW_POWER_MHZ = 80;
 constexpr unsigned long SERIAL_BAUD = 115200;
 constexpr int NIGHT_TAP_MIN = 5;  // a tap at night shows the day screen this long (sleep screen on)
 
-static int historyStepMin = 0;  // this wake's clock interval, for the battery history (stage 8)
+static int historyStepMin = 0;  // this wake's clock interval, for the battery history
 
 // What the steps of one wake share (lives in appSetup's frame for the whole wake).
 struct Wake {
@@ -98,7 +98,7 @@ struct Wake {
   bool coldBoot = false;
   bool buttonWoke = false;
   bool bootButtonSetup = false;  // BOOT held after a reset (BOOT_BUTTON_PIN boards)
-  bool forceFetch = false;       // stage 8: a full redraw draws from the store; only these download everything
+  bool forceFetch = false;       // a full redraw draws from the store; only these download everything
   const char* wakeMsg = "";
   uint16_t problemsAtStart = 0;  // a change is worth keeping in the diagnostics log
   bool screenTap = false;
@@ -139,7 +139,7 @@ struct Wake {
 // The minute on the clock (changes exactly when HH:MM does).
 static long minuteNow() { return (long)(time(nullptr) / 60); }
 
-// A data type's refresh interval in minutes (stage 8: its own setting; the clock interval caps it
+// A data type's refresh interval in minutes (its own setting; the clock interval caps it
 // in WakePlan / DataStore.h).
 static int intervalOf(Service svc) { return data_interval[(int)svc]; }
 
@@ -282,8 +282,8 @@ static void startWake(Wake& w) {
   }
 }
 
-// Why the board started without a wake from deep sleep (build 99: a crash in setup mode looked like a
-// plain start in the log).
+// Why the board started without a wake from deep sleep (logged, so a crash in setup mode doesn't look
+// like a plain start).
 RTC_NOINIT_ATTR crashtrail::Trail crashtrail::trail;
 
 static const char* resetReasonText() {
@@ -305,8 +305,7 @@ static const char* resetReasonText() {
 static void loadSettings(Wake& w) {
   configLoad();
   w.problemsAtStart = problems;
-  // Local time for everything drawn (the clock widget used to be the only place that set it, and
-  // a layout may have no clock).
+  // Local time for everything drawn (set here, not by the clock widget: a layout may have no clock).
   useDeviceTimezone();
   logPrintln(w.wakeMsg);
   if (w.coldBoot) {
@@ -325,7 +324,7 @@ static void loadSettings(Wake& w) {
   otaReadBootState();
   if (w.coldBoot) configCheckSerialFactoryReset();  // after otaReadBootState: confirms a pending update
 #ifdef OTA_TEST_CRASH
-  // Test build only (docs/OTA_TESTS.md): crash in the first start after an over-the-air install,
+  // Test build only: crash in the first start after an over-the-air install,
   // before the update can confirm itself. Never crashes when flashed over USB.
   if (otaPendingVerify) {
     logPrintln("[OTA test] crashing on purpose");
@@ -385,9 +384,9 @@ static bool buttonAndUpdates(Wake& w) {
     ESP.restart();
   }
   const bool updateScreenRequested = action == BUTTON_ACTION_UPDATE;
-  // A single tap with several screens (stage 8): the next screen, drawn from the store (no downloads);
-  // it stays until the next tap or until the schedule changes (build 90). With one screen a tap still
-  // loads everything fresh, as before.
+  // A single tap with several screens: the next screen, drawn from the store (no downloads); it stays
+  // until the next tap or until the schedule changes. With one screen a tap still loads everything
+  // fresh.
   w.screenTap = w.buttonWoke && action == BUTTON_ACTION_NONE && screen_count >= 2;
   if (w.screenTap) w.forceFetch = false;
   // From here a watcher task follows the button while the dashboard is awake (TouchController.cpp).
@@ -404,7 +403,7 @@ static bool buttonAndUpdates(Wake& w) {
   }
   otaBootCheck();
 #ifdef OTA_TEST_HANG
-  // Test build only (docs/OTA_TESTS.md): hang after "Updated to" in the first start after an
+  // Test build only: hang after "Updated to" in the first start after an
   // over-the-air install; the 3-minute timer must restart the board and roll back.
   if (otaPendingVerify) {
     logPrintln("[OTA test] hanging on purpose");
@@ -414,7 +413,7 @@ static bool buttonAndUpdates(Wake& w) {
   return false;
 }
 
-// Which screen now (stage 8 part C): a tapped one, else by time window, else the first; its layout.
+// Which screen now: a tapped one, else by time window, else the first; its layout.
 // A changed layout (template, a widget on or off) is drawn with a full refresh, everything fetched,
 // so no ghosts of the old one stay.
 static void chooseScreen(Wake& w) {
@@ -450,7 +449,7 @@ static void chooseScreen(Wake& w) {
   }
 }
 
-// Power (stage 6, src/core/PowerPlan.h): clock interval, night quiet hours, battery saver,
+// Power (src/core/PowerPlan.h): clock interval, night quiet hours, battery saver,
 // critical battery. Measured now, before Wi-Fi: the voltage doesn't sag yet.
 static void planPower(Wake& w) {
   power::Inputs& powerIn = w.powerIn;
@@ -508,7 +507,7 @@ static void criticalOrNight(Wake& w) {
     if (!nightShown) {  // first wake of the night: the note in the status bar, then one long sleep
       DBGF("[Power] night until %02d:%02d", quiet_to / 60, quiet_to % 60);
       LayoutItem* bar = getLayout(box::STATUS);
-      if (sleep_on) {  // stage 8: the sleep screen instead (drawn once, full refresh)
+      if (sleep_on) {  // the sleep screen instead (drawn once, full refresh)
         drawWholeScreen([] { drawSleepScreen(quiet_to); });
         drew = true;
       } else if (bar) {
@@ -547,7 +546,7 @@ static void fillWakeInputs(Wake& w) {
   wake.bambuRefresh = refreshOf(w.infoBambu);
   wake.hasIcsFeeds = hasIcsFeeds();
   wake.hasAerodataboxKey = aerodatabox_key[0] != '\0';
-  // MakerWorld's counters are only fetched when its view is the idle one (stage 8: prn_idle).
+  // MakerWorld's counters are only fetched when its view is the idle one (prn_idle).
   wake.hasMakerworldUid = !prnlayout::showIdlePrinter(makerworld_uid[0] != '\0', printer_idle);
   wake.isPrinting = isPrinting;
   wake.previousIsPrinting = previousIsPrinting;
@@ -567,7 +566,7 @@ static void fillWakeInputs(Wake& w) {
   wake.calendarRetry = retryDue(serviceStates[(int)Service::Calendar], nowTs);
   wake.trackingRetry = retryDue(serviceStates[(int)Service::Tracking], nowTs);
   wake.forceFetch = w.forceFetch;
-  // Calendar links with their own interval (stage 8): due ones bring the calendar download.
+  // Calendar links with their own interval: due ones bring the calendar download.
   wake.calendarOwnDue = icsLinksDue(false, nowTs, w.powerPlan.stepMin) != 0;
   wake.calendarServiceLinks = icsServiceLinks() != 0;
   for (int s = 0; s < SERVICE_COUNT; s++) {
@@ -658,7 +657,7 @@ static void planWork(Wake& w) {
   w.schoolFeedDue = schoolSet && w.infoCalendar && feedDue(schoolFeed, w.schoolHash, todayNum, 7, nowTs);
   if (w.schoolFeedDue && !plan.wifiBackoff) w.needWiFi = true;
   else w.schoolFeedDue = false;
-  // Stage 10: the town's pickups, once a day (also without the box: the status bar's "Morgen: …"); a
+  // The town's pickups, once a day (also without the box: the status bar's "Morgen: …"); a
   // removed or changed link drops the old list.
   w.wasteHash = textHash(waste_url);
   if (!keepFeedData(wasteFeed, waste_url[0] != '\0', w.wasteHash)) {
@@ -671,7 +670,7 @@ static void planWork(Wake& w) {
   w.wasteFeedDue = waste_url[0] && feedDue(wasteFeed, w.wasteHash, todayNum, 1, nowTs);
   if (w.wasteFeedDue && !plan.wifiBackoff) w.needWiFi = true;
   else w.wasteFeedDue = false;
-  // The picture of the day (part D): not stored, so every full redraw of its screen loads it; a new
+  // The picture of the day: not stored, so every full redraw of its screen loads it; a new
   // day's picture from 06:00 brings a full redraw (PictureRules.h).
   if (screenPicture) {
     const int pictureMinute = localMinuteOfDay(nowTs);
@@ -681,7 +680,7 @@ static void planWork(Wake& w) {
   }
   if (w.needWiFi) logKeepThisWake();  // stored for the diagnostics view (quiet clock wakes aren't)
   // A parcel delivered more than a day ago is still on screen: remove it without a download
-  // (decided on the interval alone, before a Wi-Fi backoff, as before).
+  // (decided on the interval alone, before a Wi-Fi backoff).
   w.trackingRedraw = w.infoTracking && !w.trackingIf && trackingDropExpired();
   if (plan.wifiBackoff) DBGF("WiFi backoff: next attempt in %ld s", plan.backoffRemaining);
 }
@@ -717,8 +716,7 @@ static void downloadPrinter(const Wake& w) {
     DBGF("[Bambu] next try in %ld min", (long)(bambuBackoffSeconds(bambuFailures) / 60));
   }
   setProblem(PROBLEM_PRINTER_CODE, !bambuOk && bambuAuthRejected);
-  // Stage 8: no answer is "switched off", not a problem (the owner switches it off most of the
-  // day); after two in a row its box goes to a neighbour, redrawn from the store a second later.
+  // No answer is "switched off", not a problem (a printer is often off most of the day); after two in a row its box goes to a neighbour, redrawn from the store a second later.
   const bool off = !bambuOk && !bambuAuthRejected && bambuFailures >= 2;
   if (off != printerOff) {
     printerOff = off;
@@ -729,7 +727,7 @@ static void downloadPrinter(const Wake& w) {
   forceUpdateStatusBar = true;
 }
 
-// The calendar links due now (stage 8): those following the calendar's interval when it is due (or
+// The calendar links due now: those following the calendar's interval when it is due (or
 // forced, or retried), the others by their own interval (CalendarLinks.h).
 static void downloadCalendar(Wake& w) {
   // As WakePlan decides it (forced, retried, or by age), with the box counted as on the layout: a
@@ -836,7 +834,7 @@ static void download(Wake& w) {
 
 // The screen: everything with a full refresh, or each box whose data changed as a partial one.
 static void drawScreen(Wake& w) {
-  // The picture of the day (part D): loaded, or the e-paper keeps the last one (only the clock is drawn)
+  // The picture of the day: loaded, or the e-paper keeps the last one (only the clock is drawn)
   // and it is tried again in an hour; a screen just switched to says so instead.
   if (w.needPicture) {
     if (w.pictureOk) {
@@ -852,12 +850,12 @@ static void drawScreen(Wake& w) {
   // them is drawn with a full refresh (rare), not as a partial window.
   if (!w.infoBattery && problems != problemsShown && !fullRefresh) fullRefresh = true;
   // A full refresh clears the whole screen: every box comes back, the ones not fetched in this wake
-  // from the store (stage 8: weather, stocks and the printer are kept in sleep memory too).
+  // from the store (weather, stocks and the printer are kept in sleep memory too).
   if (fullRefresh) w.openMeteoIf = w.stocksIf = w.eventIf = w.calendarIf = w.trackingIf = w.makerworldRedraw = true;
   // The printer while printing and 5 minutes after, MakerWorld's counters otherwise.
   const bool printView = showPrintView();
   if (w.bambuIf || w.makerworldRedraw) printViewOnScreen = printView;
-  // Stage 10: the status bar's "Morgen: Gelbe Tonne" appeared (18:00) or went: the bar is redrawn.
+  // The status bar's "Morgen: Gelbe Tonne" appeared (18:00) or went: the bar is redrawn.
   char wasteNote[96];
   wasteNoteNow(wasteNote, sizeof(wasteNote));
   if (textHash(wasteNote) != wasteNoteShown) forceUpdateStatusBar = true;
@@ -882,7 +880,7 @@ static void drawScreen(Wake& w) {
     parts.month = w.calendarIf;
     parts.tracking = w.trackingIf || w.trackingRedraw;
     do {
-      if (screenPicture) {  // part D: the picture under the clock's box
+      if (screenPicture) {  // the picture under the clock's box
         if (w.pictureOk) drawPicture(w.pictureBuf.get(), w.pictureMeta);
         else drawSparseStringCentered(&Heading_22, 400, 220, tr(i18n::S::PictureLater), GxEPD_BLACK);
       }
@@ -936,7 +934,7 @@ static void drawScreen(Wake& w) {
   // A freshly installed firmware: confirm it now that Wi-Fi and the display worked (or roll back).
   otaConfirmIfPending();
 
-  // A tap at night: the morning still gets its full refresh; with the sleep screen (stage 8) the day
+  // A tap at night: the morning still gets its full refresh; with the sleep screen the day
   // screen stays NIGHT_TAP_MIN minutes, then the night wake draws the sleep screen again.
   const bool tapAtNight = powerPlan.night && w.buttonWoke && sleep_on;
   if (powerPlan.night) nightShown = !tapAtNight;

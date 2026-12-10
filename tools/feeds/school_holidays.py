@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""School holidays of the 16 German states as calendar files (stage 7, docs/plans/GIFT_EDITION.md).
+"""School holidays of the 16 German states as calendar files.
 
 Writes ferien-<STATE>.ics into the output folder; .github/workflows/feeds.yml publishes them on
 the fixed pre-release "feeds", where the dashboards read them once a week

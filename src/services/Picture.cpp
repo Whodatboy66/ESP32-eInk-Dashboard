@@ -1,4 +1,4 @@
-// The picture of the day (stage 8 part D): two files from the "picture" pre-release (made daily by
+// The picture of the day: two files from the "picture" pre-release (made daily by
 // .github/workflows/picture.yml), read with the update client's GitHub download.
 #include "Picture.h"
 

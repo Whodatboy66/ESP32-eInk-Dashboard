@@ -53,7 +53,7 @@ void showScreen(void (*draw)(const void*), const void* ctx) {
 struct ApInfo {
   const char* ssid;
   const char* password;
-  const char* title;  // nullptr: "Einrichtung"; stage 9: a gift's greeting (the welcome screen)
+  const char* title;  // nullptr: "Einrichtung"; else a gift's greeting (the welcome screen)
 };
 struct HomeInfo {
   const char* host;

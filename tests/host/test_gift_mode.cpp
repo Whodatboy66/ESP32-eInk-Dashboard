@@ -1,4 +1,4 @@
-// Host test for src/core/GiftMode.h (stage 9 part B): the greeting, what a start shows, when the gift
+// Host test for src/core/GiftMode.h: the greeting, what a start shows, when the gift
 // mode ends. Run: tests/host/run.sh
 #include "src/core/GiftMode.h"
 #include "tests/host/check.h"

@@ -6,7 +6,7 @@
   function opt(k) { return new RegExp('[?&]' + k + '=1').test(location.search); }
   var FIRST = opt('first'), HOME = opt('home'), OFFLINE = opt('offline'), SLOW = opt('slow'), DOWN = opt('down');
   var CLASSIC = opt('classic'), MEM = opt('mem'), LOWBAT = opt('lowbat'), SAVER = opt('saver');
-  // Device texts come in the device's language (setting lang, build 78): German unless ?lang=en.
+  // Device texts come in the device's language (setting lang): German unless ?lang=en.
   function L(de, en) { return settings.lang === 'en' ? en : de; }
   var loggedIn = !HOME, wrongCodes = 0, code = '123456', downUntil = 0;
 
@@ -92,7 +92,7 @@
       .sort(function (a, b) { return a.days - b.days; });
   }
 
-  // Battery life estimates (build 75): days for 3000 mAh, with 7 quiet hours and without.
+  // Battery life estimates: days for 3000 mAh, with 7 quiet hours and without.
   var DAYS_QUIET = { 1: 28, 2: 47, 5: 77, 10: 98, 15: 108, 30: 120 }, DAYS_ALL = { 1: 20, 2: 35, 5: 56, 10: 74, 15: 85, 30: 100 };
   function powerState() {
     var scale = (settings.battery_mah || 3000) / 3000, quiet = settings.quiet_enabled && settings.quiet_from !== settings.quiet_to;
@@ -132,7 +132,7 @@
       pinPresets: [{ key: 'esp32c6_default', name: 'ESP32-C6 FireBeetle' }, { key: 'custom', name: L('Eigene Pins', 'Custom pins') }],
       holidayStates: [{ key: 'BW', name: 'Baden-Württemberg' }, { key: 'BY', name: 'Bayern' }, { key: 'NW', name: 'Nordrhein-Westfalen' }],
       layout: JSON.parse(JSON.stringify(layout)),
-      screens: [{}, {}, {}],  // build 90: screens 2-4 in the editor's form (empty: a default layout)
+      screens: [{}, {}, {}],  // screens 2-4 in the editor's form (empty: a default layout)
       widgets: WIDGETS.map(function (w) {
         var c = configured(w[0]);
         return { key: w[0], name: L(NAMES_DE[w[0]], w[1]), minW: w[2], minH: w[3], configured: c, hint: c ? '' : hint(w[0]) };
@@ -214,7 +214,7 @@
   }
 
 
-  // Diagnostics (build 72): a few wakes with a Wi-Fi retry and a failed calendar fetch; battery
+  // Diagnostics: a few wakes with a Wi-Fi retry and a failed calendar fetch; battery
   // 1.1-1.4 V for 2 days (no battery, board on a charger), then ~3.9 V rising to 4.15 V on a computer's USB.
   var NOW = Math.floor(Date.now() / 1000);
   function hm(t) { var d = new Date(t * 1000); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
@@ -317,9 +317,9 @@
           .map(function (x) { return { name: x[0], detail: x[1] }; }) });
       }
       case 'POST /api/settings': { var r = applySettings(body); return json(r.status, r.body); }
-      case 'POST /api/regift': return json(200, { ok: true });  // stage 9: the device would show the gift screen and sleep
+      case 'POST /api/regift': return json(200, { ok: true });  // the device would show the gift screen and sleep
       case 'GET /api/profiles': return json(200, profiles());
-      case 'POST /api/profiles': {  // stage 9: apply restarts like a save; the others answer the list
+      case 'POST /api/profiles': {  // apply restarts like a save; the others answer the list
         if (body.action === 'apply') { prof.active = body.id; prof.changed = false; return json(200, profiles()); }
         if (body.action === 'add') {
           if (prof.own.length >= 5) return json(400, { ok: false, error: 'full', errors: { profiles: L('Höchstens 5 eigene Profile: lösche erst eins.', 'At most 5 own profiles: delete one first.') } });
@@ -357,7 +357,7 @@
         if (String(body.note).length > 400) return json(400, { ok: false, error: L('Die Notiz ist länger als 400 Zeichen.', 'The note is longer than 400 characters.') });
         note = body.note;
         return json(200, { ok: true });
-      case 'GET /api/countdowns': return json(200, { countdowns: countdowns });  // stage 10
+      case 'GET /api/countdowns': return json(200, { countdowns: countdowns });
       case 'PUT /api/countdowns':
         if ((body.countdowns || []).length > 3) return json(400, { ok: false, error: L('Höchstens 3 Countdowns.', 'At most 3 countdowns.') });
         countdowns = body.countdowns || [];

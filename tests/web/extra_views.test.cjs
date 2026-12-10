@@ -1,8 +1,8 @@
 // The on-demand parts (web/extra.js: help, quick-start card, Diagnostics, back-up) drawn together with
 // the real app (web/app.js) and the dev mock's device answers, in a small stand-in for the browser page.
-// Build 101: app.js runs inside its own function, and extra.js couldn't reach the helpers it uses
-// (btn, h, card, S …): every part failed with a ReferenceError on the device, the app showed "Lade…"
-// for ever. The other web tests only loaded extra.js, never drew a part.
+// app.js runs inside its own function, so extra.js must get the helpers it uses (btn, h, card, S …)
+// from it; without them every part fails with a ReferenceError and the app shows "Lade…" for ever.
+// The other web tests only load extra.js, they never draw a part.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');

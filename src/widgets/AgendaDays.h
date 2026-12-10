@@ -1,5 +1,5 @@
 #pragma once
-// "Heute und morgen" (stage 7): the days that get a header, in date order, and which of them start
+// "Heute und morgen": the days that get a header, in date order, and which of them start
 // with the public holiday ("★ Neujahr"): the days of the listed entries plus today / tomorrow when
 // they are holidays. Day numbers, so a DST change can't make "tomorrow" the same day. Plain C++,
 // tested on the PC (tests/host/test_agenda_days.cpp).

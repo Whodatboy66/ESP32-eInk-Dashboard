@@ -1,5 +1,5 @@
 // The printer widget (layout id 64): a Bambu printer's status (src/services/Bambu.cpp), drawn in the
-// design for its box size (stage 8, PrinterLayout.h): state and progress, temperatures, every AMS.
+// design for its box size (PrinterLayout.h): state and progress, temperatures, every AMS.
 #include "../../app.h"
 #include "../services/Bambu.h"
 #include "TextFit.h"
@@ -154,7 +154,7 @@ static void drawPrinterTemps(const prnlayout::Geometry& g, int X, int Y, const b
   }
 }
 
-// The printer box (stage 8 part B): a design per box size (PrinterLayout.h). Printing: the state,
+// The printer box: a design per box size (PrinterLayout.h). Printing: the state,
 // percentage, time left and a progress bar; idle: the state. Always: bed and nozzle temperature, the
 // AMS climate and every AMS's spools with type / brand, fill level and colour.
 void bambuWidget(LayoutItem* item) {

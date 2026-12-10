@@ -21,6 +21,5 @@ To add a character or an icon: add it to its line in `fonts.txt` (characters as 
 `U+F0XXX` from materialdesignicons.com) and build again. The host test `test_i18n` checks that every
 screen text has its glyphs and still fits its place.
 
-Since stage 7b (build 80) all fonts come from this tool; the text font was rebuilt at weight 600 (the
-original base glyphs of build 63 could not be reproduced exactly; widths differ by about 0.3 px per
-character).
+All fonts come from this tool; the text font is built at weight 600 (the original base glyphs could
+not be reproduced exactly; widths differ by about 0.3 px per character).

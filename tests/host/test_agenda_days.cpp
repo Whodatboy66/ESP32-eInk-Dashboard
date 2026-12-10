@@ -1,5 +1,5 @@
 // Host test for src/widgets/AgendaDays.h: the days "Heute und morgen" shows, in order, and which of
-// them get the holiday line (build 79 review findings 2, 3 and 11). Run: tests/host/run.sh
+// them get the holiday line. Run: tests/host/run.sh
 #include "src/widgets/AgendaDays.h"
 #include "tests/host/check.h"
 

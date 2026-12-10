@@ -1,5 +1,5 @@
-// The data widgets (stage 7b, own code): "Heute und morgen", stocks, weather, parcels, MakerWorld,
-// plus the layout table and the data globals (Widgets.h). Places and sizes as in the earlier builds.
+// The data widgets: "Heute und morgen", stocks, weather, parcels, waste, MakerWorld,
+// plus the layout table and the data globals (Widgets.h). Classic keeps its fixed places and sizes.
 #include "Widgets.h"
 #include "../core/RealTime.h"
 
@@ -33,7 +33,7 @@ RTC_DATA_ATTR LiveFlight liveFlight;
 RTC_DATA_ATTR CalEvents cal;
 RTC_DATA_ATTR TrackingItem tracking[MAX_TRACKING];
 RTC_DATA_ATTR int trackingCount = 0;
-RTC_DATA_ATTR waste::List wasteList;  // stage 10: read once a day (App.cpp)
+RTC_DATA_ATTR waste::List wasteList;  // read once a day (App.cpp)
 
 namespace {
 
@@ -255,7 +255,7 @@ void stockWidget(LayoutItem* item) {
     drawUnavailable(item);
     return;
   }
-  // Stage 8: columns from the box width (DataColumns.h): name, price and the day's change
+  // Columns from the box width (DataColumns.h): name, price and the day's change
   // right-aligned, the day's range where there is room.
   const datacols::StockColumns c = datacols::stockColumns(item->Width);
   auto right = [](int xRight, int y, const char* s) { drawText(xRight - getSparseStringWidth(&epaperFont, s), y, s); };
@@ -284,7 +284,7 @@ void stockWidget(LayoutItem* item) {
 
 // ---- Weather ----
 
-// Classic's fixed place (and any pixel layout): the days in a row, as before stage 8.
+// Classic's fixed place (and any pixel layout): the days in a row.
 static void weatherDaysClassic(LayoutItem* item) {
   // Vertically centred (the original 105 px place had the icons 63 px down). With room (grid
   // boxes, 150 px) the weekday goes above each icon: label, icon and temperatures need about 120 px.
@@ -570,7 +570,7 @@ void drawWeatherDays(const LayoutItem* item, const wxlayout::Geometry& g) {
 
 }  // namespace
 
-// The weather box (stage 8, builds 90-91): a design per size (WeatherLayout.h); Classic keeps its row.
+// The weather box: a design per size (WeatherLayout.h); Classic keeps its row.
 void weatherWidget(LayoutItem* item) {
   if (!item) return;
   if (weather.count <= 0) {
@@ -592,7 +592,7 @@ void weatherWidget(LayoutItem* item) {
 
 // ---- Parcels ----
 
-// Stage 10, the waste box: the next pickups, one a line: the bin's icon, the day, what is picked up.
+// The waste box: the next pickups, one a line: the bin's icon, the day, what is picked up.
 static uint32_t wasteIcon(waste::Kind k) {
   switch (k) {
     case waste::Kind::Rest: return MDI_BIN;
@@ -669,7 +669,7 @@ void trackingWidget(LayoutItem* item) {
       char date[16], eta[48];
       i18n::formatShortDate(et, ui_lang, date, sizeof(date));
       snprintf(eta, sizeof(eta), "%s %s", tr(i18n::S::TrackEta), date);
-      // Right-aligned at the box's end where it fits (stage 8 look pass), else after the status.
+      // Right-aligned at the box's end where it fits, else after the status.
       const int etaW = getSparseStringWidth(&epaperFont, eta), endX = item->PosX + item->Width - 6 - etaW;
       drawText(endX > x ? endX : x, y, eta);
     }
@@ -683,7 +683,7 @@ void trackingWidget(LayoutItem* item) {
 void makerWorldWidget(LayoutItem* item) {
   if (!item) return;
   loadMakerWorld();
-  // No user id (the stored counters stay in NVS after it is removed: device test 2026-11-25), or no
+  // No user id (the stored counters stay in NVS after it is removed), or no
   // counters yet: the printer's own view (temperatures, AMS, spools, state).
   if (prnlayout::showIdlePrinter(makerworld_uid[0] != '\0', printer_idle) || !makerworld.available) {
     bambuWidget(item);
@@ -696,7 +696,7 @@ void makerWorldWidget(LayoutItem* item) {
   } stats[] = {{i18n::S::MwLikes, makerworld.likes},   {i18n::S::MwDownloads, makerworld.downloads},
                {i18n::S::MwPrints, makerworld.prints}, {i18n::S::MwCollections, makerworld.collections},
                {i18n::S::MwBoosts, makerworld.boosts}};
-  const int half = item->Width / 2 - 4;  // stage 8: two columns from the box width
+  const int half = item->Width / 2 - 4;  // two columns from the box width
   for (int i = 0; i < 5; i++) {
     int x = item->PosX + (i % 2) * (half + 4), y = item->PosY + 19 + (i / 2) * LIST_LINE_H;
     if (y > item->PosY + item->Height) break;

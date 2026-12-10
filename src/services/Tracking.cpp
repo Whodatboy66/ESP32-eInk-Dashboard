@@ -1,4 +1,4 @@
-// Parcels in the PKGE account (stage 7b, own code). The answer is read by ServiceParsers.h.
+// Parcels in the PKGE account. The answer is read by ServiceParsers.h.
 #include "Fetchers.h"
 
 #include "HttpJson.h"

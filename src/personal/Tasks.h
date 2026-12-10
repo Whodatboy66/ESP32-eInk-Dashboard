@@ -1,5 +1,5 @@
 #pragma once
-// Tasks (docs/plans/STAGE4_PERSONAL_WIDGETS.md): the list as stored in /tasks.json and sent by the
+// Tasks: the list as stored in /tasks.json and sent by the
 // API ({"tasks": [{"title", "due", "prio", "done"}]}), its limits, and what the widget shows
 // (open tasks in display order, due labels). Plain C++, tested on the PC.
 #include <ArduinoJson.h>

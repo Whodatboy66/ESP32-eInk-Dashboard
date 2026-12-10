@@ -1,8 +1,8 @@
 #pragma once
 // When a calendar feed is read (the birthday link daily, the school holidays weekly). Kept in RTC
 // memory. A failing link waits for its retry time; only another link (a changed setting) is tried
-// at once. (Build 79 review: the retry time used to be cleared on every wake while a link failed,
-// so Wi-Fi went on every minute.) Plain C++, tested on the PC (tests/host/test_feed_schedule.cpp).
+// at once (clearing the retry time on every wake while a link fails would turn Wi-Fi on every
+// minute). Plain C++, tested on the PC (tests/host/test_feed_schedule.cpp).
 #include <cstdint>
 #include <ctime>
 

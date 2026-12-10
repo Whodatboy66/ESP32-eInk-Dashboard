@@ -3,7 +3,7 @@ name: Build firmware
 # Every push and pull request: host tests + firmware build for every sketch.yaml profile with a
 # size check. Releases:
 #   - a push to main whose FW_BUILD isn't released yet publishes it to the BETA channel by itself,
-#     with the "What's new" lines from .github/whats_new.txt (build 78 on);
+#     with the "What's new" lines from .github/whats_new.txt;
 #   - by hand (Run workflow, "release"): any channel, own "What's new"; for a build that is already
 #     out on beta, channel "stable" PROMOTES it (no rebuild): stable devices then get it.
 # The release carries manifest.json + manifest.sig (signed with the OTA_SIGNING_KEY secret):
@@ -219,8 +219,7 @@ jobs:
             . 2>&1 | tee compile.log
           exit "${PIPESTATUS[0]}"
 
-      # Build 100: no stack frame of our code above 4 KB; the web server shares the loop task's stack
-      # (a 6.3 KB frame reset the board on every profile tap).
+      # No stack frame of our code above 4 KB: the web server shares the loop task's stack.
       - name: Stack frame check
         run: python3 tools/dev/stack_frames.py build_path 4096
 
@@ -239,7 +238,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "App image $APP bytes, OTA slot $APP_SLOT_BYTES bytes, static RAM $RAM of $RAM_MAX bytes"
           if (( APP > APP_SLOT_BYTES )); then
-            echo "::error::App image ($APP bytes) is larger than the OTA slot ($APP_SLOT_BYTES bytes). See docs/IMPLEMENTATION_PLAN.md A.3."
+            echo "::error::App image ($APP bytes) is larger than the OTA slot ($APP_SLOT_BYTES bytes)."
             exit 1
           fi
 

@@ -126,7 +126,7 @@ static void test_sha256_hex() {
 
 static void test_sanitize_note() {
   char out[72];
-  sanitizeNote("Fixes (calendar) & weather!", out, sizeof(out));  // the font has these since build 70
+  sanitizeNote("Fixes (calendar) & weather!", out, sizeof(out));  // the font has these characters
   CHECK_STR(out, "Fixes (calendar) & weather!");
   sanitizeNote("a {b} `c` $d <e> f|g", out, sizeof(out));         // still missing: dropped / spaces
   CHECK_STR(out, "a b c d e f g");

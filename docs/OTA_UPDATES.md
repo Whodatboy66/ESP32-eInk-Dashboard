@@ -1,30 +1,25 @@
 # Self-updating devices (OTA from GitHub)
 
 Devices update themselves over Wi-Fi from this repository's GitHub releases. Each device needs
-**one USB flash** to switch to the OTA partition table (build 64 or later); after that no cable is
+**one USB flash** (it writes the partition table with two app slots); after that no cable is
 needed. User guide: [USER_GUIDE.md](USER_GUIDE.md#firmware-updates).
 
-## Status (stage 1)
+## What it does
 
-Implemented: A/B partition table, update client with verified HTTPS (GitHub hosts only),
+A/B partition table, update client with verified HTTPS (GitHub hosts only),
 **signed manifest (ECDSA P-256)**, board-variant / display / settings-schema / build / min-build
 checks, SHA-256 check, rollback, battery guard, daily check (03:00 until noon) with "Install updates
 by themselves" (auto or notify only), **stable/beta channels**, double tap + confirm tap, "Check for
 updates now" in the setup app, e-ink screens, CI release job (signs and publishes).
-
-Tested on the device: USB migration with settings kept, update via double tap + confirm tap (build 64
-→ 65), and the broken-update tests on the beta channel (wrong board, bad checksum, unsigned, crash on
-boot; 2026-11-17). Still open: the night-time install, the notify-only mark and the battery refusal
-(stage 1 in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), block 4 of [DEVICE_TESTS.md](DEVICE_TESTS.md)).
 
 Code: `src/update/UpdatePolicy.h` (decisions), `src/update/Manifest.h` (format), `src/update/Signature.cpp`
 (signature check), all host-tested; `src/update/UpdateClient.cpp` (download + install),
 `src/update/UpdateScreens.cpp` (screens), `src/update/OtaPublicKey.h` (public key), the flow in
 `src/update/OtaFlow.cpp` (night check, double tap session, install, confirm or roll back).
 
-### One-time USB migration (per device)
+### First flash over USB (per device)
 
-Firmware before build 64 has a single app slot. Flash the new firmware once over USB with
+Flash the firmware once over USB with
 `arduino-cli compile --profile esp32c6_firebeetle -u -p COM3 .` (writes bootloader, partition table,
 `boot_app0` and app separately). The `nvs` partition keeps its offset, so Wi-Fi and all settings stay.
 **Not** a release's `*.merged.bin`: it is padded with empty flash and erases the settings.
@@ -32,7 +27,7 @@ From then on updates come over the air.
 
 ### Signing
 
-Devices from build 66 on only use a manifest whose `manifest.sig` verifies with the public key
+Devices only use a manifest whose `manifest.sig` verifies with the public key
 compiled into them (`src/update/OtaPublicKey.h`). The private key exists only as the GitHub secret
 `OTA_SIGNING_KEY` and in an offline backup.
 
@@ -70,7 +65,7 @@ channel is set per device in the setup app (Device tab, **Update channel**).
 
 Needs the `OTA_SIGNING_KEY` secret (see Signing).
 
-**To beta, automatically (from build 78):**
+**To beta, automatically:**
 
 1. Raise `FW_BUILD` in `configure.h` (e.g. 77 -> 78; `FW_VERSION` becomes ".78") and put the
    "What's new" line for that build into [.github/whats_new.txt](../.github/whats_new.txt):
@@ -80,8 +75,8 @@ Needs the `OTA_SIGNING_KEY` secret (see Signing).
 2. Commit and push to `main`. When the host tests and all builds are green, the release
    `firmware-.78` is published as a **beta** pre-release with every board's images, `manifest.json`
    and `manifest.sig`. Beta devices with auto install get it at the next daily check, the others show
-   "Update available"; a double tap installs it at once. A push without a new `FW_BUILD` (docs,
-   plans) publishes nothing.
+   "Update available"; a double tap installs it at once. A push without a new `FW_BUILD` (e.g. docs
+   only) publishes nothing.
 
 **To stable, by hand, after testing the beta:** GitHub -> Actions -> "Build firmware" -> Run
 workflow on `main`: tick **release**, channel **stable**. For a build that is already out on beta
@@ -92,13 +87,10 @@ this **promotes** it (no rebuild): it becomes the latest release, which stable d
 workflow with a build that isn't released yet: tick **release**, pick the **channel**, fill
 **whats_new**, leave **min_build** at 0 unless older builds must not update directly.
 
-Devices with build 64/65 don't know channels or signatures and only read the latest regular
-release; from 66 on, beta works. (64/65 also don't check the display: a 4-color device on 64/65
-pointed at this repository would install the black-and-white build. All devices of this fork are
-black and white.)
-
-Testing broken releases (wrong board, bad checksum, unsigned, crash, hang) on a beta device:
-[OTA_TESTS.md](OTA_TESTS.md).
+The workflow `.github/workflows/ota-test.yml` publishes deliberately broken releases (wrong board, bad
+checksum, unsigned, crash, hang) to the beta channel, to check a device's safeguards; its `restore`
+run puts the beta channel back. Test releases carry build numbers from 90000 on; a device running one takes the next regular
+release even though its build number is lower.
 
 Test a release on your own device first (beta channel, double tap) before parents' devices pick it
 up at night. A new version must confirm itself within 3 minutes (Wi-Fi + display worked); a crash,
@@ -144,8 +136,8 @@ whose app image is larger than a slot; the run summary shows the size of each bu
 ## How it works
 
 ```
-GitHub (fork)                                  Device
--------------                                  ------
+GitHub (this repository)                       Device
+------------------------                                  ------
 manual run of "Build firmware" with "release"
   -> Actions builds every board variant
   -> Release "firmware-.76" with:

@@ -1,5 +1,5 @@
 #pragma once
-// The note (docs/plans/STAGE4_PERSONAL_WIDGETS.md): /notes.json and the API ({"note": "..."}), and
+// The note: /notes.json and the API ({"note": "..."}), and
 // wrapping it into lines for the widget. Plain C++, tested on the PC.
 #include <ArduinoJson.h>
 

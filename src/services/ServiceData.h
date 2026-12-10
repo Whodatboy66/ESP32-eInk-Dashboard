@@ -1,5 +1,5 @@
 #pragma once
-// The data the services fetch and the widgets draw (stage 7b, own code). Plain C++ (no Arduino), so
+// The data the services fetch and the widgets draw. Plain C++ (no Arduino), so
 // the parsers that fill it are tested on the PC (tests/host/test_service_parsers.cpp). CalEvents,
 // TrackingItem and LiveFlight are kept in RTC memory between wakes (set up again at every restart,
 // so their layout may change from build to build).
@@ -47,7 +47,7 @@ struct CalEventItem {
   time_t start;
   time_t end;
   bool allDay;
-  uint8_t link;  // the calendar link it came from (0-2; stage 8: kept per link, CalendarLinks.h)
+  uint8_t link;  // the calendar link it came from (0-2; kept per link, CalendarLinks.h)
 };
 
 // Calendar entries by start: the agenda's order (equal starts keep their order of arrival).
@@ -66,17 +66,16 @@ struct WeatherDay {
   float temp_min;
   int weather_code;  // WMO code (Open-Meteo)
   uint32_t icon;     // Material Design Icons code point (MDI_80_Sparse)
-  // Stage 8 (C8):
   int8_t rainChance;          // % (precipitation probability max), -1 = unknown
   float uv;                   // UV index max
   int16_t sunrise, sunset;    // minutes of the day (local), -1 = unknown
 };
 
-// The weather now (stage 8, C8: Open-Meteo "current").
+// The weather now (Open-Meteo "current").
 struct WeatherNow {
   bool valid;
   float temp, feels, dew, wind;  // °C, °C, °C, km/h
-  float gust;                    // km/h (build 91)
+  float gust;                    // km/h
   int16_t windDir;               // degrees (from), 0 = north
   int8_t humidity, cloud;        // %
   int code;                      // WMO code
@@ -86,7 +85,7 @@ struct WeatherNow {
 struct WeatherData {
   WeatherDay day[MAXWEATHERDAYS];
   int count;
-  WeatherNow now;  // stage 8
+  WeatherNow now;
 };
 
 struct MakerWorld {

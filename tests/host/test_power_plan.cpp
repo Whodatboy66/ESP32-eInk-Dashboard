@@ -103,8 +103,8 @@ static void test_aligned_sleep() {
 }
 
 // The sleep at the end of a night wake is counted from the minute the wake ends in: a tap's refresh
-// takes 20-30 s and often crosses a minute (device test 2026-11-25: night until 10:20, a tap at
-// 10:12:51 finished at 10:13:17 and slept until 10:21:00).
+// takes 20-30 s and often crosses a minute (e.g. night until 10:20, a tap at
+// 10:12:51 finishes at 10:13:17 and sleeps until 10:21:00).
 static void test_sleep_after_night_wake() {
   const time_t t = 1795000000 - 1795000000 % 60 + 17;  // hh:mm:17
   const int from = 10 * 60 + 10, to = 10 * 60 + 20;
@@ -164,10 +164,9 @@ static void test_estimate() {
     prev = d;
   }
   CHECK(estimateDays(1, 7.0, 3000) > estimateDays(1, 0.0, 3000));  // quiet hours help
-  // Twice the capacity: nearly twice as long (the self-discharge grows with the cell, stage 10).
+  // Twice the capacity: nearly twice as long (the self-discharge grows with the cell).
   CHECK(estimateDays(1, 0.0, 6000) > estimateDays(1, 0.0, 3000) * 1.7);
-  // Stage 10: fitted to the device's own measurement (DEVICE_TESTS block 8, 2026-12-04: 0.8 % per
-  // day ≈ 131 days with every minute, no quiet hours, 3000 mAh).
+  // Fitted to the device's own measurement (0.8 % per day ≈ 131 days with every minute, no quiet hours, 3000 mAh).
   double d1 = estimateDays(1, 0.0, 3000);
   CHECK(d1 > 128 && d1 < 134);
   // The LiPo's own self-discharge keeps long intervals believable (no year-long charge).
@@ -176,7 +175,7 @@ static void test_estimate() {
   CHECK(estimateDays(30, 7.0, 3000) < 500);
 }
 
-// Build 93: the night shows the sleep screen by default on a device being set up (new or reset); one
+// The night shows the sleep screen by default on a device being set up (new or reset); one
 // that is already set up keeps what it had (no stored choice there means the old default, off).
 void test_sleep_screen_default() {
   CHECK(sleepScreenDefault(false));

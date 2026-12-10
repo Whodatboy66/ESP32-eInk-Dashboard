@@ -1,7 +1,6 @@
 #pragma once
-// The countdown box (stage 10 step C, docs/plans/STAGE10_COMPLETE.md): up to 3 entries (a name and a
-// date) typed into the app, stored with the personal data (/countdowns.json): "Noch 12 Tage bis
-// Urlaub", the day before "Morgen: Urlaub", on the day "Heute: Urlaub!", gone the day after. Plain
+// The countdown box: up to 3 entries (a name and a date) typed into the app, stored with the
+// personal data (/countdowns.json): "Noch 12 Tage bis Urlaub", the day before "Morgen: Urlaub", on the day "Heute: Urlaub!", gone the day after. Plain
 // C++, tested on the PC (tests/host/test_countdowns.cpp).
 #include <ArduinoJson.h>
 

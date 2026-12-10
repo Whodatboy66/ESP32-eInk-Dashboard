@@ -1,5 +1,5 @@
 #pragma once
-// Flights in calendar titles and their live status line (stage 7b, own code). Plain C++, tested on
+// Flights in calendar titles and their live status line. Plain C++, tested on
 // the PC (tests/host/test_flight_text.cpp); drawn by the agenda (Widgets.cpp), the number is used for
 // the AeroDataBox request (src/services/Flight.cpp).
 #include <cctype>

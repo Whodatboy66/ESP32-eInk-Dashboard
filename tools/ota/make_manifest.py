@@ -111,7 +111,7 @@ def main():
             'Devices with "Install updates automatically" on install it at night; the others show',
             '"Update available" and install it after a double tap (or "Check for updates now").',
             "",
-            "First install over USB (devices before build 64): `arduino-cli upload`, or esptool with the",
+            "First install over USB: `arduino-cli upload`, or esptool with the",
             "separate bootloader, partitions, boot_app0 and app files, keeps the settings. The",
             "`*.merged.bin` image also works but erases all settings (the device starts in setup mode).",
         ]

@@ -1,4 +1,4 @@
-// Host test for src/widgets/MonthModel.h (stage 7): the month view's design per box size, which
+// Host test for src/widgets/MonthModel.h: the month view's design per box size, which
 // day gets which mark, and the footer's highlights. Run: tests/host/run.sh
 #include <cstring>
 
@@ -146,7 +146,7 @@ void test_footer_next_year() {
   CHECK(h[1].kind == Kind::SchoolEnd && h[1].date.y == 2027);
 }
 
-// Review finding 5: a one-day school holiday is one footer line; on a public holiday of the same
+// A one-day school holiday is one footer line; on a public holiday of the same
 // day (Buß- und Bettag in Sachsen) it isn't listed again.
 void test_one_day_school_holiday() {
   school::SchoolList l;

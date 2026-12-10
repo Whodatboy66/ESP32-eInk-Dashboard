@@ -1,6 +1,6 @@
 #pragma once
-// Build 99: the last step before an unplanned restart. A crash in setup mode left nothing in the log
-// (the lines of that session were still in memory); each risky step notes itself here, in memory that
+// The last step before an unplanned restart. A crash in setup mode would leave nothing in the log
+// (the lines of that session are still in memory); each risky step notes itself here, in memory that
 // a reset keeps (RTC, not cleared at boot), and the next start logs it with the restart reason.
 #include <cstdarg>
 #include <cstdint>

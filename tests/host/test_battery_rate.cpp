@@ -1,4 +1,4 @@
-// Host test for src/core/BatteryRate.h (stage 8, task C5): the battery use the device measures from
+// Host test for src/core/BatteryRate.h: the battery use the device measures from
 // its hourly readings (no USB meter). Run: tests/host/run.sh
 #include <cmath>
 #include <cstdio>
@@ -77,8 +77,7 @@ void test_calibration() {
   r.pctPerDay = 5.0f;  // 20 days per charge measured
   CHECK(near((float)battrate::calibration(r, 40.0), 0.5f, 0.01f));
   CHECK(near((float)battrate::calibration(r, 400.0), 0.1f, 0.01f));  // clamped
-  // Build 93: the first real measurement (2026-12-04, 0.76 % per day = 131 days) was 6.5 x the
-  // model (20 days): the factor goes through, so the clock card shows what Diagnostics shows.
+  // A real measurement (0.76 % per day = 131 days) of 6.5 x the model (20 days): the factor goes through, so the clock card shows what Diagnostics shows.
   r.pctPerDay = 100.0f / 131.0f;
   CHECK(near((float)battrate::calibration(r, 20.0), 6.55f, 0.01f));
   CHECK(near((float)battrate::calibration(r, 1.0), 10.0f, 0.01f));  // clamped
@@ -91,12 +90,12 @@ void test_parse_line() {
   CHECK(battrate::parseLine("1795000000,3987,0,5", s) && s.mv == 3987 && !s.usb && s.interval == 5);
   CHECK(battrate::parseLine("1795000000,3987,1", s) && s.usb && s.interval == 0);  // older lines
   CHECK(!battrate::parseLine("garbage", s));
-  // Stage 10: the quiet hours per day (minutes) as a fifth column; older lines: unknown (-1).
+  // The quiet hours per day (minutes) as a fifth column; older lines: unknown (-1).
   CHECK(battrate::parseLine("1795000000,3987,0,5,420", s) && s.interval == 5 && s.quietMin == 420);
   CHECK(battrate::parseLine("1795000000,3987,0,5", s) && s.quietMin == -1);
 }
 
-// Stage 10: a change of the quiet hours ends the stretch (the use differs), as a clock change does;
+// A change of the quiet hours ends the stretch (the use differs), as a clock change does;
 // the rate carries the stretch's quiet hours for the calibration.
 void test_quiet_hours() {
   auto s = discharge(52, 4050, 3900);

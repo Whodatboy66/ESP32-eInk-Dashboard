@@ -1,5 +1,5 @@
 #pragma once
-// A Bambu printer's status report (MQTT, the answer to "pushall"), stage 7b own code: what the
+// A Bambu printer's status report (MQTT, the answer to "pushall"): what the
 // printer widget shows. Plain C++ with ArduinoJson, tested on the PC (tests/host/test_printer_report.cpp);
 // the MQTT connection is in Bambu.cpp.
 #include <ArduinoJson.h>
@@ -16,8 +16,8 @@ constexpr int MAX_TRAYS = 4;
 struct Tray {
   int remain;        // percent, -1 = unknown (a spool without RFID)
   char tray_type[10];  // "PLA", "" = an empty slot
-  char brand[24];    // stage 8: "PLA Basic" (tray_sub_brands), "" = unknown
-  uint32_t color;    // stage 8: RRGGBBAA (tray_color), 0 = none
+  char brand[24];    // "PLA Basic" (tray_sub_brands), "" = unknown
+  uint32_t color;    // RRGGBBAA (tray_color), 0 = none
 };
 
 struct Ams {
@@ -41,7 +41,7 @@ struct PrinterStatus {
   float bed_temp, nozzle_temp;
   int amsCount;
   Ams ams[MAX_AMS];
-  int hmsCount;  // stage 8
+  int hmsCount;
   Hms hms[MAX_HMS];
 };
 

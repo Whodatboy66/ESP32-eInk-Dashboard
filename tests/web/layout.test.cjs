@@ -15,8 +15,8 @@ function codes(result) { return result.errors.map((e) => e.code); }
 
 test('vectors: widget table as specified', () => {
   const t = Layout.table(W);
-  assert.deepStrictEqual([t.clock.minW, t.clock.minH], [1, 1]);  // stage 7: 64 px digits in one cell
-  assert.deepStrictEqual([t.month.minW, t.month.minH], [1, 1]);  // stage 7: a design for every size
+  assert.deepStrictEqual([t.clock.minW, t.clock.minH], [1, 1]);  // 64 px digits in one cell
+  assert.deepStrictEqual([t.month.minW, t.month.minH], [1, 1]);  // a design for every size
   assert.deepStrictEqual([t.notes.minW, t.notes.minH], [1, 1]);
   assert.strictEqual(W.length, 10);
   assert.ok(vectors.cases.length >= 12);
@@ -81,7 +81,7 @@ test('split: widget stays in the first part when it fits there, or is dropped', 
   // 1 x 3 -> 1 x 2 + 1 x 1: the note stays first (first part preferred when both fit)
   out = Layout.split([box(0, 0, 1, 3, 'notes')], 0, W);
   assert.deepStrictEqual(out.map((b) => b.widget), ['notes', null]);
-  // 2 x 2 -> 2 x 1 + 2 x 1: the month (1 x 1 since stage 7) stays in the first part
+  // 2 x 2 -> 2 x 1 + 2 x 1: the month (1 x 1) stays in the first part
   out = Layout.split([box(0, 0, 2, 2, 'month')], 0, W);
   assert.deepStrictEqual(out.map((b) => b.widget), ['month', null]);
   // 2 x 1 -> 1 x 1 + 1 x 1: the agenda (2 x 1) fits neither part
@@ -89,7 +89,7 @@ test('split: widget stays in the first part when it fits there, or is dropped', 
   assert.deepStrictEqual(out.slice(0, 2), [box(0, 0, 1, 1, null), box(1, 0, 1, 1, null)]);
   // Note: with "larger part first" the second part is never larger than the first in either
   // direction, so a widget that only fits the second part can't happen with min sizes alone;
-  // the code still moves it in that case (rule of the plan).
+  // the code still moves it in that case.
 });
 
 test('split: 1 x 1 is refused', () => {
@@ -214,8 +214,8 @@ test('sameBoxes', () => {
   assert.ok(!Layout.sameBoxes([box(0, 0, 4, 3, 'agenda')], [box(0, 0, 4, 3, null)]));
 });
 
-// Build 91: screens 2-4 go to the device as strings in its own format (BoxLayout.h writeBoxes):
-// an empty box is "-" (build 90 sent "null": every save with an extra screen was refused).
+// Screens 2-4 go to the device as strings in its own format (BoxLayout.h writeBoxes):
+// an empty box is "-" (the device refuses "null").
 test('screens 2-4: the device string of a layout', () => {
   const lay = { statusBar: true, boxes: [box(0, 0, 2, 1, 'clock'), box(2, 0, 2, 1), box(0, 1, 4, 2, 'agenda')] };
   assert.strictEqual(Layout.deviceString(lay), 'v1;sb1;0,0,2,1,clock;2,0,2,1,-;0,1,4,2,agenda');

@@ -1,4 +1,4 @@
-// Host test for src/services/PictureRules.h (stage 8 part D): when the picture of the day is loaded,
+// Host test for src/services/PictureRules.h: when the picture of the day is loaded,
 // and its title and artist. Run: tests/host/run.sh
 #include <ArduinoJson.h>
 

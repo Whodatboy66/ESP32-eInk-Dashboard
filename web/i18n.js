@@ -1,4 +1,4 @@
-// Texts of the setup app in German (default) and English (docs/plans/LOOK_AND_LANGUAGE.md, part 1).
+// Texts of the setup app in German (default) and English.
 // t(id, params) replaces {name} placeholders; tn(id, count, params) picks the singular / plural
 // form ([one, many]) and sets {c} to the count. Texts sent by the device are already translated.
 var I18N = (function () {

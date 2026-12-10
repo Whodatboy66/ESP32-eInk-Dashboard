@@ -1,4 +1,4 @@
-// Host test for src/widgets/WeatherLayout.h (stage 8, C8): the weather box's design per size.
+// Host test for src/widgets/WeatherLayout.h: the weather box's design per size.
 // Run: tests/host/run.sh
 #include <initializer_list>
 
@@ -24,7 +24,7 @@ void test_designs() {
   CHECK_EQ(row.firstDay, 1);                    // today is the now block
   const Geometry half = layoutFor(396, 150);
   CHECK(half.design == Design::Row && half.dayCount >= 2);
-  // Build 91 (owner: "more into the direction of TRMNL"): today and tomorrow as rows (condition, UV,
+  // Today and tomorrow as rows (condition, UV,
   // rain, min / max) instead of the week in the larger boxes.
   const Geometry two = layoutFor(396, 300);  // 2 x 2: now on top, today / tomorrow below
   CHECK(two.design == Design::Panel && two.outlook.h > 0 && two.details.h == 0 && two.dayCount == 0);
@@ -54,7 +54,7 @@ void test_details() {
   CHECK_EQ(detailCapacity(layoutFor(196, 150)), 0);
 }
 
-// No "-0°" (build 90 printed it for -0.3 °C).
+// No "-0°" (e.g. for -0.3 °C).
 void test_temp_text() {
   char b[8];
   tempText(-0.3f, b, sizeof(b));
@@ -63,7 +63,7 @@ void test_temp_text() {
   CHECK_STR(b, "-3°");
   tempText(4.5f, b, sizeof(b));
   CHECK_STR(b, "5°");
-  // Stage 10: Classic's row and the sleep screen ("max / min" in %.0f's rounding) without "-0°".
+  // Classic's row and the sleep screen ("max / min" in %.0f's rounding) without "-0°".
   char m[24];
   wxlayout::maxMinText(3.4f, -0.4f, m, sizeof(m));
   CHECK_STR(m, "3° / 0°");

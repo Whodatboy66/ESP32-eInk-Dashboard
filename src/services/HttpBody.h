@@ -1,5 +1,5 @@
 #pragma once
-// The body of a download as it arrives (build 83): "Transfer-Encoding: chunked" removed, and
+// The body of a download as it arrives: "Transfer-Encoding: chunked" removed, and
 // "Content-Encoding: gzip" unpacked. Google sends iCal files about 10 x smaller packed; the device's
 // TCP window (5,760 bytes in the ESP32 core) limits the speed, so fewer bytes are the only real
 // gain: a 1,098-entry work calendar took 15 s unpacked. Plain C++, tested on the PC
@@ -276,8 +276,8 @@ class Gunzip {
 };
 
 // The whole body path of a download (Calendar.cpp): the chunks taken off when chunked, then the
-// data unpacked when packed (gz), each byte exactly once. Build 84 fed chunked data to the unpacker
-// twice (once still framed) in the device code, where no test saw it: every packed download failed.
+// data unpacked when packed (gz), each byte exactly once (feeding chunked
+// data to the unpacker twice, once still framed, breaks every packed download).
 class BodyDecoder {
  public:
   void begin(bool isChunked, Gunzip* unpacker) {

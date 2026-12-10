@@ -1,4 +1,4 @@
-// The calendar links (stage 7b, own code): download over HTTPS, feed the bytes through
+// The calendar links: download over HTTPS, feed the bytes through
 // IcsParser.h, and decide for every occurrence where it goes: the agenda ("Heute und morgen"), the
 // month view's marks, the pinned flight, the birthday lists, the school holidays.
 #include "Fetchers.h"
@@ -23,7 +23,7 @@
 
 static_assert(ics::TITLE_MAX == CFG_CAL_TITLE_MAX, "calendar titles: the parser's and the widgets' size");
 
-// Per calendar link, kept in deep sleep (stage 8): when it was last read, its address's hash (a
+// Per calendar link, kept in deep sleep: when it was last read, its address's hash (a
 // changed address drops its kept entries), its marked days in the month `icsMonth` (bit d = day d).
 RTC_DATA_ATTR time_t icsLastRead[ICS_MAX_FEEDS];
 RTC_DATA_ATTR uint32_t icsUrlHash[ICS_MAX_FEEDS];
@@ -35,7 +35,7 @@ namespace {
 constexpr time_t FLIGHT_LOOKAHEAD_S = 7 * 86400;  // flights pinned up to a week ahead
 // No byte for this long: the download ends. Google builds a large calendar while it answers: packed,
 // the headers and the first bytes come at once and then nothing until it is built (a 1,098-entry
-// work calendar: over 10 s, build 83 gave up there; device test 2026-11-25).
+// work calendar: over 10 s).
 constexpr unsigned long IDLE_TIMEOUT_MS = 30000;
 constexpr uint16_t ANSWER_TIMEOUT_MS = 30000;  // for the answer's headers (unpacked: the same wait is here)
 
@@ -62,8 +62,8 @@ struct Download {
 };
 Download lastDownload;
 
-// After a packed download failed, every link is read unpacked in the old way (HTTP/1.0, as up to
-// build 80) until the next restart: at worst one refresh fails, never all of them (build 85).
+// After a packed download failed, every link is read unpacked (HTTP/1.0) until the next restart:
+// at worst one refresh fails, never all of them.
 RTC_DATA_ATTR bool plainOnly = false;
 
 // A packed answer is asked for only when the unpacking memory (HttpBody.h, ~43 KB) leaves TLS its
@@ -87,9 +87,9 @@ bool readLinesOnce(const char* url, LineFn lineFn, void* ctx, int* httpCode) {
   HTTPClient http;
   http.setReuse(false);  // "Connection: close": the server ends the connection after the answer
   // A client name like the other downloads (HttpJson.cpp): abfall.io refuses HTTPClient's default
-  // "ESP32HTTPClient" with 403 (device test 2026-12-09).
+  // "ESP32HTTPClient" with 403.
   http.setUserAgent("Mozilla/5.0 (ESP32 eInk Dashboard)");
-  if (plainOnly) http.useHTTP10(true);  // no packing, no chunks: the way that worked up to build 80
+  if (plainOnly) http.useHTTP10(true);  // no packing, no chunks
   http.setTimeout(ANSWER_TIMEOUT_MS);
   http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
   std::unique_ptr<httpbody::Gunzip> gz;
@@ -319,7 +319,7 @@ uint8_t icsServiceLinks() {
 }
 
 bool fetchCalendarIcs(const char* tz, uint8_t readMask, int* failed) {
-  // Stage 8: only the links in readMask are read; the others keep their entries, days and flight
+  // Only the links in readMask are read; the others keep their entries, days and flight
   // (cal lives in RTC memory). A link that fails keeps its previous entries too.
   static CalEvents previous;
   previous = cal;
@@ -360,7 +360,7 @@ bool fetchCalendarIcs(const char* tz, uint8_t readMask, int* failed) {
   marks.monthEnd = ics::localTime(nowTm.tm_year + 1900, nowTm.tm_mon + 2, 1, 0, 0, 0);
   marks.month = nowTm.tm_mon;
   const time_t to = now + FLIGHT_LOOKAHEAD_S > marks.monthEnd ? now + FLIGHT_LOOKAHEAD_S : marks.monthEnd;
-  // Birthdays in the links (stage 7): collected on the heap, saved only when every link was read now.
+  // Birthdays in the links: collected on the heap, saved only when every link was read now.
   const bool allLinks = readMask == configured;
   personal::BirthdayList* bdays = cal_birthdays && allLinks ? new (std::nothrow) personal::BirthdayList() : nullptr;
   const time_t bdayTo = localDay(nowTm, personal::BDAY_HORIZON_DAYS + 1);
@@ -434,7 +434,7 @@ bool fetchCalendarIcs(const char* tz, uint8_t readMask, int* failed) {
   return okMask != 0;
 }
 
-// Birthdays from the birthday calendar link (stage 4): every occurrence in the next 60 days.
+// Birthdays from the birthday calendar link: every occurrence in the next 60 days.
 // Kept in /bday_feed.json; on failure the last list stays.
 bool fetchBirthdayFeed(const char* tz) {
   if (!bday_url[0]) return false;
@@ -457,7 +457,7 @@ bool fetchBirthdayFeed(const char* tz) {
   return ok;
 }
 
-// School holidays (stage 7): the all-day entries of the link from a month ago to a year ahead.
+// School holidays: the all-day entries of the link from a month ago to a year ahead.
 bool fetchSchoolHolidays(const char* url, const char* tz, school::SchoolList& out) {
   struct tm nowTm;
   if (!setLocalZone(tz, nowTm)) return false;
@@ -484,7 +484,7 @@ bool fetchSchoolHolidays(const char* url, const char* tz, school::SchoolList& ou
   return ok;
 }
 
-// Stage 10: the town's pickup calendar: the next pickups from today (the waste box). An abfall.io
+// The town's pickup calendar: the next pickups from today (the waste box). An abfall.io
 // link's period is moved to today until a year from today first (Waste.h).
 bool fetchWaste(const char* link, const char* tz, waste::List& out) {
   struct tm nowTm;
@@ -509,7 +509,7 @@ bool fetchWaste(const char* link, const char* tz, waste::List& out) {
   return ok;
 }
 
-// Setup app "Check" (stage 5): reads a link and counts its events, without changing the calendar
+// Setup app "Check": reads a link and counts its events, without changing the calendar
 // data on screen. The number of events, or -1 with a reason in err (in the setup app's language).
 int checkIcsLink(const char* url, char* err, size_t cap) {
   using i18n::S;

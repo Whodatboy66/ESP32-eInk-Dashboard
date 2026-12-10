@@ -23,11 +23,11 @@ const WidgetInfo WIDGETS[layouts::WIDGET_COUNT] = {
     {WidgetId::Stocks, layouts::WIDGET_KEYS[5], S::WStocks, box::STOCKS, 60, S::HintStocks},
     {WidgetId::Tracking, layouts::WIDGET_KEYS[6], S::WTracking, box::TRACKING, 120, S::HintTracking},
     {WidgetId::Printer, layouts::WIDGET_KEYS[7], S::WPrinter, box::PRINTER, 4, S::HintPrinter},
-    // Personal widgets (stage 4): local data, drawn on full refreshes and when the date changes.
+    // Personal widgets: local data, drawn on full refreshes and when the date changes.
     {WidgetId::Tasks, layouts::WIDGET_KEYS[8], S::WTasks, box::TASKS, 1440, S::HintTasks},
     {WidgetId::Notes, layouts::WIDGET_KEYS[9], S::WNote, box::NOTE, 1440, S::HintNote},
     {WidgetId::Birthdays, layouts::WIDGET_KEYS[10], S::WBirthdays, box::BIRTHDAYS, 1440, S::HintBirthdays},
-    // Stage 10: the town's pickups (read once a day) and the countdowns (local data).
+    // The town's pickups (read once a day) and the countdowns (local data).
     {WidgetId::Waste, layouts::WIDGET_KEYS[11], S::WWaste, box::WASTE, 1440, S::HintWaste},
     {WidgetId::Countdown, layouts::WIDGET_KEYS[12], S::WCountdown, box::COUNTDOWN, 1440, S::HintCountdown},
 };
@@ -115,7 +115,7 @@ layouts::Result loadLayoutFrom(const char* tpl, const char* boxes, uint16_t show
     r = layouts::buildLayout(layouts::templateByKey(tpl), configuredWidgets() & (showMask | alwaysShown()));
   }
   layoutBaseSignature = layouts::signature(r);
-  // Stage 8 (B5): a switched-off printer whose box would show the printer's own view gives the box to
+  // A switched-off printer whose box would show the printer's own view gives the box to
   // a neighbour (printer_merge, or one that makes a rectangle with it); no neighbour: the box stays.
   layoutMerged = false;
   if (printerOff && prnlayout::showIdlePrinter(makerworld_uid[0] != '\0', printer_idle)) {
@@ -135,11 +135,11 @@ layouts::Result loadLayout() {
   return loadLayoutFrom(layout_template, layout_boxes, widget_show_mask);
 }
 
-// Stage 8 part C: screen 0 is the configured layout; screens 1-3 a template key, own boxes ("v1;...")
-// or "privacy" (build 90; build 89's "sleep" reads as it): a large clock with the date and the weather,
-// no status bar, nothing personal (part D adds the picture of the day).
+// Screen 0 is the configured layout; screens 1-3 a template key, own boxes ("v1;...") or "privacy"
+// (the older key "sleep" reads as it): a large clock with the date and the weather, no status bar,
+// nothing personal (optionally with the picture of the day).
 const char* const PRIVACY_BOXES = "v1;sb0;0,0,4,2,clock;0,2,4,1,weather";
-// Part D: with the picture of the day only the clock's box at the bottom right (Picture.cpp draws the rest).
+// With the picture of the day only the clock's box at the bottom right (Picture.cpp draws the rest).
 const char* const PRIVACY_PICTURE_BOXES = "v1;sb0;0,0,3,3,-;3,0,1,2,-;3,2,1,1,clock";  // empty boxes: no gaps
 bool screenPicture = false;
 

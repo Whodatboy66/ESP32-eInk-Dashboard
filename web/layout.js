@@ -1,7 +1,6 @@
-// Layout editor logic (docs/plans/STAGE5_SETUP_APP.md, decision 6): structures, split, merge,
-// fits and validate on the 4 x 3 grid. No DOM: used by app.js in the browser (global `Layout`)
-// and by tests/web/layout.test.cjs in Node. Widget min sizes always come from the caller
-// (/api/state `widgets`), never from a copy in here.
+// Layout editor logic: structures, split, merge, fits and validate on the 4 x 3 grid. No DOM: used
+// by app.js in the browser (global `Layout`) and by tests/web/layout.test.cjs in Node. Widget min
+// sizes always come from the caller (/api/state `widgets`), never from a copy in here.
 var Layout = (function () {
   'use strict';
 
@@ -42,7 +41,7 @@ var Layout = (function () {
   function copyBoxes(boxes) { return (boxes || []).map(copyBox); }
 
   // A screen's layout as the device stores it (BoxLayout.h writeBoxes): "v1;sb1;c,r,w,h,widget;...",
-  // an empty box "-"; "privacy" / "classic" for those screens (build 91).
+  // an empty box "-"; "privacy" / "classic" for those screens.
   function deviceString(l) {
     if (l.privacy) return 'privacy';
     if (l.classic) return 'classic';
@@ -88,7 +87,7 @@ var Layout = (function () {
 
   function canSplit(box) { return !!box && (box.w > 1 || box.h > 1); }
 
-  // Split boxes[index] in two (plan rule): cut across the side with more cells, equal sides cut
+  // Split boxes[index] in two: cut across the side with more cells, equal sides cut
   // horizontally, the larger part first. The widget stays in the first part if it fits there,
   // moves to the second if it fits there, otherwise the box becomes empty. The new part follows
   // the old one in the list. Returns a new array, or null when the box can't be split (1 x 1).

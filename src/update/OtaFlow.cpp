@@ -393,7 +393,7 @@ static void otaMarkValid(const char* why) {
 }
 
 // The user is operating the device (a hold, setup mode, the update screen): the new firmware
-// clearly runs, so a restart now must not roll it back. Not for test builds (docs/OTA_TESTS.md):
+// clearly runs, so a restart now must not roll it back. Not for test builds:
 // the crash / hang tests must roll back even if the button is used meanwhile; a test build stays
 // only if it passes the automatic check (Wi-Fi and display).
 void otaConfirmByUser(const char* why) {

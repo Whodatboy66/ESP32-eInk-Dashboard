@@ -1,5 +1,4 @@
-// Month view (layout ID 256), stage 7 (docs/plans/STAGE7_NEW_LOOK.md task 10, design in
-// docs/plans/GIFT_EDITION.md): one filled mark (today), everything else thin. Every mark has its
+// Month view (layout ID 256): one filled mark (today), everything else thin. Every mark has its
 // own place in a day cell, so nothing overlaps: ① the number (today: small filled rounded square,
 // public holiday: the same as a frame), ② the mark row (appointment dot, birthday cake), ③ the
 // school holiday line on the cell's bottom edge. What goes where is decided in MonthModel.h.
@@ -42,7 +41,7 @@ void drawSymbol(Kind k, int x, int y) {
 }
 
 // "Mi 6. Jan  Heilige Drei Könige", "Weihnachtsferien bis Sa 9. Jan", "So 17. Jan  Anna wird 60".
-// A birthday is shortened to maxW with its age kept ("Lennart K. (30)", BirthdayText.h).
+// A birthday is shortened to maxW with its age kept ("Max M. (30)", BirthdayText.h).
 void highlightText(const Highlight& h, char* out, size_t cap, bool withDate, int maxW) {
   const std::tm t = i18n::dateTm(h.date.y, h.date.m, h.date.d, personal::weekday(h.date));
   char date[24];

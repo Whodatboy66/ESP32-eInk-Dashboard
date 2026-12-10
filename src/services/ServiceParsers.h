@@ -1,5 +1,5 @@
 #pragma once
-// The services' answers to the dashboard's data (stage 7b, own code): Open-Meteo (weather, places),
+// The services' answers to the dashboard's data: Open-Meteo (weather, places),
 // Yahoo Finance (quotes), PKGE (parcels), AeroDataBox (flight status), MakerWorld (design counters).
 // Plain C++ with ArduinoJson, tested on the PC with recorded answers
 // (tests/host/test_service_parsers.cpp); the download code is in Weather.cpp, Stocks.cpp, ...

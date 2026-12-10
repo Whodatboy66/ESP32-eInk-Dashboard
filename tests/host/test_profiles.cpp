@@ -1,4 +1,4 @@
-// Host test for src/core/Profiles.h (stage 9 part A): the look a profile holds, its hash ("geändert"),
+// Host test for src/core/Profiles.h: the look a profile holds, its hash ("geändert"),
 // the own profiles' file, names, and the built-in profiles. Run: tests/host/run.sh
 #include <cstring>
 #include <string>
@@ -71,7 +71,7 @@ void test_file_round_trip() {
   CHECK_EQ(lookHash(back.p[1].look), lookHash(list.p[1].look));
 }
 
-// Build 100: looks and lists are emptied in place (no big copies on the device's stack); reading into a
+// Looks and lists are emptied in place (no big copies on the device's stack); reading into a
 // filled-in look still gives every missing field its default, and a filled list reads as the file says.
 void test_reuse_in_place() {
   Look l = sample();
@@ -154,7 +154,7 @@ void test_ids() {
   CHECK(builtinById(0) == nullptr && builtinById(6) == nullptr && builtinById(11) == nullptr);
 }
 
-// Stage 10 (import): a look in JSON and back; validLook refuses a look that wouldn't load.
+// Import: a look in JSON and back; validLook refuses a look that wouldn't load.
 void test_look_json_and_valid() {
   JsonDocument doc;
   writeLook(doc.to<JsonObject>(), sample());

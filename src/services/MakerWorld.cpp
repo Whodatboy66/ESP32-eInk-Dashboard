@@ -1,5 +1,5 @@
 // MakerWorld design counters (Bambu's design service; makerworld.com itself is behind a browser
-// check), stage 7b own code. The answer is read by ServiceParsers.h.
+// check). The answer is read by ServiceParsers.h.
 #include "Fetchers.h"
 
 #include "HttpJson.h"

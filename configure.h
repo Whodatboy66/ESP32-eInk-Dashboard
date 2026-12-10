@@ -1,5 +1,5 @@
 #pragma once
-// Build options of the firmware (stage 7b, own code): build number, update source, logging, the
+// Build options of the firmware: build number, update source, logging, the
 // display, the board's pin preset, the button's timing. Settings people change are in NVS
 // (src/core/ConfigManager.cpp), not here.
 #include "app.h"
@@ -57,7 +57,7 @@
 // Settings (NVS) schema version. Raise it when the stored settings change in a way older
 // firmware can't read; the new firmware migrates older schemas. The update client doesn't
 // install a release whose schema is lower than the device's (it couldn't read the settings).
-#define FW_CONFIG_SCHEMA      3   // 2: layout template, shown widgets, clock format (stage 3); 3: custom layout, device name (stage 5)
+#define FW_CONFIG_SCHEMA      3   // 2: layout template, shown widgets, clock format; 3: custom layout, device name
 
 // =======================
 // Pins (presets in src/hardware/PinPresets.h)

@@ -137,7 +137,7 @@ void birthdaysWidget(LayoutItem* item) {
     } else {
       drawSparseString(&epaperFont, x, y, label, GxEPD_BLACK);
     }
-    char name[96];  // the age always stays visible: "Lennart K. (30)" (BirthdayText.h)
+    char name[96];  // the age always stays visible: "Max M. (30)" (BirthdayText.h)
     bdaytext::fit(up[i].who->name, up[i].age, nullptr, right - (x + labelCol),
                   [](const char* s) { return static_cast<int>(getSparseStringWidth(&epaperFont, s)); }, name, sizeof(name));
     drawFittedString(x + labelCol, y, right - (x + labelCol), name, GxEPD_BLACK);
@@ -145,7 +145,7 @@ void birthdaysWidget(LayoutItem* item) {
   }
 }
 
-// Stage 10, the countdown box: the entries still to come, nearest first, one a line ("Noch 17 Tage
+// The countdown box: the entries still to come, nearest first, one a line ("Noch 17 Tage
 // bis Urlaub", "Morgen: Omas 80.", today's in a black box).
 void countdownWidget(LayoutItem* item) {
   if (!item) return;

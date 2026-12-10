@@ -35,8 +35,8 @@ T* lazy(T*& p) {
 personal::TaskList* tasksP = nullptr;
 personal::BirthdayList* birthdaysP = nullptr;
 personal::BirthdayList* feedP = nullptr;
-personal::BirthdayList* calP = nullptr;  // stage 7: birthdays found in the calendar links
-personal::CountdownList* countdownsP = nullptr;  // stage 10
+personal::BirthdayList* calP = nullptr;  // birthdays found in the calendar links
+personal::CountdownList* countdownsP = nullptr;
 bool countdownsLoaded = false;
 char note[personal::NOTE_BYTES];
 bool tasksLoaded = false, noteLoaded = false, bdayLoaded = false, feedLoaded = false, calLoaded = false;
@@ -348,11 +348,11 @@ void eraseUserData() {
   LittleFS.remove(USER_BDAY_FILE);
   LittleFS.remove(USER_BDAY_FEED_FILE);
   LittleFS.remove(USER_BDAY_CAL_FILE);
-  LittleFS.remove(USER_COUNTDOWN_FILE);  // stage 10
+  LittleFS.remove(USER_COUNTDOWN_FILE);
   LittleFS.remove("/log.txt");  // diagnostics (src/core/Logger.cpp)
   LittleFS.remove("/log.1");
   LittleFS.remove("/battery.csv");
-  LittleFS.remove(PROFILES_FILE);  // stage 9: the own profiles
+  LittleFS.remove(PROFILES_FILE);  // the user's profiles
   if (tasksP) tasksP->count = 0;
   if (countdownsP) countdownsP->count = 0;
   note[0] = '\0';
@@ -372,5 +372,5 @@ personal::Date localToday() {
 }
 
 bool screenFontHas(uint32_t codepoint) {
-  return glyphtext::canShow(&epaperFont, codepoint);  // the space too (build 100: it has no glyph)
+  return glyphtext::canShow(&epaperFont, codepoint);  // the space too (it has no glyph)
 }

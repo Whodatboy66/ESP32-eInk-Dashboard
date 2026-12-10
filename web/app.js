@@ -1,6 +1,6 @@
-// Setup app (docs/plans/STAGE5_SETUP_APP.md, API: docs/SETUP_API.md). Plain ES2017, no
-// framework, no external files: the phone has no internet in setup mode. Needs layout.js and
-// i18n.js (every text the app writes itself; device texts arrive already translated).
+// Setup app (API: docs/SETUP_API.md). Plain ES2017, no framework, no external files: the phone
+// has no internet in setup mode. Needs layout.js and i18n.js (every text the app writes itself;
+// device texts arrive already translated).
 (function () {
 'use strict';
 
@@ -211,7 +211,7 @@ function structures() { return Layout.structures(S.state.structures); }
 function orderShow(list) {
   return widgetList().map(function (w) { return w.key; }).filter(function (k) { return list.indexOf(k) >= 0; });
 }
-// One layout per screen (build 90): S.lays[0] is screen 1 (/api/layout), 1-3 go as strings in the
+// One layout per screen: S.lays[0] is screen 1 (/api/layout), 1-3 go as strings in the
 // settings (screen_layouts). S.lay is the one being edited (S.scr).
 function layFrom(L) {
   var keys = structures().map(function (s) { return s.key; });
@@ -407,7 +407,7 @@ function widgetSvg(key, w, hh) {
       return s;
     }
     case 'stocks': {
-      // "SYMBOL" or "SYMBOL:Name" (own name, build 78)
+      // "SYMBOL" or "SYMBOL:Name" (own name)
       var syms = String(cur('stocks') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5);
       if (!syms.length) syms = ['AAPL', 'NVDA', '^IXIC'];
       return head(t('sStocks'), w) + rowsSvg(syms, w, hh, function (sym, y) {
@@ -435,7 +435,7 @@ function widgetSvg(key, w, hh) {
     }
     case 'birthdays':
       return head(t('sBirthdays'), w) + rowsSvg(sampleBirthdays(), w, hh, function (b, y) { return tx(12, y, 17, b[0], BOLD) + tx(110, y, 17, b[1]); });
-    case 'waste':  // stage 10: like the device's box (icon, day, bin)
+    case 'waste':  // like the device's box (icon, day, bin)
       return head(t('sWaste'), w) + rowsSvg(t('sWasteRows'), w, hh, function (r, y) { return tx(12, y, 17, '♻') + tx(36, y, 17, r[0], BOLD) + tx(130, y, 17, r[1]); });
     case 'countdown':
       return head(t('sCountdown'), w) + rowsSvg(t('sCountdownRows'), w, hh, function (r, y) { return tx(12, y, 17, r); });
@@ -651,7 +651,7 @@ function calendarField(i) {
   var check = btn(t('check'), function () { checkCalendar(key, i, res); }, 'sm', { 'data-f': 'chk:' + key });
   return secretField(key, t('calLinkN', { n: i + 1 }), { type: 'url', im: 'url', ph: 'https://calendar.google.com/…/basic.ics', extra: [check], after: res });
 }
-// Stage 8: per link a name (shown instead of "Kalender 1", also on the screen) and how often it's read.
+// Per link a name (shown instead of "Kalender 1", also on the screen) and how often it's read.
 function calNameField(i) {
   var names = cur('ics_names') || ['', '', ''];
   var inp = h('input', { type: 'text', value: names[i] || '', placeholder: t('calLinkN', { n: i + 1 }), maxlength: 20,
@@ -669,12 +669,12 @@ function calEverySeg(i) {
     e[i] || 0, function (v) { var a = (cur('ics_every') || [0, 0, 0]).slice(); a[i] = v; setVal('ics_every', a); render(); }, 'ev' + i + '-'),
     errLine('ics_every.' + i)];
 }
-// Stage 7: does calendar link i mark days in the month view (setting ics_month, off by default)?
+// Does calendar link i mark days in the month view (setting ics_month, off by default)?
 function monthSwitch(i) {
   var m = (cur('ics_month') || [false, false, false]).slice();
   return switchRow(t('monthMark'), t('monthMarkSub'), !!m[i], function () { m[i] = !m[i]; setVal('ics_month', m); render(); }, 'sw:ics_month.' + i);
 }
-// Stage 7: public holidays and school holidays of a Bundesland (the list comes from the device).
+// Public holidays and school holidays of a Bundesland (the list comes from the device).
 function holidaysCard() {
   var st = cur('holiday_state') || '', list = S.state.holidayStates || [];
   var sel = h('select', { id: uid(), 'data-f': 'in:holiday_state', onchange: function () {
@@ -1123,7 +1123,7 @@ function batteryText(d, short) {
   if (d.batteryAt) s += short ? ' (' + clockAt(d.batteryAt, d.time) + ')' : t('measured', { t: clockAt(d.batteryAt, d.time) });
   return s;
 }
-// ---------- Start tab: profiles (stage 9 part A) ----------
+// ---------- Start tab: profiles ----------
 // A profile is the look (screens, layouts, boxes, sleep screen, picture); one tap applies another.
 function profileAct(body) {
   S.pr.busy = true; S.pr.err = ''; render();
@@ -1344,7 +1344,7 @@ function screenEditor() {
   return out;
 }
 
-// ---------- Screen tab: power (build 75) ----------
+// ---------- Screen tab: power ----------
 
 function power() { return S.state.power || {}; }
 function errLine(key) {
@@ -1368,7 +1368,7 @@ function clockRefreshCard() {
     estimatesStale() ? h('p', { class: 'note' }, t('estStale')) : null,
     P.estimateNote ? h('p', { class: 'note' }, P.estimateNote) : null);
 }
-// Build 90: up to 4 screens, each with its own layout, name and time window; the editor below edits
+// Up to 4 screens, each with its own layout, name and time window; the editor below edits
 // the selected one. A tap shows the next screen (it stays until the next tap or window change).
 function scrArr(k, n, d) { var a = (cur(k) || []).slice(); while (a.length < n) a.push(d); return a; }
 function scrName(i) { return scrArr('screen_names', 4, '')[i] || t('scrN', { n: i + 1 }); }
@@ -1430,7 +1430,7 @@ function nightCard() {
       textField('quiet_from', t('from'), { type: 'time' }), textField('quiet_to', t('until'), { type: 'time' })));
   }
   out.push(h('p', { class: 'note' }, t('quietExpl')));
-  if (on) {  // build 93: what the night shows, only when there is a night
+  if (on) {  // what the night shows, only when there is a night
     var sleep = cur('sleep_on') === true;
     out.push(h('div', null, h('p', { class: 'fl', style: 'font-weight:650;margin-bottom:6px' }, t('nightShows')),
       seg(t('nightShows'), [[false, t('nightLast')], [true, t('nightSleep')]], sleep,
@@ -1528,7 +1528,7 @@ function noteCard() {
 
 function daysIn(m) { return new Date(2000, m, 0).getDate(); }
 function bdText(b) { return t('fmtBday', { d: b.day, mon: monthName(b.month - 1) }) + (b.year ? ' ' + b.year : ''); }
-// Stage 10: the town's pickup calendar (waste box) and the countdowns (countdown box).
+// The town's pickup calendar (waste box) and the countdowns (countdown box).
 function wasteCard() {
   var chkRes = resultEl(S.res.waste_url);
   return card(secretField('waste_url', t('f_waste_url'), { type: 'url', im: 'url', ph: 'https://…', after: chkRes,
@@ -1600,7 +1600,7 @@ function addBirthday() {
   focusF('bdname');
 }
 
-// Stage 8 (B5): which box takes the printer's place while it is switched off ("" = automatic).
+// Which box takes the printer's place while it is switched off ("" = automatic).
 function printerMergeField() {
   var short = t('short'), v = cur('printer_merge') || '';
   var keys = ['weather', 'agenda', 'month', 'stocks', 'tracking', 'clock', 'tasks', 'notes', 'birthdays', 'waste', 'countdown'];
@@ -1611,7 +1611,7 @@ function printerMergeField() {
   return fieldBox('printer_merge', t('f_printer_merge'), sel, t('mergeNote'));
 }
 
-// Stage 8: how often each data type loads; the clock interval caps it (shown when it does).
+// How often each data type loads; the clock interval caps it (shown when it does).
 var INTERVALS = [15, 30, 60, 120, 180, 360];
 function intervalsCard() {
   var clk = cur('clock_interval') || 1;
@@ -1704,7 +1704,7 @@ function deviceTab() {
         }, 'pri', { 'data-f': 'reset-yes' }))) :
     card(h('p', null, t('resetText')),
       btn(t('resetBtn'), function () { S.resetAsk = true; render(); focusF('reset-no'); }, 'wide', { 'data-f': 'reset' }));
-  // Stage 9: "Neu einrichten" (gift mode): forget the WLAN, keep everything else, show a greeting.
+  // "Neu einrichten" (gift mode): forget the WLAN, keep everything else, show a greeting.
   var regift = S.giftAsk ?
     card(h('p', { class: 'big' }, t('giftQ')), h('p', null, t('giftText')),
       h('input', { type: 'text', value: S.giftMsg || '', maxlength: 60, placeholder: t('giftPh'), 'aria-label': t('giftLbl'), 'data-f': 'gift-msg',
@@ -1742,12 +1742,12 @@ function deviceTab() {
   ];
 }
 
-// ---------- Device tab: diagnostics (GET /api/diagnostics, build 72) ----------
+// ---------- Device tab: diagnostics (GET /api/diagnostics) ----------
 
 function diagSection() {
   var el = h('details', { open: !!S.diagOpen, ontoggle: function () {
-    // A newly drawn open <details> fires "toggle" too (every redraw): only a real open / close counts.
-    // (Build 97 queued a Diagnostics load per redraw while extra.js came: dozens of requests at once.)
+    // A newly drawn open <details> fires "toggle" too (every redraw): only a real open / close counts,
+    // else every redraw while extra.js loads would queue another Diagnostics request.
     if (el.open === !!S.diagOpen) return;
     S.diagOpen = el.open;
     if (el.open && !S.diag) withExtra(function () { if (!S.diag) loadDiag(); });
@@ -1756,7 +1756,7 @@ function diagSection() {
   return el;
 }
 
-// ---------- the on-demand part (stage 10 step 0) ----------
+// ---------- the on-demand part ----------
 // The help, the quick-start card and Diagnostics are in extra.js, loaded once when first needed.
 function withExtra(fn) {
   if (window.EXTRA) { fn(); return; }
@@ -1788,7 +1788,7 @@ function extraPart(name) {
 // Steps: 0 language (always starts in German), 1 Wi-Fi, 2 name and place, 3 calendars, 4 screen, 5 done.
 var GUIDE_N = 6;
 function isGuide() { return !!(S.state && S.state.device.firstRun && !S.screen); }
-function giftGuide() { return !!(S.state && S.state.device.gift); }  // stage 9: only the WLAN step, then done
+function giftGuide() { return !!(S.state && S.state.device.gift); }  // only the WLAN step, then done
 function guideView() {
   if (giftGuide()) S.guide.step = 1;
   var g = S.guide, step = g.step, body = [], steps = t('guideSteps');
@@ -1858,7 +1858,7 @@ function guideNext() {
   render();
   window.scrollTo(0, 0);
 }
-// Stage 9: a gift asks only for the Wi-Fi: tested first (a typo would leave a dashboard without
+// A gift asks only for the Wi-Fi: tested first (a typo would leave a dashboard without
 // Wi-Fi), then saved; "go on" after a failed test saves it anyway.
 function giftSave() {
   var g = S.guide;
@@ -1953,7 +1953,7 @@ function start(state) {
     nets: null, scan: null, netOpen: false, guide: { step: 0 }, preview: null, prof: null, pr: { mode: '' }, adv: false, resetAsk: false, screen: null,
     p: { tasks: null, tasksSaved: '[]', note: null, noteSaved: '', bd: null, bdSaved: '[]', err: {}, newBd: { name: '', day: '', month: '1', year: '' } }
   };
-  // The first start always begins in German (owner's decision); the language is its first question.
+  // The first start always begins in German; the language is its first question.
   if (state.device.firstRun && !state.device.gift) {  // a gift keeps its language
     if (saved('lang') !== undefined && saved('lang') !== 'de') S.draft.lang = 'de';
     S.uiLang = 'de';
@@ -1980,8 +1980,8 @@ window.addEventListener('beforeunload', function (e) {
 });
 
 // extra.js (help, quick-start card, Diagnostics, back-up; loaded on demand) runs outside this function:
-// the helpers it uses, as globals; S through a getter (start() replaces it). Build 101: they were
-// missing, and every part failed with "btn is not defined" (tests/web/extra_views.test.cjs).
+// the helpers it uses, as globals; S through a getter (start() replaces it).
+// tests/web/extra_views.test.cjs checks that extra.js uses only what is shared here.
 var SHARED = { api: api, ask: ask, btn: btn, card: card, clockAt: clockAt, cur: cur, dateTimeText: dateTimeText,
   dayShort: dayShort, esc: esc, focusF: focusF, h: h, kv: kv, langNow: langNow, lbl: lbl, num: num, render: render,
   restarting: restarting, signalWord: signalWord, spin: spin, t: t, toast: toast, uid: uid };

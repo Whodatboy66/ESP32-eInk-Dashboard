@@ -1,6 +1,6 @@
 #pragma once
-// The picture of the day (stage 8 part D): downloaded from the "picture" pre-release straight into a
-// buffer, drawn once and not stored (docs/plans/STAGE8_DATA_AND_SCREENS.md task D2).
+// The picture of the day: downloaded from the "picture" pre-release straight into a
+// buffer, drawn once and not stored.
 #include <cstddef>
 #include <cstdint>
 

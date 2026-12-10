@@ -1,4 +1,4 @@
-# The picture of the day (stage 8 part D, docs/plans/STAGE8_DATA_AND_SCREENS.md): a public-domain print or
+# The picture of the day: a public-domain print or
 # drawing from the Art Institute of Chicago (open access, CC0) or one of pictures/own/, made into the
 # e-paper's 800 x 452 black and white (tools/picture/make_picture.py). Published on the fixed
 # pre-release "picture"; it must never become GitHub's "latest" release (stable devices read

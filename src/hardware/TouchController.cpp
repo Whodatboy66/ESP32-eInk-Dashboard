@@ -1,4 +1,4 @@
-// The touch sensor / button (stage 7b, own code): the gesture at wake-up, a watcher while awake,
+// The touch sensor / button: the gesture at wake-up, a watcher while awake,
 // and the BOOT button as a backup way into setup mode. The gestures themselves are decided by
 // src/input/ButtonGesture.h (tested on the PC).
 #include "TouchController.h"

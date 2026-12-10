@@ -1,4 +1,4 @@
-// Wi-Fi station connect (stage 7b, own code): straight to the access point of the last connection
+// Wi-Fi station connect: straight to the access point of the last connection
 // (channel and BSSID kept in deep sleep: no scan of every channel), else two full attempts.
 #include "WifiService.h"
 

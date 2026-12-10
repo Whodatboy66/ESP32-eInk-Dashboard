@@ -1,6 +1,6 @@
 #pragma once
-// A birthday's name line, shortened to its box with the age always kept (device test of build 80:
-// "Geburtstag Lennart Kempf t…" lost the age). Plain C++, tested on the PC
+// A birthday's name line, shortened to its box with the age always kept (a plain cut at the end
+// would lose it: "Geburtstag Max Mustermann t…"). Plain C++, tested on the PC
 // (tests/host/test_birthday_text.cpp); the width comes from the caller's font.
 #include <cstddef>
 #include <cstdio>
@@ -10,7 +10,7 @@ namespace bdaytext {
 
 constexpr const char* ELLIPSIS = "\xE2\x80\xA6";  // …
 
-// "Lennart Kempf" -> "Lennart K." (the last word as its first character); false for one word.
+// "Max Mustermann" -> "Max M." (the last word as its first character); false for one word.
 inline bool initialLast(const char* name, char* out, size_t cap) {
   const char* space = std::strrchr(name, ' ');
   if (!space || !space[1] || space == name) return false;
@@ -21,7 +21,7 @@ inline bool initialLast(const char* name, char* out, size_t cap) {
 }
 
 // The first try that fits maxW: the sentence (longFmt, e.g. "%s wird %d"; nullptr = skip it),
-// "Lennart Kempf (30)", "Lennart K. (30)", then the name cut with "…" before " (30)". Without an
+// "Max Mustermann (30)", "Max M. (30)", then the name cut with "…" before " (30)". Without an
 // age (0) the same without the parentheses. The last try may still be too wide for a tiny box.
 template <class Width>
 void fit(const char* name, int age, const char* longFmt, int maxW, Width width, char* out, size_t cap) {

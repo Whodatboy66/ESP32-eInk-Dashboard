@@ -1,8 +1,8 @@
 #pragma once
-// The weather box (stage 8, builds 90-91): a design per box size, like the printer box. Mini: now
+// The weather box: a design per box size, like the printer box. Mini: now
 // (icon, temperature, condition, min / max). Row (one row high): now on the left, the days across the
 // rest. Panel (two rows): now, its details (feels like, humidity, dew point, wind, UV, rain, sunrise,
-// sunset), the days below when wide. Full (three rows, arranged like TRMNL's weather since build 91):
+// sunset), the days below when wide. Full (three rows, arranged like TRMNL's weather):
 // a large now with sunrise, sunset and wind, a side column of large values, today and tomorrow as rows.
 // Plain C++, tested on the PC (tests/host/test_weather_layout.cpp); Widgets.cpp draws into it.
 
@@ -56,8 +56,8 @@ inline void tempText(float c, char* out, unsigned cap) {
   std::snprintf(out, cap, "%d\xC2\xB0", v);
 }
 
-// "13° / 7°" for Classic's row of days and the sleep screen: %.0f's rounding as before, but never
-// "-0°" (stage 10: a temperature just below zero printed "-0°" there).
+// "13° / 7°" for Classic's row of days and the sleep screen: %.0f's rounding, but never "-0°" (which
+// %.0f prints for a temperature just below zero).
 inline void maxMinText(float max, float min, char* out, unsigned cap) {
   char a[12], b[12];
   std::snprintf(a, sizeof(a), "%.0f", max);

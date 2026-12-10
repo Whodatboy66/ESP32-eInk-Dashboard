@@ -1,4 +1,4 @@
-# Data feeds the dashboards read (stage 7, docs/plans/GIFT_EDITION.md): the school holidays of the
+# Data feeds the dashboards read: the school holidays of the
 # 16 German states as calendar files (ferien-<STATE>.ics), from the OpenHolidays API (ODbL 1.0).
 # Published on the fixed pre-release "feeds". It must never become GitHub's "latest" release:
 # stable devices read releases/latest for firmware updates.
@@ -6,8 +6,7 @@ name: Data feeds
 
 on:
   schedule:
-    # Mondays 03:17 UTC. Build 89: this file changed so GitHub registers the schedule again (it was
-    # added while the repository was still a fork, where scheduled runs are off; it never ran).
+    # Mondays 03:17 UTC.
     - cron: "17 3 * * 1"
   workflow_dispatch:
 

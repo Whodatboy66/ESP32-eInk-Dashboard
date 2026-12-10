@@ -286,7 +286,7 @@ static void test_birthdays() {
   CHECK_EQ(again.items[0].year, 1990);
 }
 
-// ---- Stage 7: birthdays from the calendar links ----
+// ---- Birthdays from the calendar links ----
 
 static personal::Birthday bd(const char* name, int day, int month, int year = 0) {
   personal::Birthday b;
@@ -311,12 +311,12 @@ static void test_counts_as_birthday() {
   ics::birthdayName("Anna (1966)", name, sizeof(name), year);
   CHECK_STR(name, "Anna");
   CHECK_EQ(year, 1966);
-  // The cake symbol already says "birthday": the word is dropped from the name (device test, build 80).
+  // The cake symbol already says "birthday": the word is dropped from the name.
   ics::birthdayName("Geburtstag Jürgen", name, sizeof(name), year);
   CHECK_STR(name, "Jürgen");
   CHECK_EQ(year, 0);
-  ics::birthdayName("Geburtstag Lennart Kempf (1990)", name, sizeof(name), year);
-  CHECK_STR(name, "Lennart Kempf");
+  ics::birthdayName("Geburtstag Max Mustermann (1990)", name, sizeof(name), year);
+  CHECK_STR(name, "Max Mustermann");
   CHECK_EQ(year, 1990);
   const char* const SAME[][2] = {
       {"Geburtstag von Anna", "Anna"},   {"Lukas hat Geburtstag", "Lukas"}, {"Mia's birthday", "Mia"},
@@ -348,7 +348,7 @@ static void test_upcoming_three_lists() {
   CHECK_EQ(personal::upcomingBirthdays(manual, feed, personal::Date{2026, 11, 18}, up, 8), 1);  // without
 }
 
-// Review Focus 3: the calendar is read every 30-60 minutes; its birthday file is only rewritten
+// The calendar is read every 30-60 minutes; its birthday file is only rewritten
 // when something changed.
 static void test_same_birthdays() {
   personal::BirthdayList a, b;

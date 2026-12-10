@@ -1,5 +1,5 @@
 #pragma once
-// The profiles on the device (stage 9 part A): the current look from the settings and back, the own
+// The profiles on the device: the current look from the settings and back, the own
 // profiles in /profiles.json (user data partition). The rules are in Profiles.h.
 #include "Profiles.h"
 

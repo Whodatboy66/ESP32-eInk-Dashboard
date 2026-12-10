@@ -1,4 +1,4 @@
-// Host test for src/ui/GlyphText.h (stage 7b): UTF-8 decoding (also broken input), glyph lookup,
+// Host test for src/ui/GlyphText.h: UTF-8 decoding (also broken input), glyph lookup,
 // widths and drawing of the sparse bitmap fonts, with the real screen font. Run: tests/host/run.sh
 #include <cstring>
 #include <set>
@@ -21,9 +21,9 @@ void test_utf8() {
   CHECK(*s == '\0');
 }
 
-// Stage 7b: broken UTF-8 (a lone continuation byte, 0xFF, a sequence cut off by the end of the
-// string) must still move on and never read past the end. The old decoder stood still on such a
-// byte: an endless loop (the device hung until the watchdog) on a broken calendar title.
+// Broken UTF-8 (a lone continuation byte, 0xFF, a sequence cut off by the end of the string) must
+// still move on and never read past the end. A decoder that stands still on such a byte loops for
+// ever on a broken calendar title (the device hangs until the watchdog resets it).
 void test_utf8_broken() {
   const char bad[] = {'a', (char)0x80, (char)0xFF, 'b', 0};
   const char* s = bad;
@@ -76,8 +76,8 @@ void test_draw() {
 
 }  // namespace
 
-// Build 100: the screen font has no glyph for the space (it is drawn as a gap), so a check by glyph
-// alone refused every profile name and gift greeting with a space ("Mein Profil", "Frohe Weihnachten").
+// The screen font has no glyph for the space (it is drawn as a gap), so a check by glyph
+// alone would refuse every profile name and gift greeting with a space ("Mein Profil", "Frohe Weihnachten").
 void test_can_show() {
   CHECK(findGlyph(&epaperFont, ' ') == nullptr);  // why canShow exists
   CHECK(canShow(&epaperFont, ' '));

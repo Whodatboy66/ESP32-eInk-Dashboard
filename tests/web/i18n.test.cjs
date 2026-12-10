@@ -9,7 +9,7 @@ const path = require('node:path');
 const I18N = require('../../web/i18n.js');
 const Layout = require('../../web/layout.js');
 const extraSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'extra.js'), 'utf8');
-// Stage 10: the app and its on-demand part (extra.js) use the texts of both files.
+// The app and its on-demand part (extra.js) use the texts of both files.
 const app = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'app.js'), 'utf8') + '\n' + extraSrc;
 const EXTRA_TEXTS = require('../../web/extra.js').texts;
 const de = Object.assign({}, I18N.dict.de, EXTRA_TEXTS.de);
@@ -95,7 +95,7 @@ test('t, tn and num', () => {
   assert.strictEqual(I18N.lang(), 'de');
 });
 
-test('German wording the owner asked for', () => {
+test('German wording of key texts', () => {
   assert.deepStrictEqual([de.tabHome, de.tabScreen, de.tabData, de.tabDevice], ['Start', 'Bildschirm', 'Daten', 'Gerät']);
   assert.strictEqual(de.sToday, 'Heute und morgen');
   assert.ok(/EUNL\.DE:MSCI World,PPFB\.DE:Gold/.test(de.stocksNote) && /EUNL\.DE:MSCI World,PPFB\.DE:Gold/.test(en.stocksNote));

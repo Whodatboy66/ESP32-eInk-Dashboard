@@ -28,7 +28,7 @@ static int activeProblems(const char* names[PROBLEM_COUNT]) {
 }
 
 // "⚠ Kalender 2 kann nicht gelesen werden +1": the first problem's sentence (as in the app) and how
-// many more there are (build 84). Where the sentence doesn't fit, the short names as before
+// many more there are. Where the sentence doesn't fit, the short names
 // ("⚠ WLAN Wetter +2": those that fit before maxX, the rest as "+N").
 static void drawProblems(int16_t x, int16_t y, int16_t maxX) {
   problemsShown = problems;
@@ -79,7 +79,7 @@ bool statusDate(const LayoutItem* item, char* buf, size_t cap, holidays::Holiday
     struct tm lt;
     if (now > REAL_TIME && localtime_r(&now, &lt)) {
       i18n::formatStatusDate(lt, ui_lang, buf, cap);
-      // Stage 7: a public holiday's name after the date ("Mi 6. Jan · Heilige Drei Könige").
+      // A public holiday's name after the date ("Mi 6. Jan · Heilige Drei Könige").
       isHoliday = holidays_on && holidays::holidayOn(lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday,
                                                      holidays::parseState(holiday_state), &holiday);
     }
@@ -87,7 +87,7 @@ bool statusDate(const LayoutItem* item, char* buf, size_t cap, holidays::Holiday
   return isHoliday;
 }
 
-// Stage 8: one dot per screen left of the version, the shown one filled; returns the x left of them
+// One dot per screen left of the version, the shown one filled; returns the x left of them
 // (holiday, note and problems stop before them).
 int16_t drawScreenDots(const LayoutItem* item, int16_t versionX) {
   if (const int dotsW = screens::dotsWidth(screen_count)) {
@@ -190,14 +190,14 @@ void drawStatus(LayoutItem* item) {
     }
   }
 
-  // Power note (stage 6): "Nacht bis 06:00", "Akku-Sparen: alle 15 Min.", "Uhr alle 5 Min.".
+  // Power note: "Nacht bis 06:00", "Akku-Sparen: alle 15 Min.", "Uhr alle 5 Min.".
   powerNoteShown = textHash(powerNote);
   if (powerNote[0] && leftX + getSparseStringWidth(&epaperFont, powerNote) < versionX - 8) {
     drawSparseString(&epaperFont, leftX, item->PosY + 16, powerNote, GxEPD_BLACK);
     leftX += getSparseStringWidth(&epaperFont, powerNote) + 12;
   }
 
-  // Stage 10: "Morgen: Gelbe Tonne" from 18:00 the day before a pickup, where it fits.
+  // "Morgen: Gelbe Tonne" from 18:00 the day before a pickup, where it fits.
   char waste[96];
   wasteNoteNow(waste, sizeof(waste));
   wasteNoteShown = textHash(waste);

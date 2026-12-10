@@ -16,7 +16,7 @@
 
 void drawStaleMark(LayoutItem* item, Service service, bool bottom) {
   if (!item) return;
-  const time_t interval = (time_t)data_interval[(int)service] * 60;  // stage 8: the data type's own interval
+  const time_t interval = (time_t)data_interval[(int)service] * 60;  // the data type's own interval
   if (!isStale(serviceStates[(int)service], time(nullptr), interval)) return;
   // Short, in a corner the widget leaves free (also in Classic's small places).
   const char* text = tr(i18n::S::Stale);
@@ -56,7 +56,7 @@ void drawFullScreen(const FullScreenParts& p) {
   drawWidget(getLayout(box::TASKS), tasksWidget);
   drawWidget(getLayout(box::NOTE), noteWidget);
   drawWidget(getLayout(box::BIRTHDAYS), birthdaysWidget);
-  drawWidget(getLayout(box::COUNTDOWN), countdownWidget);  // stage 10: local data and the store
+  drawWidget(getLayout(box::COUNTDOWN), countdownWidget);  // local data and the store
   drawWidget(getLayout(box::WASTE), wasteWidget);
   // Box layouts: a widget without its settings shows what to set up, in its box.
   for (int i = 0; i < missingHintCount; i++) {

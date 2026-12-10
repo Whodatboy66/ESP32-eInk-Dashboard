@@ -4,9 +4,9 @@ and the .ino) that is in the firmware, read from the compiled code: Xtensa "entr
 or RISC-V "addi sp,sp,-N", for large frames plus "lui/addi t0 ... add sp,sp,t0" (ESP32-C6). Prints the
 frames above LIMIT bytes (default 3072) and exits 1 if there is one.
 
-Why (build 100): the web server, the JSON answers and the setup-mode redraw all run on the 8 KB loop task;
-a 6.3 KB frame in the profile handler (plus 5.4 KB reading the profile file) overflowed it, and the
-watchdog reset the board on every profile tap. tools/dev/build_all.sh runs this for each board."""
+Why: the web server, the JSON answers and the setup-mode redraw all run on the loop task; one large
+frame there (e.g. a request handler plus the code reading a file) overflows its stack, and the
+watchdog resets the board. tools/dev/build_all.sh runs this for each board."""
 import glob
 import os
 import re

@@ -1,4 +1,4 @@
-// Tests of web/extra.js (stage 10 step D): the export holds no secret and nothing device-specific;
+// Tests of web/extra.js: the export holds no secret and nothing device-specific;
 // an import becomes the right calls, settings last (they restart the device).
 // Run: node --test tests/web/
 'use strict';
@@ -27,7 +27,7 @@ const data = {
 test('the export holds no secret and nothing of this device alone', () => {
   const e = X.buildExport(state, data, '2026-12-07');
   const text = JSON.stringify(e);
-  // Review (build 97): the name (it becomes the device's .local address) and the battery size belong to
+  // The name (it becomes the device's .local address) and the battery size belong to
   // this device too.
   for (const k of ['wifi_ssid', 'wifi_pass', 'ics', 'bday_url', 'waste_url', 'school_url', 'pkge_key', 'adb_key', 'mqtt_ip',
     'mqtt_sn', 'mqtt_port', 'mqtt_pass', 'pin_preset', 'pins', 'ota_auto', 'ota_beta', 'device_name', 'battery_mah']) {

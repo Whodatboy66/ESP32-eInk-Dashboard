@@ -1,6 +1,6 @@
-// The setup app's rarely used parts (stage 10 step 0, docs/plans/STAGE10_COMPLETE.md): loaded on
-// demand from /extra.js: the help, the quick-start card, Diagnostics. Uses the helpers of app.js; its
-// texts join I18N's when it loads. Kept out of the main bundle, which has to fit 61,440 bytes.
+// The setup app's rarely used parts, loaded on demand from /extra.js: the help, the quick-start
+// card, Diagnostics, back up and transfer. Uses the helpers of app.js; its texts join I18N's when it
+// loads. Kept out of the main bundle, which has to fit 61,440 bytes.
 var EXTRA_TEXTS = {
   de: {
     backupExport: "Sichern",
@@ -171,7 +171,7 @@ if (typeof I18N !== 'undefined') {
   ['de', 'en'].forEach(function (l) { Object.keys(EXTRA_TEXTS[l]).forEach(function (k) { I18N.dict[l][k] = EXTRA_TEXTS[l][k]; }); });
 }
 
-// ---------- help and the quick-start card (stage 9 part C) ----------
+// ---------- help and the quick-start card ----------
 function guideUrl() { return 'https://github.com/' + (S.state.device.repo || '') + '/blob/main/docs/' + (langNow() === 'en' ? 'GUIDE.md' : 'ANLEITUNG.md'); }
 function helpView() {
   var close = btn(t('close'), function () { S.help = false; render(); focusF('help'); }, 'wide', { 'data-f': 'help-close' });
@@ -204,7 +204,7 @@ function loadDiag() {
       render();
       return;
     }
-    // Build 99: the log comes as text from /api/log.txt (not inside the answer); the last 200 lines.
+    // The log comes as text from /api/log.txt (not inside the answer); the last 200 lines.
     S.diag = { data: r, busy: true };
     render();
     return api('GET', '/api/log.txt', undefined, { blob: true, timeout: 15000 }).then(function (l) {
@@ -347,7 +347,7 @@ function diagPart() {
   var bl = batteryLines(b, now);
   out.push(h('h3', { class: 'dh' }, t('battery')), h('p', null, bl[0]), bl[1] ? h('p', { class: 'note' }, bl[1]) : null);
   if (b.usb) out.push(h('p', { class: 'note' }, t('usbComputer')));
-  // Stage 8: the use the device measured itself (needs about 12 h on battery without charging).
+  // The use the device measured itself (needs about 12 h on battery without charging).
   var m = b.measured || {};
   if (b.sensor) out.push(h('p', { class: m.valid ? 'big' : 'note' }, m.valid ?
     t('measuredUse', { p: String(m.pctPerDay).replace('.', langNow() === 'de' ? ',' : '.'), d: m.days, h: m.hours }) : t('measuredNone')));
@@ -402,7 +402,7 @@ function diagPart() {
 }
 
 
-// ---------- Back up and transfer (stage 10 step D) ----------
+// ---------- Back up and transfer ----------
 // Settings that don't travel: secrets (sent as {set} by the device), this device's name (its .local
 // address), connection and hardware (battery size, pins), the update policy; the look goes with the profiles.
 var EXPORT_SKIP = ['device_name', 'battery_mah', 'wifi_ssid', 'wifi_pass', 'mqtt_ip', 'mqtt_sn', 'mqtt_port', 'mqtt_pass', 'pkge_key', 'adb_key', 'ics',

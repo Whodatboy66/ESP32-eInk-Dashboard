@@ -1,5 +1,5 @@
 #pragma once
-// The pins in use (stage 7b, own code): a preset (src/hardware/PinPresets.h) or custom pins, kept in
+// The pins in use: a preset (src/hardware/PinPresets.h) or custom pins, kept in
 // NVS ("pin_preset", "pin_*"), logged at boot.
 #include <Arduino.h>
 #include <Preferences.h>

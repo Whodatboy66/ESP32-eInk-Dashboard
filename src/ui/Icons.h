@@ -1,5 +1,5 @@
 #pragma once
-// The icons the widgets draw: Material Design Icons code points (stage 7b, own list). They must be
+// The icons the widgets draw: Material Design Icons code points. They must be
 // in MDI_22_Sparse (tools/fonts/fonts.txt, checked by tests/host/test_icon_coverage.cpp); the weather
 // icons are svc::weatherIcon() in src/services/ServiceParsers.h.
 #include <cstdint>
@@ -32,7 +32,7 @@ constexpr uint32_t MDI_EQUAL = 0xF01FC;
 constexpr uint32_t MDI_PACKAGE = 0xF053E;
 constexpr uint32_t MDI_TRUCK = 0xF0788;
 constexpr uint32_t MDI_PACKAGE_DELIVERED = 0xF1B52;
-// Waste collection (stage 10)
+// Waste collection
 constexpr uint32_t MDI_BIN = 0xF0A79;          // trash-can: Restmüll
 constexpr uint32_t MDI_BIN_OUTLINE = 0xF0A7A;  // trash-can-outline: another pickup (Sperrmüll, …)
 constexpr uint32_t MDI_LEAF = 0xF032A;         // Bio

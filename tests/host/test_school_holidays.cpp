@@ -1,4 +1,4 @@
-// Host test for src/services/SchoolHolidays.h (stage 7): the feed link, collecting ranges, keeping
+// Host test for src/services/SchoolHolidays.h: the feed link, collecting ranges, keeping
 // the last good list. Run: tests/host/run.sh
 #include <cstring>
 
@@ -50,7 +50,7 @@ void test_add_range() {
   CHECK_STR(many.r[7].name, "F6");
 }
 
-// Review Focus 4: a failed or empty download keeps the last good list.
+// A failed or empty download keeps the last good list.
 void test_school_apply_keeps_old() {
   school::SchoolList kept, fresh, empty;
   const long today = dayNumber(Date{2026, 11, 23});

@@ -1,6 +1,6 @@
-// The data store (stage 8): weather, stocks and the printer state in RTC memory, kept between the
-// wakes (lost on a reset: then everything on the screen is due once). Before stage 8 they lived in
-// normal RAM and were downloaded again whenever a screen showed them. A widget with nothing yet
+// The data store: weather, stocks and the printer state in RTC memory, kept between the wakes (lost
+// on a reset: then everything on the screen is due once), so a screen can show them without
+// downloading them again. A widget with nothing yet
 // shows its "no data" text (weather.count == 0, stockCount == 0, an empty printer state).
 #include "DataStore.h"
 

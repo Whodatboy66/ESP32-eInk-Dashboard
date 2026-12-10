@@ -1,5 +1,5 @@
 #pragma once
-// Text with the sparse bitmap fonts (stage 7b, own code): UTF-8 decoding, glyph lookup, widths and
+// Text with the sparse bitmap fonts: UTF-8 decoding, glyph lookup, widths and
 // drawing through a pixel function, so it runs on the PC too (tests/host/test_glyph_text.cpp).
 // SparseFont.cpp draws with it on the e-paper canvas. The fonts' data is in flash, read directly
 // (the ESP32 maps flash into the address space).
@@ -52,7 +52,7 @@ inline const GFXglyph* findGlyph(const SparseGFXfont* font, uint32_t code) {
 }
 
 // Whether the font can show a code point: a glyph of it, or the space (no glyph: drawn as a gap by
-// advanceOf). Names and greetings the user types are checked with it (build 100).
+// advanceOf). Names and greetings the user types are checked with it.
 inline bool canShow(const SparseGFXfont* font, uint32_t code) { return code == ' ' || glyphtext::findGlyph(font, code) != nullptr; }
 
 // How far a code point moves the pen: its advance, or half the font size if the font lacks it.

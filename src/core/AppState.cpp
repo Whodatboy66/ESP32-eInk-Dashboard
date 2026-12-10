@@ -8,7 +8,7 @@ char powerNote[48] = "";
 RTC_DATA_ATTR uint32_t powerNoteShown = 0;
 RTC_DATA_ATTR uint32_t wasteNoteShown = 2166136261u;  // textHash(""): no note drawn
 bool apModeActive = false;
-RTC_DATA_ATTR school::SchoolList schoolHolidays;  // stage 7: kept until a new download replaces it
+RTC_DATA_ATTR school::SchoolList schoolHolidays;  // kept until a new download replaces it
 RTC_DATA_ATTR ServiceState serviceStates[SERVICE_COUNT];  // per data service: last success, retries
 RTC_DATA_ATTR uint32_t layoutSignature = 0;  // layouts::signature() of the screen drawn last
 RTC_DATA_ATTR bool redrawAll = false;        // an update screen covered the dashboard: redraw all

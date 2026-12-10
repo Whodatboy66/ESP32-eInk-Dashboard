@@ -1,4 +1,4 @@
-// The sleep screen (stage 8 part C): original artwork from simple shapes (no bitmap in flash): a
+// The sleep screen: original artwork from simple shapes (no bitmap in flash): a
 // crescent moon with a closed eye, "z z Z" and a few stars; below it the wake-up time and tomorrow.
 #include "SleepScreen.h"
 #include "../core/RealTime.h"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the sparse bitmap fonts of src/ui/fonts/ (stage 7b, own tool).
+"""Builds the sparse bitmap fonts of src/ui/fonts/.
 
 Each line of tools/fonts/fonts.txt describes one font; this script renders its glyphs with FreeType
 and writes <name>.h: a 1-bit bitmap (rows padded to bytes, MSB first), Adafruit GFX glyph records and

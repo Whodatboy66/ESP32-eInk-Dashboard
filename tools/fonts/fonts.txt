@@ -1,12 +1,12 @@
-# The screen fonts (stage 7b). Build: python3 tools/fonts/make_font.py --all FONT_DIR
+# The screen fonts. Build: python3 tools/fonts/make_font.py --all FONT_DIR
 #   Montserrat-VariableFont_wght.ttf: google/fonts, ofl/montserrat/Montserrat[wght].ttf (SIL OFL 1.1)
 #   materialdesignicons-webfont.ttf: @mdi/font 7.4.47 (Pictogrammers Free License)
 # name | source | size px | weight (0 = default) | threshold [hinted] | glyphs (characters, or U+XXXX codes)
-# "hinted": FreeType's light auto-hinting snaps strokes to whole pixels before the threshold (build 84:
-# the small text fonts; without it faint edge pixels became stray dots and filled the letters' insides).
+# "hinted": FreeType's light auto-hinting snaps strokes to whole pixels before the threshold (the
+# small text fonts; without it faint edge pixels become stray dots and fill the letters' insides).
 # epaperFont: the text font (screen texts, umlauts, € and the punctuation of tasks and notes).
-# WxText_30 / WxValue_44 (build 91): the weather box's condition text and its large values.
-# Greeting_36 (build 95): the gift screen's greeting (the text font's characters, larger).
+# WxText_30 / WxValue_44: the weather box's condition text and its large values.
+# Greeting_36: the gift screen's greeting (the text font's characters, larger).
 # MDI_22_Sparse: status bar and widget icons (src/ui/Icons.h, the battery levels MDI_BATTERY_10 + 0..8
 # and the small weather icons); MDI_80_Sparse: the weather icons svc::weatherIcon() returns. Only glyphs
 # something draws (tests/host/test_icon_coverage.cpp checks they are there). To add an icon, add its

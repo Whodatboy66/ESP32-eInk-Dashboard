@@ -53,7 +53,7 @@ char printer_name[CFG_PRINTER_NAME_MAX] = "X1C";
 char pkge_api_key[CFG_PKGE_KEY_MAX] = "key";
 char aerodatabox_key[CFG_ADB_KEY_MAX] = "";
 char bday_url[CFG_ICS_URL_MAX] = "";
-char waste_url[CFG_ICS_URL_MAX] = "";  // stage 10: set by the "waste" variants
+char waste_url[CFG_ICS_URL_MAX] = "";  // set by the "waste" variants
 char holiday_state[4] = "BY";
 bool holidays_on = true, school_on = true;
 char school_url[CFG_ICS_URL_MAX] = "";
@@ -82,8 +82,8 @@ uint16_t bootCount = 0;
 bool isPrinting = false, previousIsPrinting = false, printViewOnScreen = false, bambuAuthRejected = false;
 uint32_t otaAvailBuild = 0;
 char otaAvailVersion[16] = "";
-bool renderPrinting = false;  // the variants "printing" / "printer-idle" (stage 8 part B)
-bool printerOff = false;      // the variant "printer-off" (stage 8, B5)
+bool renderPrinting = false;  // the variants "printing" / "printer-idle"
+bool printerOff = false;      // the variant "printer-off"
 char printer_merge[CFG_PRINTER_MERGE_MAX] = "";
 uint8_t printer_idle = 0;
 uint8_t screen_count = 1;
@@ -147,7 +147,7 @@ static void writePbm(const GFXcanvas1& c, const char* path) {
 
 // ---- Sample data ----
 static void sampleData() {
-  // A week (stage 8: the store always holds 7 days and the weather now).
+  // A week (the store always holds 7 days and the weather now).
   const int codes[7] = {2, 3, 61, 0, 80, 71, 2};
   const int rain[7] = {0, 35, 80, 5, 60, 40, 10};
   weather.count = 7;
@@ -199,7 +199,7 @@ static void sampleData() {
   tracking[1].status = 5;
   tracking[1].lastDate = RENDER_TIME - 3600;
   makerworld = MakerWorld{1240, 5230, 870, 310, 42, true};
-  // Stage 7: Bavaria's Christmas school holidays 2026/27 (as the feed has them).
+  // Bavaria's Christmas school holidays 2026/27 (as the feed has them).
   schoolHolidays = school::SchoolList();
   schoolHolidays.count = 1;
   schoolHolidays.r[0].fromDay = personal::dayNumber(personal::Date{2026, 12, 24});
@@ -269,7 +269,7 @@ int main(int argc, char** argv) {
   }
   if (argc > 4 && std::string(argv[4]).rfind("12h", 0) == 0) clock_24h = false;
   if (argc > 4 && std::string(argv[4]) == "empty") renderSample = 1;
-  // Stage 10: the waste box's pickups (today, tomorrow two kinds, then more); "waste-evening" at 19:01
+  // The waste box's pickups (today, tomorrow two kinds, then more); "waste-evening" at 19:01
   // with the status bar's "Morgen: …".
   if (argc > 4 && std::string(argv[4]).rfind("waste", 0) == 0) {
     if (std::string(argv[4]) == "waste-evening") RENDER_TIME += 9 * 3600 + 20 * 60;
@@ -279,7 +279,7 @@ int main(int argc, char** argv) {
                                                            {3, "Bioabfall"}, {9, "Glas"}, {12, "Sperrmüll"}};
     for (const auto& p : pickups) waste::add(wasteList, today + p.in, p.title, today);
   }
-  if (argc > 4 && std::string(argv[4]) == "jan27") RENDER_TIME = 1799052080;  // Mon 2027-01-04 09:41, stage 7
+  if (argc > 4 && std::string(argv[4]) == "jan27") RENDER_TIME = 1799052080;  // Mon 2027-01-04 09:41
   if (argc > 4 && std::string(argv[4]).rfind("holiday", 0) == 0) RENDER_TIME = 1799224880;  // Wed 2027-01-06 09:41
   if (argc > 4 && std::string(argv[4]) == "night") {  // the status bar's note at night
     power::Plan p;
@@ -298,7 +298,7 @@ int main(int argc, char** argv) {
     icsFailedMask = 0x02;  // calendar link 2
   }
   if (argc > 4 && (std::string(argv[4]) == "printing" || std::string(argv[4]) == "printer-idle")) {
-    // A printer with two AMS units (stage 8 part B), printing or idle; idle without a MakerWorld id so
+    // A printer with two AMS units, printing or idle; idle without a MakerWorld id so
     // the box shows the printer's own view.
     const bool printing = std::string(argv[4]) == "printing";
     renderPrinting = printing;
@@ -335,12 +335,12 @@ int main(int argc, char** argv) {
       }
     }
   }
-  if (argc > 4 && std::string(argv[4]) == "screens") {  // stage 8 part C: three screens, the second shown
+  if (argc > 4 && std::string(argv[4]) == "screens") {  // three screens, the second shown
     screen_count = 3;
     screenShown = 1;
   }
   const bool sleepVariant = argc > 4 && std::string(argv[4]) == "sleep";
-  if (argc > 4 && std::string(argv[4]) == "printer-off") {  // stage 8 (B5): switched off, no MakerWorld id
+  if (argc > 4 && std::string(argv[4]) == "printer-off") {  // switched off, no MakerWorld id
     printerOff = true;
     makerworld_uid[0] = '\0';
   }
@@ -358,7 +358,7 @@ int main(int argc, char** argv) {
   GFXcanvas1 screen(800, 480);
   setCanvas(&screen);
   sampleData();
-  if (argc > 4 && std::string(argv[4]) == "holiday") {  // review case: a trip that began before today
+  if (argc > 4 && std::string(argv[4]) == "holiday") {  // a trip that began before today
     for (int i = cal.eventCount; i > 0; i--) cal.next24hEvents[i] = cal.next24hEvents[i - 1];
     CalEventItem& trip = cal.next24hEvents[0];
     snprintf(trip.title, sizeof(trip.title), "%s", "Skiurlaub");
@@ -373,8 +373,8 @@ int main(int argc, char** argv) {
   canvas().fillScreen(GxEPD_WHITE);
   FullScreenParts parts;
   parts.printer = parts.weather = parts.agenda = parts.stocks = parts.month = parts.tracking = true;
-  parts.printView = showPrintView();  // stage 8: the "printing" variants draw the printer view
-  if (argc > 4 && std::string(argv[4]) == "picture") {  // part D: a picture (RENDER_PICTURE=picture.bin) or stripes
+  parts.printView = showPrintView();  // the "printing" variants draw the printer view
+  if (argc > 4 && std::string(argv[4]) == "picture") {  // a picture (RENDER_PICTURE=picture.bin) or stripes
     static uint8_t pic[picture::BYTES];
     const char* path = getenv("RENDER_PICTURE");
     FILE* f = path ? fopen(path, "rb") : nullptr;
@@ -386,7 +386,7 @@ int main(int argc, char** argv) {
     snprintf(meta.artist, sizeof(meta.artist), "Jan Saenredam, 1590/1600");
     drawPicture(pic, meta);
   }
-  if (sleepVariant) drawSleepScreen(6 * 60);  // stage 8: the night's sleep screen
+  if (sleepVariant) drawSleepScreen(6 * 60);  // the night's sleep screen
   else drawFullScreen(parts);
 
   writePbm(screen, out);

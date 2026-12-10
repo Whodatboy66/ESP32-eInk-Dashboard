@@ -1,6 +1,6 @@
 #pragma once
-// Columns of the data boxes from their width (stage 8 part B, the look pass): the stocks box used
-// columns fixed for a 430 px place, empty on the right of a wider box. Plain C++, tested on the PC
+// Columns of the data boxes from their width, so a box wider than the 430 px Classic place uses its
+// whole width instead of leaving the right side empty. Plain C++, tested on the PC
 // (tests/host/test_data_columns.cpp).
 #include <cstdio>
 

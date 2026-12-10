@@ -1,5 +1,5 @@
 #pragma once
-// Status bar rules (stage 7, docs/plans/STAGE7_NEW_LOOK.md task 11). Plain C++, tested on the PC
+// Status bar rules. Plain C++, tested on the PC
 // (tests/host/test_layout.cpp, tests/host/test_i18n.cpp).
 
 namespace statusbar {

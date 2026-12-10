@@ -1,4 +1,4 @@
-// Host test for src/services/CalendarLinks.h (stage 8): each calendar link has its own interval, and
+// Host test for src/services/CalendarLinks.h: each calendar link has its own interval, and
 // a link not read in this refresh keeps its entries, marks and flight. Run: tests/host/run.sh
 #include <cstdlib>
 #include <cstring>

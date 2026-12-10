@@ -1,4 +1,4 @@
-// Host test for src/core/WakePlan.h: the decisions of one wake, as they were in setup() (build 66).
+// Host test for src/core/WakePlan.h: the decisions of one wake.
 // Run: tests/host/run.sh
 #include "src/core/WakePlan.h"
 #include "tests/host/check.h"
@@ -24,7 +24,7 @@ static WakeInputs base() {
   in.hasMakerworldUid = true;
   in.makerworldLastFetch = NOW - 100;
   in.lastNtpSync = NOW - 100;
-  // Stage 8: weather, stocks, calendar and parcels are due by the age of their data (kept in sleep
+  // Weather, stocks, calendar and parcels are due by the age of their data (kept in sleep
   // memory); all just fetched here.
   for (time_t& t : in.lastOk) t = NOW - 100;
   return in;
@@ -39,7 +39,7 @@ static void test_quiet_wake_needs_no_wifi() {
   CHECK(!p.makerworld && !p.ntp && !p.flightStatus && !p.eventRedraw && !p.battery);
 }
 
-// Stage 8: each data type is due when its data is as old as its own interval (defaults: calendar
+// Each data type is due when its data is as old as its own interval (defaults: calendar
 // 30, weather 60, stocks 30, parcels 120 minutes), not by the wake counter.
 static void test_services_due_by_age() {
   WakeInputs in = base();
@@ -85,7 +85,7 @@ static void test_force_fetch_and_daily_full_redraw() {
   CHECK(!p.needWiFi);
 }
 
-// Stage 8: calendar links with their own interval ("every 3 hours", "mornings only") bring the
+// Calendar links with their own interval ("every 3 hours", "mornings only") bring the
 // calendar download by themselves; the calendar's interval counts only with a link that follows it.
 static void test_calendar_links_own_interval() {
   WakeInputs in = base();
@@ -99,7 +99,7 @@ static void test_calendar_links_own_interval() {
   CHECK(!p.event && !p.calendar);
 }
 
-// Stage 8 (B5): a switched-off printer is asked again after its backoff; a tap asks at once (the owner
+// A switched-off printer is asked again after its backoff; a tap asks at once (the user
 // switched it on and wants its box back).
 static void test_bambu_tap_ignores_backoff() {
   WakeInputs in = base();
@@ -110,7 +110,7 @@ static void test_bambu_tap_ignores_backoff() {
   CHECK(planWake(in).bambu);
 }
 
-// Stage 8 part C: switching to another screen (tap, time window) is a full redraw without forceFetch:
+// Switching to another screen (tap, time window) is a full redraw without forceFetch:
 // only data older than its interval is loaded.
 static void test_screen_change_draws_from_store() {
   WakeInputs in = base();

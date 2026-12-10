@@ -1,5 +1,5 @@
 #pragma once
-// Profiles (stage 9 part A, docs/plans/STAGE9_PROFILES_GIFT_HELP.md): a profile is the look of the
+// Profiles: a profile is the look of the
 // dashboard (layouts, screens, which boxes are on, sleep screen, picture of the day); everything else
 // stays device-wide. Built-in profiles in flash, up to 5 own ones in /profiles.json. Plain C++,
 // tested on the PC (tests/host/test_profiles.cpp); ProfileStore.cpp moves looks to and from the settings.
@@ -114,8 +114,8 @@ inline bool validName(const char* name, bool (*fontHas)(uint32_t)) {
 
 inline void copyText(char* out, size_t cap, JsonVariantConst v) { std::snprintf(out, cap, "%s", v | ""); }
 
-// Empties a look / a list in place. Build 100: "l = Look()" and "list = OwnList()" built a 1 KB / 5 KB
-// empty copy on the stack; the web server's 8 KB loop task overflowed on every profile action.
+// Empties a look / a list in place. "l = Look()" and "list = OwnList()" would build a 1 KB / 5 KB
+// empty copy on the stack, too much for the loop task the web server runs on.
 inline void resetLook(Look& l) {
   l.tpl[0] = l.boxes[0] = l.win[0] = '\0';
   for (auto& s : l.scr) s[0] = '\0';
@@ -133,7 +133,7 @@ inline void clearList(OwnList& list) {
 }
 
 // A look in JSON ({"tpl","boxes","show","n","scr":[3],"win","names":[4],"sleep","pic"}): /profiles.json
-// and the export (stage 10). Missing fields: the defaults; over-long strings are cut.
+// and the export. Missing fields: the defaults; over-long strings are cut.
 inline void readLook(JsonObjectConst o, Look& l) {
   copyText(l.tpl, sizeof(l.tpl), o["tpl"]);
   copyText(l.boxes, sizeof(l.boxes), o["boxes"]);
@@ -160,7 +160,7 @@ inline void writeLook(JsonObject o, const Look& l) {
   o["pic"] = l.pic;
 }
 
-// A look that loads as it is (stage 10: an imported one is checked first): a known template or valid
+// A look that loads as it is (an imported one is checked first): a known template or valid
 // boxes, each further screen privacy / a template / valid boxes (or empty), valid windows that don't
 // overlap.
 inline bool validLayout(const char* v, bool emptyOk) {

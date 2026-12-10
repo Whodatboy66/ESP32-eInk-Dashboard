@@ -37,12 +37,12 @@ static unsigned long apLastActivity = 0;     // millis() of AP start / last setu
 WebServer server(80);
 DNSServer dnsServer;
 
-// ---- Setup mode state (stage 5, src/web/SetupMode.h) ----
+// ---- Setup mode state (src/web/SetupMode.h) ----
 SetupKind setupKind = SetupKind::Off;
 static uint32_t restartAt = 0;        // millis() of a scheduled restart, 0 = none
 static bool dashboardPending = false;  // draw the dashboard after the answer (layout / data saved)
 static bool homeScreenPending = false; // new code: redraw the edit-mode screen
-static unsigned long giftAt = 0;       // stage 9: when to draw the gift screen and sleep (0: not asked)
+static unsigned long giftAt = 0;       // when to draw the gift screen and sleep (0: not asked)
 static char apPassword[12] = "";
 static char hostName[40] = "dashboard";
 static char sessionToken[33] = "";
@@ -79,7 +79,7 @@ void setupScheduleRestartSameMode(uint32_t delayMs) {
   setupScheduleRestart(delayMs);
 }
 void setupScheduleDashboard() { dashboardPending = true; }
-// Stage 9: the hotspot's name and password for the quick-start card (also in edit mode).
+// The hotspot's name and password for the quick-start card (also in edit mode).
 static void loadApPassword();
 const char* setupHotspotSsid() { return AP_SSID; }
 const char* setupHotspotPassword() {
@@ -228,7 +228,7 @@ static void handleApp() {
   server.send_P(200, "text/html; charset=utf-8", reinterpret_cast<const char*>(WEB_APP_GZ), WEB_APP_GZ_LEN);
 }
 
-// Stage 10: the app's parts loaded on demand (help, quick-start card, Diagnostics), gzipped. Code
+// The app's parts loaded on demand (help, quick-start card, Diagnostics), gzipped. Code
 // like the app itself: no session needed.
 static void handleExtra() {
   setupNoteActivity();
@@ -269,7 +269,7 @@ static void drawDashboardNow() {
 }
 
 
-// Routes of both modes: the setup app and its API (the old page /basic is gone since stage 7b).
+// Routes of both modes: the setup app and its API.
 static void registerRoutes(bool hotspot) {
   server.on("/", HTTP_GET, handleApp);
   server.on("/extra.js", HTTP_GET, handleExtra);
@@ -303,7 +303,7 @@ void startAP() {
   loadApPassword();
 
   logPrintln("Start AP");
-  // WPA2 with the per-device password shown on the display (the hotspot was open before stage 5).
+  // WPA2 with the per-device password shown on the display.
   if (WiFi.softAP(AP_SSID, apPassword)) {
     logPrintf("AP started OK: %s\n", WiFi.softAPIP().toString().c_str());
   } else {
@@ -315,12 +315,12 @@ void startAP() {
   registerRoutes(true);
   DBG(F("AP and setup app started"));
 
-  // Stage 9: a gift's welcome screen carries its greeting.
+  // A gift's welcome screen carries its greeting.
   drawSetupScreenAp(AP_SSID, apPassword, gift_pending ? gift::greetingOr(gift_msg, ui_lang) : nullptr);
   DBG(F("Display configured"));
 }
 
-// Edit mode (stage 5, plan A.8): the app on the home network for 10 minutes, behind the code shown
+// Edit mode: the app on the home network for 10 minutes, behind the code shown
 // on the screen. Without a connection: the hotspot instead.
 void startEditMode() {
   otaConfirmByUser("edit mode");
@@ -369,7 +369,7 @@ void setupModeLoop() {
 
   if (dashboardPending) {  // a layout or personal data was saved: show it (no restart)
     dashboardPending = false;
-    logFlush(true);  // build 99: what this session did is on flash before the display draws
+    logFlush(true);  // what this session did is on flash before the display draws
     drawDashboardNow();
   }
   if (homeScreenPending) {  // too many wrong codes: a new code on the screen
@@ -379,14 +379,14 @@ void setupModeLoop() {
     drawSetupScreenHome(host, WiFi.localIP().toString().c_str(), loginCode);
     codeOnScreen = true;
   }
-  if (giftAt && (long)(millis() - giftAt) >= 0) {  // stage 9: "Neu einrichten" answered
+  if (giftAt && (long)(millis() - giftAt) >= 0) {  // "Neu einrichten" answered
     logPrintln("Gift: gift screen, sleeping until the button");
     showGiftScreen(gift_msg);
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
     sleepUntilButton();
   }
-  // Stage 9: a gift's hotspot sleeps after the timeout; the welcome screen stays, a tap starts again.
+  // A gift's hotspot sleeps after the timeout; the welcome screen stays, a tap starts again.
   const bool hasWifi = wifi_ssid[0] != '\0' && wifi_pass[0] != '\0';
   if (setupKind == SetupKind::Ap && gift::sleepsAfterTimeout(gift::startScreen(hasWifi, gift_pending)) &&
       hasDemoButtonPin() && millis() - apLastActivity > AP_TIMEOUT_MS) {  // without a button: stays on

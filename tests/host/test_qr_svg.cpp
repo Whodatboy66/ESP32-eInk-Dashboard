@@ -1,5 +1,5 @@
 // needs: qrcodegen
-// Host test for src/ui/QrSvg.h (stage 9 part C): the quick-start card's QR codes as SVG cover exactly
+// Host test for src/ui/QrSvg.h: the quick-start card's QR codes as SVG cover exactly
 // the dark modules of the QR code. Run: tests/host/run.sh
 #include <cstdlib>
 #include <cstring>

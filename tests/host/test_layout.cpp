@@ -128,7 +128,7 @@ static void test_invalid_template_falls_back_to_classic() {
   static const Placement tooSmall[] = {{WidgetId::Stocks, {0, 0, 1, 1}}, {WidgetId::Clock, {1, 0, 3, 3}},
                                        {WidgetId::Weather, {0, 1, 1, 2}}};
   Template bad3{"bad3", "Bad3", tooSmall, 3, nullptr, 0};
-  CHECK(buildLayout(bad3, all()).fellBack);  // stocks need 2 cells of width (the month: 1 x 1 since stage 7)
+  CHECK(buildLayout(bad3, all()).fellBack);  // stocks need 2 cells of width (the month: 1 x 1)
 }
 
 static void test_unknown_template_key() {
@@ -154,7 +154,7 @@ static void test_weather_days_for_width() {
   CHECK_EQ(weatherDaysFor(50, 100), 1);
 }
 
-// Stage 7: list widgets get a heading in the grid layouts, not in Classic (its places stay) and
+// List widgets get a heading in the grid layouts, not in Classic (its places stay) and
 // not in boxes too low for a heading and some lines.
 static void test_heading_rule() {
   CHECK(!layouts::wantsHeading(true, 145));   // Classic's agenda
@@ -163,7 +163,7 @@ static void test_heading_rule() {
   CHECK(!layouts::wantsHeading(false, 90));
 }
 
-// Stage 7: Wi-Fi bars from the signal of the last connection; the space for a holiday's name.
+// Wi-Fi bars from the signal of the last connection; the space for a holiday's name.
 static void test_status_marks() {
   CHECK_EQ(statusbar::signalBars(0), 0);     // unknown: no icon
   CHECK_EQ(statusbar::signalBars(-50), 4);
@@ -179,7 +179,7 @@ static void test_status_marks() {
   CHECK_EQ(statusbar::holidaySpace(100, 450, 600), 0);  // too little: no name rather than overlap
 }
 
-// Stage 8 (B5): a switched-off printer gives its box to a neighbour that makes a rectangle with it.
+// A switched-off printer gives its box to a neighbour that makes a rectangle with it.
 static layouts::Item at(WidgetId id, int x, int y, int w, int h) {
   layouts::Item it{};
   it.id = id;

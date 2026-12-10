@@ -1,6 +1,6 @@
 #pragma once
 // Per data service (weather, stocks, calendar, tracking): when it last worked, retries after a
-// failure, and whether its data on screen is old (docs/plans/STAGE3_WIDGETS_LAYOUT.md, decision 7).
+// failure, and whether its data on screen is old.
 // Kept in RTC memory (lost only on a power cut, like the data caches). Plain C++, tested on the PC
 // (tests/host/test_service_state.cpp).
 #include <cstdint>

@@ -5,7 +5,7 @@
 
 #include "../i18n/Strings.h"
 
-// One list for the flags and their texts (stage 7b): each is set when its source fails, cleared on
+// One list for the flags and their texts: each is set when its source fails, cleared on
 // its next success, kept in deep sleep. The order gives the bits: append only. The second column
 // names the texts: Prob<x> (the short name) and Pt<x> (the sentence, as in the app).
 #define PROBLEM_LIST(X) \
@@ -35,9 +35,9 @@ inline const i18n::S PROBLEM_TITLES[PROBLEM_COUNT] = {
 #undef PROBLEM_TITLE
 };
 
-// The status bar's problem line (build 84): the first problem's sentence ("Kalender 2 kann nicht
+// The status bar's problem line: the first problem's sentence ("Kalender 2 kann nicht
 // gelesen werden" when exactly one calendar link failed, bit i of calFailedMask = link i + 1; with
-// the link's name from stage 8: "Arbeit kann nicht gelesen werden"; linkNames may be nullptr). The
+// the link's name: "Arbeit kann nicht gelesen werden"; linkNames may be nullptr). The
 // number of problems; 0 = none (out empty).
 inline int problemLine(uint16_t flags, uint8_t calFailedMask, const char* const* linkNames, i18n::Lang lang,
                        char* out, size_t cap) {

@@ -1,5 +1,5 @@
 #pragma once
-// The widgets' shared declarations (stage 7b, own code): one drawing place per widget on the screen
+// The widgets' shared declarations: one drawing place per widget on the screen
 // (LayoutItem, filled from the layout by Registry.cpp), the data globals the services fill
 // (src/services/ServiceData.h), the drawing functions.
 #include "../../app.h"
@@ -42,7 +42,7 @@ extern StockItem stocks[MAX_STOCKS];
 extern int stockCount;
 extern CalEvents cal;                       // RTC memory
 extern TrackingItem tracking[MAX_TRACKING];  // RTC memory
-extern waste::List wasteList;                // stage 10: the next pickups (RTC memory)
+extern waste::List wasteList;                // the next pickups (RTC memory)
 extern int trackingCount;                    // RTC memory
 extern WeatherData weather;
 extern LiveFlight liveFlight;                // RTC memory
@@ -59,8 +59,8 @@ void gCalWidget(LayoutItem*);  // "Heute und morgen"
 void stockWidget(LayoutItem*);
 void weatherWidget(LayoutItem*);
 void trackingWidget(LayoutItem*);
-void wasteWidget(LayoutItem*);  // stage 10
-// Stage 10: "Morgen: Gelbe Tonne" for the status bar from 18:00 the day before a pickup, else "".
+void wasteWidget(LayoutItem*);
+// "Morgen: Gelbe Tonne" for the status bar from 18:00 the day before a pickup, else "".
 void wasteNoteNow(char* out, size_t cap);
 void makerWorldWidget(LayoutItem*);
 void saveMakerWorld();

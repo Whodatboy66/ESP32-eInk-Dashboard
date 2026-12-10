@@ -1,5 +1,5 @@
 #pragma once
-// Shared helpers of the personal widgets (docs/plans/STAGE4_PERSONAL_WIDGETS.md): calendar dates,
+// Shared helpers of the personal widgets: calendar dates,
 // UTF-8 text cut to a number of characters, and the filter for characters the screen font can't
 // show. Plain C++, tested on the PC (tests/host/test_personal.cpp).
 #include <cstddef>

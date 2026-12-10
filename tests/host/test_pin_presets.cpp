@@ -1,4 +1,4 @@
-// Host test for src/hardware/PinPresets.h (stage 7b): the boards' pin presets and their keys in NVS
+// Host test for src/hardware/PinPresets.h: the boards' pin presets and their keys in NVS
 // and the setup app. Run: tests/host/run.sh
 #include "src/hardware/PinPresets.h"
 #include "tests/host/check.h"

@@ -1,4 +1,4 @@
-// The ESP32-C6 SuperMini's LEDs (stage 7b, own code): GPIO15 a plain LED, GPIO8 an RGB LED. Feedback
+// The ESP32-C6 SuperMini's LEDs: GPIO15 a plain LED, GPIO8 an RGB LED. Feedback
 // while the button is held and pulses when a print starts or ends. Other boards: nothing (those
 // pins are display pins there: FireBeetle C6 GPIO8 = DC, ESP32 GPIO15 = CS).
 #include "StatusLed.h"

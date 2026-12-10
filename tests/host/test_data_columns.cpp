@@ -1,5 +1,5 @@
-// Host test for src/widgets/DataColumns.h (stage 8 part B, the look pass): the stocks box's columns
-// come from its width (they were fixed for a 430 px place). Run: tests/host/run.sh
+// Host test for src/widgets/DataColumns.h: the stocks box's columns
+// come from its width. Run: tests/host/run.sh
 #include <initializer_list>
 
 #include "src/widgets/DataColumns.h"

@@ -1,4 +1,4 @@
-// Host test for src/core/DataStore.h (stage 8): the data kept in sleep memory between wakes and when
+// Host test for src/core/DataStore.h: the data kept in sleep memory between wakes and when
 // a service is due again. Run: tests/host/run.sh
 #include "src/core/DataStore.h"
 #include "src/services/PrinterReport.h"
@@ -10,7 +10,7 @@
 namespace {
 
 // Weather, stocks and the printer state move into RTC memory (8 KB on the classic ESP32, about 3.3 KB
-// used before stage 8): their share stays within the store's budget.
+// used by the rest): their share stays within the store's budget.
 void test_store_sizes() {
   const size_t bytes = sizeof(WeatherData) + sizeof(StockItem) * MAX_STOCKS + sizeof(int) + sizeof(bambu::PrinterStatus);
   std::printf("  store: weather %zu + stocks %zu + printer %zu = %zu B (budget %zu)\n", sizeof(WeatherData),

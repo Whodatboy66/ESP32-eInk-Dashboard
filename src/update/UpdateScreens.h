@@ -1,5 +1,5 @@
 #pragma once
-// E-paper screens of the update flow (docs/IMPLEMENTATION_PLAN.md stage 1, "Update screens").
+// E-paper screens of the update flow (docs/OTA_UPDATES.md).
 // The first screen of a session is a full refresh, the following steps are partial refreshes.
 // Texts in the screen language (src/i18n/Strings.h).
 
