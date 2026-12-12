@@ -16,6 +16,7 @@
 #include "../hardware/BatteryMonitor.h"
 #include "../services/Bambu.h"
 #include "../update/OtaFlow.h"
+#include "../update/Version.h"
 #include "Widgets.h"
 #include "../ui/Canvas.h"
 
@@ -151,12 +152,6 @@ void drawStatus(LayoutItem* item) {
   }
   const int16_t pctW = pct[0] ? getSparseStringWidth(&epaperFont, pct) + 4 : 0;
 
-  char versionBuf[48];
-  if (otaAvailBuild > FW_BUILD)  // notify only: a newer release waits for a double tap
-    snprintf(versionBuf, sizeof(versionBuf), tr(i18n::S::UpdateAvailable), FW_VERSION);
-  else
-    snprintf(versionBuf, sizeof(versionBuf), "v%s", FW_VERSION);
-
   canvas().fillRect(item->PosX, item->PosY, item->Width, item->Height, GxEPD_WHITE);
 
   int16_t leftX = item->PosX;
@@ -171,6 +166,31 @@ void drawStatus(LayoutItem* item) {
   if (bars)                             iconReserve += WIFI_W;
   if (isPrinting || previousIsPrinting) iconReserve += ICON_STEP;
 
+  // "Morgen: Gelbe Tonne" from 18:00 the day before a pickup, where it fits.
+  char waste[96], wasteShown[104] = "";
+  wasteNoteNow(waste, sizeof(waste));
+  wasteNoteShown = textHash(waste);
+  if (waste[0]) snprintf(wasteShown, sizeof(wasteShown), "\xC2\xB7 %s", waste);  // "· Morgen: …", like a holiday's name
+  char holidayShown[64] = "";
+  if (isHoliday && !problems) snprintf(holidayShown, sizeof(holidayShown), "\xC2\xB7 %s", tr(holiday.name));
+
+  char versionBuf[48];
+  if (otaAvailBuild > FW_BUILD)  // notify only: a newer release waits for a double tap; its version
+    snprintf(versionBuf, sizeof(versionBuf), tr(i18n::S::UpdateAvailable), otaAvailVersion[0] ? otaAvailVersion : FW_VERSION);
+  else
+    fwversion::shownVersion(FW_VERSION, FW_BUILD, otaBeta, versionBuf, sizeof(versionBuf));
+  if (otaBeta) {  // the build number (" · 104") is the first to give way when the notes need the room
+    auto widthOf = [](const char* t) { return t[0] ? getSparseStringWidth(&epaperFont, t) + 12 : 0; };
+    const int notesW = widthOf(holidayShown) + widthOf(powerNote) + widthOf(wasteShown);
+    const int dotsW = screens::dotsWidth(screen_count) ? screens::dotsWidth(screen_count) + 12 : 0;
+    const int rightOfNotes = item->PosX + item->Width - iconReserve - getSparseStringWidth(&epaperFont, versionBuf) - dotsW;
+    if (notesW && leftX + notesW + 8 > rightOfNotes) {
+      char shorter[sizeof(versionBuf)];
+      fwversion::withoutBuild(versionBuf, shorter, sizeof(shorter));
+      std::memcpy(versionBuf, shorter, sizeof(versionBuf));
+    }
+  }
+
   int16_t versionWidth = getSparseStringWidth(&epaperFont, versionBuf);
   int16_t versionX = item->PosX + item->Width - iconReserve - versionWidth;
   int16_t minVersionX = item->PosX + (buf[0] ? getSparseStringWidth(&epaperFont, buf) + 8 : 0);
@@ -178,12 +198,11 @@ void drawStatus(LayoutItem* item) {
   drawSparseString(&epaperFont, versionX, item->PosY + 16, versionBuf, GxEPD_BLACK);
   versionX = drawScreenDots(item, versionX);
 
-  if (isHoliday && !problems) {  // a problem's sentence has priority over the holiday's name
+  if (holidayShown[0]) {  // a problem's sentence has priority over the holiday's name
     int powerW = powerNote[0] ? getSparseStringWidth(&epaperFont, powerNote) : 0;
     int space = statusbar::holidaySpace(leftX, powerW, versionX);
     if (space) {
-      char name[64];
-      snprintf(name, sizeof(name), "· %s", tr(holiday.name));
+      const char* name = holidayShown;
       int w = getSparseStringWidth(&epaperFont, name);
       drawFittedString(leftX, item->PosY + 16, space, name, GxEPD_BLACK);
       leftX += (w < space ? w : space) + 12;
@@ -197,17 +216,9 @@ void drawStatus(LayoutItem* item) {
     leftX += getSparseStringWidth(&epaperFont, powerNote) + 12;
   }
 
-  // "Morgen: Gelbe Tonne" from 18:00 the day before a pickup, where it fits.
-  char waste[96];
-  wasteNoteNow(waste, sizeof(waste));
-  wasteNoteShown = textHash(waste);
-  if (waste[0]) {
-    char shown[104];
-    snprintf(shown, sizeof(shown), "\xC2\xB7 %s", waste);  // "· Morgen: …", like a holiday's name
-    if (leftX + getSparseStringWidth(&epaperFont, shown) < versionX - 8) {
-      drawSparseString(&epaperFont, leftX, item->PosY + 16, shown, GxEPD_BLACK);
-      leftX += getSparseStringWidth(&epaperFont, shown) + 12;
-    }
+  if (wasteShown[0] && leftX + getSparseStringWidth(&epaperFont, wasteShown) < versionX - 8) {
+    drawSparseString(&epaperFont, leftX, item->PosY + 16, wasteShown, GxEPD_BLACK);
+    leftX += getSparseStringWidth(&epaperFont, wasteShown) + 12;
   }
 
   drawProblems(leftX, item->PosY + 16, versionX - 8);

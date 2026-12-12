@@ -9,7 +9,7 @@ into the image (src/update/UpdateClient.cpp), so the manifest matches what was b
 The manifest is signed afterwards (manifest.sig, see docs/OTA_UPDATES.md).
 
 Example:
-  tools/ota/make_manifest.py --build 65 --version .65 --tag firmware-.65 \
+  tools/ota/make_manifest.py --build 104 --version 1.0 --tag firmware-.104 \
       --notes "Faster calendar|Fixes the weather icons" --dir firmware --out manifest.json
 """
 import argparse
@@ -44,7 +44,7 @@ def fail(msg):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--build", type=int, required=True, help="FW_BUILD of the release")
-    p.add_argument("--version", required=True, help='FW_VERSION, e.g. ".65"')
+    p.add_argument("--version", required=True, help='FW_VERSION, e.g. "1.0"')
     p.add_argument("--tag", required=True, help="release tag")
     p.add_argument("--min-build", type=int, default=0, help="oldest build allowed to install it over the air")
     p.add_argument("--notes", default="", help="What's new: up to 3 lines separated by |")
@@ -103,7 +103,7 @@ def main():
         print(f"{variant}: {f['name']} {f['size']} bytes sha256 {f['sha256']}")
 
     if args.notes_out:
-        lines = [f"Firmware {args.version} (build {args.build}), {args.channel} channel"
+        lines = [f"Firmware v{args.version} (build {args.build}), {args.channel} channel"
                  + (": only devices set to beta install it." if args.channel == "beta" else "."), ""]
         if notes:
             lines += ["What's new:"] + [f"- {n}" for n in notes] + [""]

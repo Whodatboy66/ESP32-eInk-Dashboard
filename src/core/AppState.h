@@ -9,7 +9,7 @@
 
 extern Preferences preferences;       // NVS, namespace "config" (open only briefly)
 extern bool forceUpdateStatusBar;     // redraw the status bar in this wake
-// Power note for the status bar ("Night until 06:00", "Battery saver: every 15 min", ...) and the
+// Power note for the status bar ("Night until 06:00", "Low batt.: every 15 min", ...) and the
 // one shown now (RTC: a change redraws the bar).
 extern char powerNote[48];
 extern uint32_t powerNoteShown;

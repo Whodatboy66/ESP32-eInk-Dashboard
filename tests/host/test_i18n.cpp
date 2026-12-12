@@ -191,13 +191,17 @@ void fitsText(const char* s, int maxWidth) {
 // The places (pixels) as drawn in src/widgets, src/web/SetupScreen.cpp, src/update/UpdateScreens.cpp.
 void test_fits_on_screen() {
   // Status bar in Classic (360 px): a note is drawn only if it ends 8 px before the version text
-  // (a two-digit build); right of that the battery icon (22) and "100 %" (StatusBar.cpp).
-  const int barRoom = 360 - (4 + width("100 %") + 4 + 22) - width("v.99") - 8;
+  // (the longest with one-digit numbers, "v1.9.9"; on beta devices the build number gives way to the notes);
+  // right of that the Wi-Fi bars (24), the battery icon (22) and "100 %" (StatusBar.cpp).
+  const int barRoom = 360 - (4 + width("100 %") + 4 + 22 + 24) - width("v1.9.9") - 8;
+  // The battery saver only runs below 20 %: next to its note the percentage is at most "19 %".
+  const int saverRoom = barRoom + width("100 %") - width("19 %");
+  std::printf("Classic status bar: room for a note %d px, for the saver note %d px (v1.9.9)\n", barRoom, saverRoom);
   fits(S::NoteNight, barRoom, "06:00");
-  fits(S::NoteSaver, barRoom, 15);
+  fits(S::NoteSaver, saverRoom, 15);
   fits(S::NoteClock, barRoom, 30);
   // ...and "Update available" in its place (then no note).
-  fits(S::UpdateAvailable, 360 - (4 + width("100 %") + 4 + 22), ".100");
+  fits(S::UpdateAvailable, 360 - (4 + width("100 %") + 4 + 22), "1.10.12");
   // Problem names next to each other after the alert icon.
   for (S k : {S::ProbWifi, S::ProbTime, S::ProbWeather, S::ProbStocks, S::ProbCalendar, S::ProbPrinter,
               S::ProbPrinterCode, S::ProbMakerWorld, S::ProbTracking, S::ProbFlight, S::ProbBirthdays})
@@ -255,11 +259,11 @@ void test_fits_on_screen() {
   fits(S::UpdChannel, 760, "stable", "off");
   fits(S::UpdBattery, 760, 100, " - USB connected");
   fits(S::UpdTapToInstall, 760, 30u);
-  fits(S::OtaWrongDisplay, 760, ".100", "bw750", "color750");
-  fits(S::OtaBadSettings, 760, ".100");
-  fits(S::OtaNeedsNewer, 760, ".100", 100u);
+  fits(S::OtaWrongDisplay, 760, "1.10.12", "bw750", "color750");
+  fits(S::OtaBadSettings, 760, "1.10.12");
+  fits(S::OtaNeedsNewer, 760, "1.10.12", 100u);
   fits(S::OtaBatteryDetail, 760, 100, 30);
-  fits(S::OtaNoFile, 760, ".100", "esp32c6_supermini");
+  fits(S::OtaNoFile, 760, "1.10.12", "esp32c6_supermini");
   fits(S::OtaNoRelease, 760, "stable");
 
   // Setup screens: the hotspot screen's text left of its QR code (x 40 to 460), the edit screen's
@@ -330,7 +334,7 @@ void test_status_holiday_fit() {
     if (width(t.c_str()) > nameW) nameW = width(t.c_str());
   }
   const int dateEnd = 4 + dateW + 10;
-  const int right = 800 - 4 - (width("100 %") + 4) - 22 - 20 - width("v.79");  // pct, battery, Wi-Fi, version
+  const int right = 800 - 4 - (width("100 %") + 4) - 22 - 20 - width("v1.9.9");  // pct, battery, Wi-Fi, version
   std::printf("status bar: date to %d, longest name %d, right part from %d\n", dateEnd, nameW, right);
   CHECK(statusbar::holidaySpace(dateEnd, 0, right) >= nameW);
   int saver = width("Akku-Sparen: alle 15 Min.");
@@ -365,7 +369,7 @@ static void test_status_problem_line() {
       i18n::formatStatusDate(day(2027, m, d), Lang::De, b, sizeof(b));
       if (width(b) > dateW) dateW = width(b);
     }
-  const int room = (800 - 4 - (width("100 %") + 4) - 22 - 20 - width("v.84") - 8) - (4 + dateW + 10);
+  const int room = (800 - 4 - (width("100 %") + 4) - 22 - 20 - width("v1.9.9") - 8) - (4 + dateW + 10);
   for (Lang lang : {Lang::De, Lang::En})
     for (int bit = 0; bit < PROBLEM_COUNT; bit++) {
       const char* const longest[3] = {"", "", "Abcdefghijklmnopqrst"};  // a name of 20 characters

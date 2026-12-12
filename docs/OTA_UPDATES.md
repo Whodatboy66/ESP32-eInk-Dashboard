@@ -67,13 +67,13 @@ Needs the `OTA_SIGNING_KEY` secret (see Signing).
 
 **To beta, automatically:**
 
-1. Raise `FW_BUILD` in `configure.h` (e.g. 77 -> 78; `FW_VERSION` becomes ".78") and put the
+1. Raise `FW_BUILD` in `configure.h` (e.g. 77 -> 78) and put the
    "What's new" line for that build into [.github/whats_new.txt](../.github/whats_new.txt):
    `78: line one | line two | line three` (up to 3 lines, max. 70 characters each, only characters
    the screen font has: letters incl. umlauts, digits and the usual punctuation; the release fails
    with a message otherwise).
 2. Commit and push to `main`. When the host tests and all builds are green, the release
-   `firmware-.78` is published as a **beta** pre-release with every board's images, `manifest.json`
+   `firmware-.78` ("v1.1 (Build 78, beta)") is published as a **beta** pre-release with every board's images, `manifest.json`
    and `manifest.sig`. Beta devices with auto install get it at the next daily check, the others show
    "Update available"; a double tap installs it at once. A push without a new `FW_BUILD` (e.g. docs
    only) publishes nothing.
@@ -81,7 +81,9 @@ Needs the `OTA_SIGNING_KEY` secret (see Signing).
 **To stable, by hand, after testing the beta:** GitHub -> Actions -> "Build firmware" -> Run
 workflow on `main`: tick **release**, channel **stable**. For a build that is already out on beta
 this **promotes** it (no rebuild): it becomes the latest release, which stable devices read. Leave
-**rotate_key** unticked.
+**rotate_key** unticked. A stable release needs a version the latest stable release didn't have
+(the run stops otherwise; a promotion is checked with the version inside the promoted release): raise
+`FW_MINOR` or `FW_PATCH` together with `FW_BUILD`, let that beta publish, then promote it.
 
 **A release by hand** (e.g. stable without a beta first, or other "What's new" text): the same Run
 workflow with a build that isn't released yet: tick **release**, pick the **channel**, fill
@@ -101,7 +103,7 @@ the next build to replace it.
 ### Manifest format
 
 ```json
-{"schema": 1, "build": 76, "version": ".76", "min_build": 0, "tag": "firmware-.76",
+{"schema": 1, "build": 76, "version": "1.1", "min_build": 0, "tag": "firmware-.76",
  "notes": ["Up to 3 What's new lines"],
  "files": {"esp32c6_firebeetle": {"name": "ESP32C6-FireBeetle-ESP32-eInk-Dashboard.ino.bin",
                                   "size": 1461168, "sha256": "<64 hex digits>",
@@ -165,7 +167,11 @@ Details:
 
 - **Stable URL, no API parsing:** `https://github.com/<owner>/<repo>/releases/latest/download/manifest.json`
   always points to the newest *non-prerelease*, has no API rate limit and is a tiny file.
-- **Version number:** the integer `FW_BUILD`; `FW_VERSION` (".76") follows from it.
+- **Version and build number:** people see the version, "v1.1" or "v1.1.2" (`FW_MAJOR`, `FW_MINOR`,
+  `FW_PATCH` in `configure.h`; the patch number only when it isn't 0). The integer `FW_BUILD` goes up
+  with every build, betas included: it decides what a device installs, names the release tag
+  (`firmware-.<build>`) and is shown on devices set to the beta channel ("v1.1 · 78"). Raise the minor
+  number for a release with new features, the patch number for one with fixes only.
 - **Board variant:** each build bakes in its variant name (e.g. `esp32c6_firebeetle`) and only accepts
   the matching file, so a classic-ESP32 image can never land on a C6.
 - **Redirects:** GitHub redirects downloads to `*.githubusercontent.com`. The core forgets the

@@ -59,6 +59,9 @@ jobs:
     outputs:
       version: ${{ steps.read.outputs.version }}
       build: ${{ steps.read.outputs.build }}
+      tag: ${{ steps.read.outputs.tag }}
+      name_beta: ${{ steps.read.outputs.name_beta }}
+      name_stable: ${{ steps.read.outputs.name_stable }}
       release: ${{ steps.read.outputs.release }}
       promote: ${{ steps.read.outputs.promote }}
       channel: ${{ steps.read.outputs.channel }}
@@ -81,13 +84,15 @@ jobs:
           IN_MIN_BUILD: ${{ inputs.min_build }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          BUILD=$(sed -n 's/^#define FW_BUILD *\([0-9][0-9]*\).*/\1/p' configure.h)
-          if ! [[ "$BUILD" =~ ^[0-9]+$ ]]; then
-            echo "::error::Could not read FW_BUILD from configure.h (got '$BUILD')"
+          # The version people see (FW_MAJOR.FW_MINOR[.FW_PATCH]) and the build number that orders the
+          # updates and names the tag (firmware-.<build>).
+          if ! OUT=$(python3 -I tools/ota/version.py configure.h); then
+            echo "::error::Could not read FW_BUILD / FW_MAJOR / FW_MINOR / FW_PATCH from configure.h"
             exit 1
           fi
-          VERSION=".$BUILD"  # FW_VERSION in configure.h
-          TAG="firmware-$VERSION"
+          get() { sed -n "s/^$1=//p" <<<"$OUT"; }
+          BUILD=$(get build); VERSION=$(get version); TAG=$(get tag)
+          NAME_BETA=$(get name_beta); NAME_STABLE=$(get name_stable)
           EXISTS=false
           git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && EXISTS=true
           RELEASE=false; PROMOTE=false; CHANNEL=beta; WHATS_NEW=""; MIN_BUILD=0
@@ -111,13 +116,41 @@ jobs:
             LINE=$(grep -v '^#' .github/whats_new.txt 2>/dev/null | grep -m1 "^$BUILD:" || true)
             WHATS_NEW="${LINE#*:}"
             WHATS_NEW="$(echo "$WHATS_NEW" | sed 's/^ *//')"
-            [[ -z "$WHATS_NEW" ]] && WHATS_NEW="Firmware $VERSION"
+            [[ -z "$WHATS_NEW" ]] && WHATS_NEW="Firmware v$VERSION"
             echo "New build $BUILD on main: beta release, what's new: $WHATS_NEW"
           fi
-          echo "Firmware version $VERSION (build $BUILD), release=$RELEASE promote=$PROMOTE channel=$CHANNEL"
+          # A promotion publishes files built earlier: the version inside that release counts (names and
+          # check), not the one configure.h has now.
+          if [[ "$PROMOTE" == "true" ]] && gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+               --pattern manifest.json --dir "$RUNNER_TEMP/promoted" --clobber 2>/dev/null; then
+            REL_VERSION=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
+                          "$RUNNER_TEMP/promoted/manifest.json" 2>/dev/null || true)
+            if [[ -n "$REL_VERSION" ]] && OUT=$(python3 -I tools/ota/version.py configure.h --release-version "$REL_VERSION"); then
+              VERSION=$(get version); NAME_BETA=$(get name_beta); NAME_STABLE=$(get name_stable)
+            fi
+          fi
+          # A stable release (new or promoted) needs a version the latest stable release didn't have.
+          if [[ "$PROMOTE" == "true" || ( "$RELEASE" == "true" && "$CHANNEL" == "stable" ) ]]; then
+            PREV_TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+            PREV_VERSION=""
+            if [[ -n "$PREV_TAG" ]] && gh release download "$PREV_TAG" --repo "$GITHUB_REPOSITORY" \
+                 --pattern manifest.json --dir "$RUNNER_TEMP/prev" --clobber 2>/dev/null; then
+              PREV_VERSION=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
+                             "$RUNNER_TEMP/prev/manifest.json" 2>/dev/null || true)
+            fi
+            if [[ -n "$PREV_VERSION" ]] && ! python3 -I tools/ota/version.py configure.h --release-version "$VERSION" \
+                 --previous-stable "$PREV_VERSION"; then
+              echo "::error::v$VERSION was already released as stable ($PREV_TAG): raise FW_MINOR or FW_PATCH and FW_BUILD, let the new beta publish, then promote that one"
+              exit 1
+            fi
+          fi
+          echo "Firmware v$VERSION (build $BUILD, tag $TAG), release=$RELEASE promote=$PROMOTE channel=$CHANNEL"
           {
             echo "version=$VERSION"
             echo "build=$BUILD"
+            echo "tag=$TAG"
+            echo "name_beta=$NAME_BETA"
+            echo "name_stable=$NAME_STABLE"
             echo "release=$RELEASE"
             echo "promote=$PROMOTE"
             echo "channel=$CHANNEL"
@@ -154,6 +187,9 @@ jobs:
       # The school holiday feed script (tools/feeds/, published by feeds.yml).
       - name: Feed script tests
         run: python3 -m unittest discover -s tools/feeds
+      # The release version from configure.h and the stable-version check (tools/ota/version.py).
+      - name: OTA tool tests
+        run: python3 -m unittest discover -s tools/ota
       # The font builder (tools/fonts/): format, glyph lists, every font generated by it.
       - name: Font tool tests
         run: python3 -m unittest discover -s tools/fonts
@@ -330,12 +366,13 @@ jobs:
         env:
           BUILD: ${{ needs.version.outputs.build }}
           VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
           WHATS_NEW: ${{ needs.version.outputs.whats_new }}
           MIN_BUILD: ${{ needs.version.outputs.min_build }}
           CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
           python3 -I tools/ota/make_manifest.py --build "$BUILD" --version "$VERSION" \
-            --tag "firmware-$VERSION" --min-build "${MIN_BUILD:-0}" --notes "$WHATS_NEW" \
+            --tag "$TAG" --min-build "${MIN_BUILD:-0}" --notes "$WHATS_NEW" \
             --channel "$CHANNEL" --dir firmware --out manifest.json --notes-out release_notes.md
           cat manifest.json release_notes.md
 
@@ -364,8 +401,8 @@ jobs:
       - name: Create release and upload firmware
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: firmware-${{ needs.version.outputs.version }}
-          name: ESP32 Firmware Build ${{ needs.version.outputs.version }}${{ needs.version.outputs.channel == 'beta' && ' (beta)' || '' }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: ${{ needs.version.outputs.channel == 'beta' && needs.version.outputs.name_beta || needs.version.outputs.name_stable }}
           body_path: release_notes.md
           prerelease: ${{ needs.version.outputs.channel == 'beta' }}
           make_latest: ${{ needs.version.outputs.channel == 'beta' && 'false' || 'true' }}
@@ -380,6 +417,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
+          BUILD: ${{ needs.version.outputs.build }}
         run: |
           if ! gh release view beta --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create beta --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
@@ -387,7 +425,7 @@ jobs:
           fi
           gh release upload beta manifest.json manifest.sig --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit beta --repo "$GITHUB_REPOSITORY" --prerelease \
-            --notes "Channel file for devices set to beta: currently firmware $VERSION. Not a firmware release."
+            --notes "Channel file for devices set to beta: currently firmware v$VERSION (build $BUILD). Not a firmware release."
 
   # A build that is out on beta, promoted to stable by hand (Run workflow: release + channel stable):
   # the same files, now the "latest" release, which stable devices read. No rebuild, no new signature.
@@ -401,10 +439,10 @@ jobs:
       - name: Promote the beta release to stable
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
+          NAME: ${{ needs.version.outputs.name_stable }}
         run: |
-          TAG="firmware-$VERSION"
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest \
-            --title "ESP32 Firmware Build $VERSION"
+            --title "$NAME"
           echo "$TAG is now the stable release (releases/latest)."
 

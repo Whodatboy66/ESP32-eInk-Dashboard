@@ -9,15 +9,30 @@
 #define DEBUG               1   // set to 1 to enable debug prints
 #endif
 
-// Firmware build number: an integer that only goes up with each release. The update client only
-// installs a release with a higher build. FW_VERSION (status bar, release name) follows from it.
+// Firmware build number: an integer that goes up with every build (also every beta). The update client
+// only installs a release with a higher build; it is shown only on devices set to the beta channel.
 #ifndef FW_BUILD
-#define FW_BUILD            101
+#define FW_BUILD            102
+#endif
+// The version people see: "v<major>.<minor>", plus ".<patch>" when it isn't 0. Raised per release: the
+// minor number for new features, the patch number for fixes only.
+#ifndef FW_MAJOR
+#define FW_MAJOR            0
+#endif
+#ifndef FW_MINOR
+#define FW_MINOR            9
+#endif
+#ifndef FW_PATCH
+#define FW_PATCH            0
 #endif
 #define FW_STR_(x)          #x
 #define FW_STR(x)           FW_STR_(x)
 #ifndef FW_VERSION
-#define FW_VERSION          "." FW_STR(FW_BUILD)
+#if FW_PATCH
+#define FW_VERSION          FW_STR(FW_MAJOR) "." FW_STR(FW_MINOR) "." FW_STR(FW_PATCH)
+#else
+#define FW_VERSION          FW_STR(FW_MAJOR) "." FW_STR(FW_MINOR)
+#endif
 #endif
 
 // Over-the-air updates (docs/OTA_UPDATES.md): releases of this GitHub repository.

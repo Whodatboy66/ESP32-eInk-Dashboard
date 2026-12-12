@@ -144,7 +144,7 @@ its own password).
             "daysWithoutQuietHours": 56, "daysWithQuietHours": 77}
   ```
 
-  `note`: what the status bar says now ("" = normal, "Night until 06:00", "Battery saver: every 15
+  `note`: what the status bar says now ("" = normal, "Night until 06:00", "Low batt.: every 15
   min", "Clock every 5 min"). `estimates`: days per charge for each clock choice with the current
   quiet hours and capacity, `gainPercent` against every minute. `daysWithoutQuietHours` /
   `daysWithQuietHours`: the chosen interval without / with the quiet window (to show what it saves).

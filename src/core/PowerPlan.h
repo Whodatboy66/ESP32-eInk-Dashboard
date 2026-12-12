@@ -129,7 +129,7 @@ inline bool parseHm(const char* s, int& minutes) {
 }
 
 // The note in the status bar: "Nacht bis 06:00" / "Night until 06:00", "Akku-Sparen: alle 15 Min." /
-// "Battery saver: every 15 min", "Uhr alle 5 Min." / "Clock every 5 min"; empty when nothing special.
+// "Low batt.: every 15 min", "Uhr alle 5 Min." / "Clock every 5 min"; empty when nothing special.
 inline void note(const Plan& p, int chosenInterval, int quietTo, char* out, size_t cap, i18n::Lang lang) {
   if (cap) out[0] = '\0';
   char hm[8];
