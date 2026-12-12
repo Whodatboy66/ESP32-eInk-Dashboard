@@ -1,7 +1,7 @@
 # ESP32 ePaper Desk Dashboard
 
 ![Dashboard (Planner layout, drawn on the PC with the firmware's code)](docs/images/layouts/planner.png)
-
+Test
 A low-power 7.5" ePaper dashboard for ESP32 / ESP32-C6 boards: clock, calendars (flights highlighted),
 weather, stocks, parcels, Bambu Lab printer, MakerWorld statistics, and your own tasks, note and
 birthdays. Everything is set up in a setup app served by the device itself (phone or computer, no
