@@ -1,6 +1,6 @@
 #pragma once
-// The clock: whether it is set yet, and the local minute of the day (build 92: one place for what
-// was written out in about 30). Plain C++, used on the PC too.
+// The clock: whether it is set yet, and the local minute of the day (one place for what many callers
+// need). Plain C++, used on the PC too.
 #include <ctime>
 
 // Before this time (November 2023) the clock isn't set yet: no internet time since power-up.

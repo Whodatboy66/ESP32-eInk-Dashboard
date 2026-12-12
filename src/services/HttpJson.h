@@ -1,5 +1,5 @@
 #pragma once
-// "GET a URL, parse its JSON" over verified HTTPS (stage 7b, own code). The answer is parsed straight
+// "GET a URL, parse its JSON" over verified HTTPS. The answer is parsed straight
 // from the stream (a filter keeps only what's needed), so large answers (MakerWorld: about 1 MB)
 // never sit in memory as a whole.
 #include <ArduinoJson.h>

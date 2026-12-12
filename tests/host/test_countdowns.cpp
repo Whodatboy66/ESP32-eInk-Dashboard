@@ -1,4 +1,4 @@
-// Host test for src/personal/Countdowns.h (stage 10 step C): the countdown box's entries (the file and
+// Host test for src/personal/Countdowns.h: the countdown box's entries (the file and
 // the app's save) and their texts. Run: tests/host/run.sh
 #include <cstring>
 

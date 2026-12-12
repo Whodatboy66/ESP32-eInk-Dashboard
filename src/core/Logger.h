@@ -1,7 +1,6 @@
 #pragma once
-// The log (DBGF in configure.h, and every former Serial.print): on USB as before, secrets masked
-// (security finding S6, Redact.h), and collected per wake for the diagnostics view of the setup
-// app (docs/plans/STAGE5B_DIAGNOSTICS.md), stored on the userdata partition by logFlush().
+// The log (DBGF in configure.h): on USB, secrets masked (Redact.h), and collected per wake for the
+// diagnostics view of the setup app, stored on the userdata partition by logFlush().
 #include <stddef.h>
 #include "BatteryRate.h"
 
@@ -41,5 +40,5 @@ void logClear();
 // Call on every wake: samples only when an hour has passed (needs the clock).
 // The battery once an hour (unix, mV, USB, the clock interval, the quiet minutes per day) into /battery.csv.
 void batteryHistorySample(int clockStepMin, int quietMin);
-// The battery use measured from that history (stage 8, BatteryRate.h).
+// The battery use measured from that history (BatteryRate.h).
 battrate::Rate batteryMeasuredRate();

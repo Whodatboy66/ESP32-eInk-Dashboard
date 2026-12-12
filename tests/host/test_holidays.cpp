@@ -1,4 +1,4 @@
-// Host test for src/core/Holidays.h (stage 7): Easter, the national holidays, the rules of the 16
+// Host test for src/core/Holidays.h: Easter, the national holidays, the rules of the 16
 // states, ISO week numbers. Run: tests/host/run.sh
 #include <initializer_list>
 

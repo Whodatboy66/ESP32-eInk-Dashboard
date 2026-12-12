@@ -1,4 +1,4 @@
-// Live status of the next flight (AeroDataBox via RapidAPI), stage 7b own code. The answer is read
+// Live status of the next flight (AeroDataBox via RapidAPI). The answer is read
 // by ServiceParsers.h.
 #include "Fetchers.h"
 

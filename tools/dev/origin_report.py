@@ -3,8 +3,8 @@
 commit 8d0a66b): git blame with move and copy detection over the tracked source files.
 
 Usage: python3 tools/dev/origin_report.py [--all]   (--all: every file, not only those with lines left)
-Counts substantive lines only (see substantive()). Stage 7b (docs/plans/STAGE7B_OWN_CODE.md) brings
-the code part to 0, apart from facts that are written the same way (pin numbers, partition offsets).
+Counts substantive lines only (see substantive()). The expected code part is 0, apart from facts that
+are written the same way (pin numbers, partition offsets).
 """
 import subprocess
 import sys

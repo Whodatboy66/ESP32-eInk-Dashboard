@@ -1,7 +1,6 @@
 #pragma once
-// The printer box (stage 8 part B, docs/plans/STAGE8_DATA_AND_SCREENS.md task B2): its design per box
-// size, like the clock and the month view, and the filament colours as words and swatches (the
-// screen is black and white). Plain C++, tested on the PC (tests/host/test_printer_layout.cpp);
+// The printer box: its design per box size, like the clock and the month view, and the filament
+// colours as words and swatches (the screen is black and white). Plain C++, tested on the PC (tests/host/test_printer_layout.cpp);
 // Printer.cpp draws into these areas.
 #include <cstdint>
 
@@ -102,7 +101,7 @@ inline Geometry layoutFor(int w, int h, int ams, bool printing) {
   return g;
 }
 
-// ---- The idle view and the printer's messages (task B3) ----
+// ---- The idle view and the printer's messages ----
 
 constexpr uint8_t IDLE_MAKERWORLD = 0;  // setting prn_idle: MakerWorld's counters when an id is set
 constexpr uint8_t IDLE_PRINTER = 1;     // the printer's own view (temperatures, AMS)
@@ -111,7 +110,7 @@ inline bool showIdlePrinter(bool hasMakerWorldId, uint8_t prnIdle) { return !has
 
 // "Meldung (AMS): 0700_2000_0002_0001 +1": the first message's unit (AMS units are module 0x07, the
 // AMS lite 0x12) and its code, as the printer and Bambu's wiki show it; "" without messages. No text
-// table: the codes' meanings aren't in the firmware (owner: look them up on the printer).
+// table: the codes' meanings aren't in the firmware (look them up on the printer).
 inline void hmsLine(const bambu::Hms* list, int count, i18n::Lang lang, char* out, size_t cap) {
   if (cap) out[0] = '\0';
   if (!list || count <= 0) return;

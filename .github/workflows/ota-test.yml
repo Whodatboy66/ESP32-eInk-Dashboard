@@ -1,7 +1,7 @@
 name: OTA test release
 
 # Manual only. Publishes a deliberately broken update on the BETA channel, to check on a device set
-# to beta that it is rejected or rolled back (docs/OTA_TESTS.md). Stable devices never see it.
+# to beta that it is rejected or rolled back (docs/OTA_UPDATES.md). Stable devices never see it.
 # "restore" puts the beta channel back to the latest regular release: run it after the tests.
 #
 # Test builds use build numbers 90001-90005, far above real builds, so they always look newer.
@@ -127,7 +127,7 @@ jobs:
           # The test image lives in its own pre-release, which is never "latest".
           if ! gh release view ota-test --repo "$R" >/dev/null 2>&1; then
             gh release create ota-test --repo "$R" --prerelease --target "$GITHUB_SHA" \
-              --title "OTA test images" --notes "Deliberately broken test builds (docs/OTA_TESTS.md). Never install by hand."
+              --title "OTA test images" --notes "Deliberately broken test builds (docs/OTA_UPDATES.md). Never install by hand."
           fi
           gh release upload ota-test firmware/test/*.bin --repo "$R" --clobber
           if ! gh release view beta --repo "$R" >/dev/null 2>&1; then
@@ -151,7 +151,7 @@ jobs:
           mkdir restore
           gh release download --repo "$R" --pattern manifest.json --pattern manifest.sig --dir restore
           if [[ ! -f restore/manifest.sig ]]; then
-            echo "::error::The latest regular release has no manifest.sig: publish a signed release (build 66 or later) first"
+            echo "::error::The latest regular release has no manifest.sig: publish a signed release first"
             exit 1
           fi
           gh release upload beta restore/manifest.json restore/manifest.sig --repo "$R" --clobber

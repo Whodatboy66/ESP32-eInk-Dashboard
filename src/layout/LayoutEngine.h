@@ -1,15 +1,15 @@
 #pragma once
-// Layout engine (stage 3, docs/plans/STAGE3_WIDGETS_LAYOUT.md): places the enabled widgets of a
+// Layout engine: places the enabled widgets of a
 // template on the 800 x 480 screen. Grid templates use 4 x 3 cells below a full-width status bar;
 // disabled widgets leave no gaps (neighbors grow into the free cells); every result is validated,
-// an invalid template falls back to Classic. Classic is defined in pixels (today's exact layout).
+// an invalid template falls back to Classic. Classic is defined in pixels.
 // Plain C++, tested on the PC (tests/host/test_layout.cpp).
 #include <cstdint>
 #include <cstring>
 
 namespace layouts {
 
-// New widgets only at the end: their bit is stored (show_mask), at most 16. Waste, Countdown: stage 10.
+// New widgets only at the end: their bit is stored (show_mask), at most 16.
 enum class WidgetId : uint8_t { StatusBar, Clock, Weather, Agenda, Month, Stocks, Tracking, Printer, Tasks, Notes, Birthdays,
                                 Waste, Countdown };
 constexpr int WIDGET_COUNT = 13;
@@ -43,18 +43,18 @@ struct Limits {
 inline const Limits& limitsOf(WidgetId id) {
   static const Limits table[WIDGET_COUNT] = {
       {4, 1, 4, 1},  // StatusBar (not in the grid)
-      {1, 1, 4, 3},  // Clock: one cell with the 64 px digits (stage 7), larger boxes larger digits
+      {1, 1, 4, 3},  // Clock: one cell with the 64 px digits, larger boxes larger digits
       {1, 1, 4, 3},  // Weather: one day per 100 px
       {2, 1, 4, 3},  // Agenda
-      {1, 1, 4, 3},  // Month: a design for every size (stage 7: sheet, two weeks, narrow, full, wide)
+      {1, 1, 4, 3},  // Month: a design for every size (sheet, two weeks, narrow, full, wide)
       {2, 1, 4, 3},  // Stocks: fixed columns up to 400 px
       {2, 1, 4, 3},  // Tracking
       {2, 1, 4, 3},  // Printer / MakerWorld: fixed columns up to 400 px
       {2, 1, 4, 3},  // Tasks: checkbox, title, due date
       {1, 1, 4, 3},  // Note: wrapped text
       {2, 1, 4, 3},  // Birthdays: label, name, age
-      {2, 1, 4, 3},  // Waste: icon, day, kind (stage 10)
-      {2, 1, 4, 3},  // Countdown: "Noch 12 Tage bis Urlaub" (stage 10)
+      {2, 1, 4, 3},  // Waste: icon, day, kind
+      {2, 1, 4, 3},  // Countdown: "Noch 12 Tage bis Urlaub"
   };
   return table[static_cast<int>(id)];
 }
@@ -89,7 +89,7 @@ struct Result {
   bool fellBack = false;  // the template was invalid: Classic was used
 };
 
-// Stage 7: list widgets start with a heading and a line in the grid layouts; Classic (a pixel
+// List widgets start with a heading and a line in the grid layouts; Classic (a pixel
 // layout) keeps its places, and a box lower than 100 px keeps its lines for content.
 constexpr int HEADING_H = 30;
 inline bool wantsHeading(bool pixelLayout, int boxH) { return !pixelLayout && boxH >= 100; }
@@ -240,7 +240,7 @@ inline Result buildLayout(const Template& t, uint16_t enabled) {
   return fallback;
 }
 
-// ---- A switched-off printer gives its box away (stage 8, task B5) ----
+// ---- A switched-off printer gives its box away ----
 
 constexpr int MERGE_GAP = 10;  // pixel layouts (Classic) leave small gaps between their places
 

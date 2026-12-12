@@ -28,7 +28,7 @@ inline bool startsWithNoCase(const char* s, size_t n, const char* prefix) {
 // iCal feed URL: empty, or https://host/... . webcal:// and webcals:// (Apple / Outlook
 // "subscribe" links) and http:// become https:// (every request uses TLS, so plain http:// could
 // never work). The result goes to `out`; false if unusable.
-// Stage 7: the Bundesland for holidays ("" = off, else one of the 16 codes, upper case).
+// The Bundesland for holidays ("" = off, else one of the 16 codes, upper case).
 inline bool validStateCode(const char* code) {
   return code && (!code[0] || holidays::parseState(code) != holidays::State::None);
 }
@@ -56,10 +56,10 @@ inline bool validateIcsUrl(const char* in, char* out, size_t cap) {
 
 // Yahoo Finance symbols: letters, digits and ^ . = - (e.g. ^IXIC, BRK-B, EURUSD=X, SAP.DE),
 // separated by commas and/or spaces. Written to `out` as "A,B,C": empty entries dropped, at most
-// 5 (the widget shows 5; the fetcher always used the first 5). False for any other character.
+// 5 (the widget shows 5; the fetcher uses the first 5). False for any other character.
 // Stocks setting: up to 5 entries separated by commas, each "SYMBOL" (Yahoo Finance: letters,
 // digits, ^ . = -) or "SYMBOL:Label" (own name on the screen, up to STOCK_LABEL_CHARS characters,
-// e.g. "EUNL.DE:MSCI World"). Without labels, spaces separate symbols too ("AAPL MSFT"), as before.
+// e.g. "EUNL.DE:MSCI World"). Without labels, spaces separate symbols too ("AAPL MSFT").
 // Writes the cleaned list ("EUNL.DE:MSCI World,PPFB.DE:Gold"); false if something is invalid.
 constexpr size_t STOCK_LABEL_CHARS = 12;
 constexpr int STOCK_MAX_ENTRIES = 5;
@@ -74,7 +74,7 @@ inline bool normalizeStockSymbols(const char* in, char* out, size_t cap) {
   int count = 0;
   out[0] = '\0';
   auto append = [&](const char* sym, size_t symLen, const char* label, size_t labelLen) -> bool {
-    if (count >= STOCK_MAX_ENTRIES) return true;  // more than 5: ignored, as before
+    if (count >= STOCK_MAX_ENTRIES) return true;  // more than 5: ignored
     size_t need = (count ? 1 : 0) + symLen + (labelLen ? 1 + labelLen : 0) + 1;
     if (o + need > cap) return false;
     if (count) out[o++] = ',';

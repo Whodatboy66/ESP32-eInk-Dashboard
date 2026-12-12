@@ -1,5 +1,5 @@
 #pragma once
-// The e-paper display (stage 7b, own code): the panel type, its object (made on first use with the
+// The e-paper display: the panel type, its object (made on first use with the
 // active pins), power-up and init once per wake, partial refresh of one widget's box. Drawing goes
 // through canvas() (src/ui/Canvas.h); this is the refresh control.
 #include <Arduino.h>

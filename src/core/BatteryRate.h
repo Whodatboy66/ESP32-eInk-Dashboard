@@ -1,5 +1,5 @@
 #pragma once
-// Battery use measured by the device itself (stage 8, task C5; moved from stage 10): from the hourly
+// Battery use measured by the device itself: from the hourly
 // readings in /battery.csv ("unix,millivolts,usb,clock interval,quiet minutes"), the newest stretch on battery is
 // fitted to a straight line of charge over time. Plain C++, tested on the PC
 // (tests/host/test_battery_rate.cpp); the API reads the file (Api.cpp).
@@ -14,7 +14,7 @@ struct Sample {
   int mv;        // battery voltage (Wi-Fi off)
   bool usb;      // USB from a computer seen
   int interval;  // the clock interval then (minutes; 0 = unknown, older lines)
-  int quietMin;  // stage 10: the night quiet hours per day then (minutes; -1 = unknown, older lines)
+  int quietMin;  // the night quiet hours per day then (minutes; -1 = unknown, older lines)
 };
 
 struct Rate {
@@ -87,8 +87,8 @@ inline Rate measureRate(const Sample* s, int n) {
 }
 
 // Measured days per charge against the model's at the same settings: the factor for the estimates
-// (clamped 0.1-10 against a broken reading; 1 without a measurement). Build 93: was 0.3-3, but the
-// first real measurement was 6.5 x the model.
+// (clamped 0.1-10 against a broken reading; 1 without a measurement). The range is wide on purpose:
+// a real measurement came out at 6.5 x the model.
 inline double calibration(const Rate& r, double modelDays) {
   if (!r.valid || r.pctPerDay <= 0 || modelDays <= 0) return 1.0;
   const double f = (100.0 / r.pctPerDay) / modelDays;

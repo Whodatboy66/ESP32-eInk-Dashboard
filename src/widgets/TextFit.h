@@ -1,6 +1,5 @@
 #pragma once
-// Text helpers of the widgets in the screen font (build 92: from Personal.cpp, which most widgets
-// included only for them).
+// Text helpers of the widgets in the screen font.
 #include <stddef.h>
 #include <stdint.h>
 

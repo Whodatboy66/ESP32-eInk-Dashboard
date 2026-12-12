@@ -1,4 +1,4 @@
-// Host test for src/services/IcsParser.h (stage 7b): iCalendar lines, values, events and repeats,
+// Host test for src/services/IcsParser.h: iCalendar lines, values, events and repeats,
 // in the dashboard's time zone (Germany). Run: tests/host/run.sh
 #include <cstdlib>
 #include <cstring>
@@ -63,7 +63,7 @@ void test_unfold_and_split() {
   char* value;
   CHECK(ics::splitProperty(l1, &name, &value));
   CHECK_STR(name, "DTSTART");
-  CHECK_STR(value, "20261010T100000");  // stage 7b: the colon inside the quotes isn't the separator
+  CHECK_STR(value, "20261010T100000");  // the colon inside the quotes isn't the separator
   char l2[] = "no colon here";
   CHECK(!ics::splitProperty(l2, &name, &value));
 }
@@ -98,7 +98,7 @@ void test_event_fields() {
   CHECK(evs[0].start == local(2026, 11, 10, 9) && evs[0].end == local(2026, 11, 10, 9, 30));
   CHECK(evs[1].allDay && evs[1].end == evs[1].start + 86400);  // all-day without an end: one day
   CHECK(evs[2].cancelled);
-  CHECK(evs[3].end == evs[3].start + 45 * 60);  // stage 7b: DURATION gives the end
+  CHECK(evs[3].end == evs[3].start + 45 * 60);  // DURATION gives the end
   CHECK(evs[4].end == evs[4].start);            // no end, not all-day: a moment
 }
 
@@ -198,8 +198,8 @@ void test_broken_input() {
   CHECK((int)evs.size() == 1 && !std::strcmp(evs[0].summary, "Nach langer Zeile"));
 }
 
-// Stage 7b: an alarm inside an entry (BEGIN:VALARM) has its own SUMMARY / DURATION; they are not
-// the entry's (the old reader showed the alarm text as the title).
+// An alarm inside an entry (BEGIN:VALARM) has its own SUMMARY / DURATION; they are not
+// the entry's (otherwise the alarm text would show as the title).
 void test_alarm_inside_event() {
   auto evs = parseAll(
       "BEGIN:VEVENT\nSUMMARY:Zahnarzt\nDTSTART:20261110T100000\nDTEND:20261110T110000\n"
@@ -210,7 +210,7 @@ void test_alarm_inside_event() {
   CHECK(evs[0].end == local(2026, 11, 10, 11));
 }
 
-// Review finding (build 80): a file without the final line break keeps its last entry; finish()
+// A file without the final line break keeps its last entry; finish()
 // can complete two lines at once (the one pending and the last one).
 void test_no_final_newline() {
   auto evs = parseAll("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Letzter\r\nDTSTART:20261110T100000\r\nEND:VEVENT\r\nEND:VCALENDAR");

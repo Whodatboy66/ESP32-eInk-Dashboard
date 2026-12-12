@@ -1,4 +1,4 @@
-// Host test for src/core/Screens.h (stage 8 part C): which of up to four screens is shown now (time
+// Host test for src/core/Screens.h: which of up to four screens is shown now (time
 // windows, a tap), and the dots in the status bar. Run: tests/host/run.sh
 #include <cstring>
 
@@ -20,12 +20,12 @@ void test_screen_choice_edges() {
   CHECK_EQ(scheduledScreen(3, W, 6 * 60), 1);   // 06:00 belongs to the window that starts
   CHECK_EQ(scheduledScreen(3, W, 12 * 60), 0);  // outside all windows: the first screen
   CHECK_EQ(scheduledScreen(3, W, -1), 0);       // no clock yet
-  // Build 90 (owner): a tapped screen stays until the next tap or until the schedule changes.
+  // A tapped screen stays until the next tap or until the schedule changes.
   CHECK_EQ(chooseScreen(3, W, 12 * 60, 2, 0), 2);   // tapped at noon (scheduled 0), still noon
   CHECK_EQ(chooseScreen(3, W, 21 * 60, 2, 0), 2);   // hours later, still the same schedule
   CHECK_EQ(chooseScreen(3, W, 22 * 60, 1, 0), 2);   // the night window starts: the tap is over
   CHECK_EQ(chooseScreen(3, W, 12 * 60, -1, 0), 0);  // no tap
-  // Fewer screens than the one tapped or scheduled (the owner deleted screen 3): a valid one.
+  // Fewer screens than the one tapped or scheduled (the user deleted screen 3): a valid one.
   CHECK_EQ(chooseScreen(2, W, 12 * 60, 3, 0), 0);
   CHECK_EQ(chooseScreen(2, W, 23 * 60, -1, 0), 0);  // screen 2's window no longer counts
   CHECK_EQ(chooseScreen(1, W, 7 * 60, -1, 0), 0);

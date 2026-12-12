@@ -1,5 +1,5 @@
 #pragma once
-// Power decisions of one wake (stage 6, docs/plans/STAGE6_POWER.md): the clock interval, night quiet
+// Power decisions of one wake: the clock interval, night quiet
 // hours, the automatic battery saver and the critical level, when to wake next, the note for the
 // status bar, and the battery life estimate shown in the setup app. Plain C++, tested on the PC
 // (tests/host/test_power_plan.cpp).
@@ -29,8 +29,8 @@ inline bool validClockInterval(int m) {
   return false;
 }
 
-// Build 93: the quiet hours show the sleep screen by default on a device being set up (new or after
-// a factory reset); one already set up keeps its choice (absent there: the old default, off).
+// The quiet hours show the sleep screen by default on a device being set up (new or after a factory
+// reset); one already set up keeps its choice (absent there: off).
 inline bool sleepScreenDefault(bool alreadySetUp) { return !alreadySetUp; }
 
 // Is this minute of the day inside the quiet window [from, to)? It may wrap past midnight;
@@ -143,17 +143,14 @@ inline void note(const Plan& p, int chosenInterval, int quietTo, char* out, size
   }
 }
 
-// ---- Battery life estimate (to be replaced by measured values, stage 6 measurements) ----
-// Calibrated to the only real number so far (diagnostics log of 2026-11-20, FireBeetle C6 + 7.5"
-// HAT, every minute, no quiet hours, 3000 mAh): about 3 % in 13 hours, i.e. about 20 days per charge.
-// The split between the parts is a guess until the current measurements of stage 6.
-// Stage 10: fitted to the device's own measurement (DEVICE_TESTS block 8, 2026-12-04: 0.8 % per day
-// ≈ 131 days with every minute, no quiet hours, 3000 mAh). One measurement can't split the use into its
-// parts: the first guesses (3.5 s at 70 mA per wake, 27 s of Wi-Fi an hour, 0.1 mA asleep) scaled
-// evenly to it give believable values, and the cell's own self-discharge is added on top.
+// ---- Battery life estimate ----
+// Fitted to a measurement on the device (0.8 % per day ≈ 131 days with every minute, no quiet hours,
+// 3000 mAh). One measurement can't split the use into its parts: rough estimates (3.5 s at 70 mA per
+// wake, 27 s of Wi-Fi an hour, 0.1 mA asleep) scaled evenly to it give believable values, and the
+// cell's own self-discharge is added on top.
 struct CostModel {
   double clockWakeMAs = 32.7;      // one clock wake + partial refresh: about 1 s at 35 mA
-  double wifiHourMAs = 458.0;      // the downloads of an hour: about 3.5 s at 130 mA (data store, stage 8)
+  double wifiHourMAs = 458.0;      // the downloads of an hour: about 3.5 s at 130 mA (data store)
   double sleepMA = 0.0131;         // deep sleep: board, display off, touch sensor
   double selfDischargePerMonth = 0.03;  // the LiPo's own loss of its capacity per month
   double usable = 0.85;            // usable share of the capacity

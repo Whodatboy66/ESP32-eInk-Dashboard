@@ -1,5 +1,5 @@
 #pragma once
-// iCalendar (RFC 5545) for the calendar links (stage 7b, own code): line unfolding, property
+// iCalendar (RFC 5545) for the calendar links: line unfolding, property
 // splitting, values, one event at a time, and the expansion of repeating events into occurrences.
 // Times are local in the time zone set in the environment (TZ: the dashboard's zone); TZID
 // parameters are read as that zone too. Plain C++, tested on the PC (tests/host/test_ics_parser.cpp).

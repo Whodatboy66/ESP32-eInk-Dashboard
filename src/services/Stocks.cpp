@@ -1,4 +1,4 @@
-// Stock quotes (Yahoo Finance chart API), stage 7b own code. "SYMBOL" or "SYMBOL:Label" entries
+// Stock quotes (Yahoo Finance chart API). "SYMBOL" or "SYMBOL:Label" entries
 // (ConfigValidation.h); the answers are read by ServiceParsers.h.
 #include "Fetchers.h"
 
@@ -7,7 +7,7 @@
 #include "../core/ConfigValidation.h"
 
 bool fetchStocksDirect(int* failed) {
-  StockItem fresh[MAX_STOCKS];  // the kept quotes stay unless at least one new one is read (stage 8)
+  StockItem fresh[MAX_STOCKS];  // the kept quotes stay unless at least one new one is read
   int freshCount = 0;
   int failures = 0;
   if (!stock_symbols[0]) return false;

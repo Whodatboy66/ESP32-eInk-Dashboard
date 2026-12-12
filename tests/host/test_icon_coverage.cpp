@@ -1,4 +1,4 @@
-// Host test (build 92): every icon and large-value character something draws is in its font. The
+// Host test: every icon and large-value character something draws is in its font. The
 // icon fonts hold only the glyphs in use (tools/fonts/fonts.txt); a missing one would leave a gap on
 // the screen without any error. Run: tests/host/run.sh
 #include "src/services/ServiceParsers.h"

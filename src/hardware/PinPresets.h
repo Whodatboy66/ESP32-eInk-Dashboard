@@ -1,5 +1,5 @@
 #pragma once
-// The boards' pin presets (stage 7b, own code): which GPIO drives the display, reads the battery
+// The boards' pin presets: which GPIO drives the display, reads the battery
 // and the button. The keys are stored on the devices (NVS "pin_preset") and used by the setup app:
 // they must not change. Plain C++, tested on the PC (tests/host/test_pin_presets.cpp).
 #include <cstdint>

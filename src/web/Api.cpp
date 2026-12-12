@@ -1,5 +1,5 @@
 // The setup app's JSON API (docs/SETUP_API.md): state, settings, layout, preview, checks, personal
-// data (stage 4), device actions. Served in setup mode (hotspot) and in edit mode on the home
+// data, device actions. Served in setup mode (hotspot) and in edit mode on the home
 // network (session from the code on the screen).
 #include "Api.h"
 #include "../core/RealTime.h"
@@ -14,6 +14,7 @@
 #include <WiFi.h>
 
 #include "../../app.h"
+#include "../core/CrashTrail.h"
 #include "../core/DataStore.h"
 #include "../services/CalendarLinks.h"
 #include "../core/AppState.h"
@@ -55,11 +56,38 @@ constexpr size_t MAX_BODY = 8 * 1024;
 WebServer* srv = nullptr;
 
 // ---------- answers ----------
+// An answer goes out in pieces of 1 KB, not as one String of its whole length: a large answer as a
+// String grows by reallocation and needs one large free block.
+class PieceWriter : public Print {
+ public:
+  explicit PieceWriter(WebServer* s) : s_(s) {}
+  size_t write(uint8_t c) override {
+    buf_[n_++] = c;
+    if (n_ == sizeof(buf_)) flush();
+    return 1;
+  }
+  size_t write(const uint8_t* p, size_t len) override {
+    for (size_t i = 0; i < len; i++) write(p[i]);
+    return len;
+  }
+  void flush() override {
+    if (n_) s_->sendContent(reinterpret_cast<const char*>(buf_), n_);
+    n_ = 0;
+  }
+
+ private:
+  WebServer* s_;
+  uint8_t buf_[1024];
+  size_t n_ = 0;
+};
+
 void sendJson(int code, const JsonDocument& doc) {
-  String out;
-  serializeJson(doc, out);
   srv->sendHeader("Cache-Control", "no-store");
-  srv->send(code, "application/json", out);
+  srv->setContentLength(measureJson(doc));
+  srv->send(code, "application/json", "");
+  PieceWriter out(srv);
+  serializeJson(doc, out);
+  out.flush();
 }
 
 void sendError(int code, const char* message) {
@@ -238,8 +266,8 @@ void handleState() {
   dev["variant"] = FW_VARIANT;
   dev["mode"] = setupKind == SetupKind::Home ? "home" : "ap";
   dev["firstRun"] = wifi_ssid[0] == '\0';
-  dev["gift"] = gift_pending;  // stage 9: the app's guide shows only the WLAN step
-  dev["repo"] = OTA_REPO;  // stage 9: the app's link to the guide
+  dev["gift"] = gift_pending;  // the app's guide shows only the WLAN step
+  dev["repo"] = OTA_REPO;  // the app's link to the guide
   {
     bool quiet;
     time_t qat;
@@ -247,7 +275,7 @@ void handleState() {
     if (quiet) dev["batteryAt"] = (long)qat;
     else dev["batteryAt"] = nullptr;
   }
-  dev["usb"] = usbPowered();  // a computer's USB (a charger isn't seen); stage 10: was always false
+  dev["usb"] = usbPowered();  // a computer's USB (a charger isn't seen)
   JsonObject wifi = dev["wifi"].to<JsonObject>();
   wifi["ssid"] = wifi_ssid;
   wifi["connected"] = setupOnline();
@@ -276,7 +304,7 @@ void handleState() {
   layouts::Result current = loadLayout();
   if (current.fellBack) dev["layoutFallback"] = tr(S::ApiLayoutFallback);
   else dev["layoutFallback"] = nullptr;
-  // Stage 7: the school holiday link used when school_url is empty (the app shows it as placeholder).
+  // The school holiday link used when school_url is empty (the app shows it as placeholder).
   char schoolDefault[160];
   if (school::feedUrl(schoolDefault, sizeof(schoolDefault), OTA_REPO, holiday_state, "")) dev["schoolDefault"] = schoolDefault;
   else dev["schoolDefault"] = nullptr;
@@ -291,15 +319,15 @@ void handleState() {
   JsonArray ics = s["ics"].to<JsonArray>();
   for (int i = 0; i < ICS_MAX_FEEDS; i++) secretLink(ics.add<JsonObject>(), ics_urls[i]);
   secretLink(s["bday_url"].to<JsonObject>(), bday_url);
-  secretLink(s["waste_url"].to<JsonObject>(), waste_url);  // stage 10: the town's pickup calendar
-  // Stage 7: holidays, school holidays (a public link, not a secret), month marks, calendar birthdays.
+  secretLink(s["waste_url"].to<JsonObject>(), waste_url);  // the town's pickup calendar
+  // Holidays, school holidays (a public link, not a secret), month marks, calendar birthdays.
   s["holiday_state"] = holiday_state;
   s["holidays_on"] = holidays_on;
   s["school_on"] = school_on;
   s["school_url"] = school_url;
   JsonArray icsMonth = s["ics_month"].to<JsonArray>();
   for (int i = 0; i < ICS_MAX_FEEDS; i++) icsMonth.add((ics_month_mask & (1 << i)) != 0);
-  // Stage 8: per link its name (not a secret: shown in the app and on the screen) and how often it is read.
+  // Per link its name (not a secret: shown in the app and on the screen) and how often it is read.
   JsonArray icsNames = s["ics_names"].to<JsonArray>();
   JsonArray icsEvery = s["ics_every"].to<JsonArray>();
   for (int i = 0; i < ICS_MAX_FEEDS; i++) {
@@ -314,12 +342,12 @@ void handleState() {
   secret(s, "mqtt_pass", mqtt_pass);
   s["mqtt_port"] = mqtt_port;
   s["printer_name"] = printer_name;
-  s["printer_merge"] = printer_merge;  // stage 8: who takes a switched-off printer's box ("" = automatic)
-  s["printer_idle"] = printer_idle;    // stage 8: idle with a MakerWorld id: 0 = MakerWorld, 1 = the printer
-  // Stage 8 part C: several screens and the night sleep screen.
+  s["printer_merge"] = printer_merge;  // who takes a switched-off printer's box ("" = automatic)
+  s["printer_idle"] = printer_idle;    // idle with a MakerWorld id: 0 = MakerWorld, 1 = the printer
+  // Several screens and the night sleep screen.
   s["screen_count"] = screen_count;
   s["sleep_on"] = sleep_on;
-  s["picture_on"] = picture_on;  // part D: the privacy screen shows the picture of the day
+  s["picture_on"] = picture_on;  // the privacy screen shows the picture of the day
   {
     JsonArray layouts = s["screen_layouts"].to<JsonArray>();
     for (int i = 0; i < 3; i++) layouts.add(!strcmp(screen_layout[i], "sleep") ? "privacy" : screen_layout[i]);
@@ -339,7 +367,7 @@ void handleState() {
   s["ota_beta"] = otaBeta;
   s["clock_24h"] = clock_24h;
   s["clock_interval"] = clock_interval;
-  // Stage 8: how often each data type loads (minutes; the clock interval caps it).
+  // How often each data type loads (minutes; the clock interval caps it).
   s["interval_weather"] = data_interval[0];
   s["interval_stocks"] = data_interval[1];
   s["interval_calendar"] = data_interval[2];
@@ -380,7 +408,7 @@ void handleState() {
     o["name"] = holidays::stateTable()[i].name;
   }
 
-  // The layout of screen 1, and (build 90) of screens 2-4 in the same form for the editor.
+  // The layout of screen 1, and of screens 2-4 in the same form for the editor.
   auto layoutState = [&](JsonObject lay, const char* tplKey, const char* boxStr) {
     lay["template"] = tplKey;
     layouts::BoxLayout boxes;
@@ -432,7 +460,7 @@ void handleState() {
              layouts::boxesFromResult(layouts::buildLayout(tt, layouts::ALL_WIDGETS)));
   }
 
-  // Power (stage 6): the note shown now and the battery life estimate for each clock choice.
+  // Power: the note shown now and the battery life estimate for each clock choice.
   JsonObject pw = doc["power"].to<JsonObject>();
   {
     // Setup / edit mode doesn't run the wake's power decision: the same decision for "now".
@@ -457,10 +485,10 @@ void handleState() {
     pw["stepMin"] = pp.stepMin;
   }
   double qh = power::quietHours(quiet_on, quiet_from, quiet_to);
-  // Stage 8 (C5): scaled by the use the device measured itself (BatteryRate.h), when there is one.
+  // Scaled by the use the device measured itself (BatteryRate.h), when there is one.
   const battrate::Rate measured = batteryMeasuredRate();
   const int measuredAt = measured.interval ? measured.interval : clock_interval;
-  // Stage 10: the model at the measured stretch's quiet hours (older history: today's setting).
+  // The model at the measured stretch's quiet hours (older history: today's setting).
   const double measuredQh = measured.quietMin >= 0 ? measured.quietMin / 60.0 : qh;
   const double factor = battrate::calibration(measured, power::estimateDays(measuredAt, measuredQh, battery_mah));
   if (measured.valid) {
@@ -563,7 +591,7 @@ void handleSettings() {
   plainText("weather_loc", loc, sizeof(loc), weather_location, S::LabelPlace);
   plainText("mqtt_sn", mqttSn, sizeof(mqttSn), mqtt_sn, S::LabelSerial);
   plainText("printer_name", pname, sizeof(pname), printer_name, S::LabelPrinterName);
-  // Stage 8 part C: screens (count 1-4, layouts, windows that don't overlap).
+  // Screens (count 1-4, layouts, windows that don't overlap).
   uint8_t scrCount = screen_count;
   char scrNames[4][CFG_SCREEN_NAME_MAX];
   for (int i = 0; i < 4; i++) copyStr(scrNames[i], sizeof(scrNames[i]), screen_names[i]);
@@ -619,7 +647,7 @@ void handleSettings() {
   }
   plainText("makerworld_uid", mw, sizeof(mw), makerworld_uid, S::LabelMakerWorld);
 
-  // Power (stage 6).
+  // Power.
   int clockInt = clock_interval, qFrom = quiet_from, qTo = quiet_to, batMah = battery_mah;
   if (!o["clock_interval"].isUnbound()) {
     clockInt = o["clock_interval"] | 0;
@@ -669,7 +697,7 @@ void handleSettings() {
   if (bop == SecretOp::Clear) bday[0] = '\0';
   else if (bop == SecretOp::Set && !validateIcsUrl(o["bday_url"].as<const char*>(), bday, sizeof(bday)))
     fail("bday_url", tr(S::ErrLink));
-  // Stage 10: the town's pickup calendar, a secret like the calendar links.
+  // The town's pickup calendar, a secret like the calendar links.
   char wasteLink[CFG_ICS_URL_MAX];
   copyStr(wasteLink, sizeof(wasteLink), waste_url);
   SecretOp wop = secretOp(o["waste_url"]);
@@ -677,7 +705,7 @@ void handleSettings() {
   else if (wop == SecretOp::Set && !validateIcsUrl(o["waste_url"].as<const char*>(), wasteLink, sizeof(wasteLink)))
     fail("waste_url", tr(S::ErrLink));
 
-  // Stage 7: holidays and school holidays.
+  // Holidays and school holidays.
   char hState[sizeof(holiday_state)], sUrl[CFG_ICS_URL_MAX];
   copyStr(hState, sizeof(hState), holiday_state);
   if (!o["holiday_state"].isUnbound()) {
@@ -835,7 +863,7 @@ void handleSettings() {
     if (op == SecretOp::Clear) f.target[0] = '\0';
     else if (op == SecretOp::Set && o[f.key].as<const char*>()[0]) copyStr(f.target, f.cap, o[f.key].as<const char*>());
   }
-  // Stage 9: a complete Wi-Fi (name and password) ends the gift mode.
+  // A complete Wi-Fi (name and password) ends the gift mode.
   gift_pending = gift::stillPending(gift_pending, wifi_ssid[0] != '\0' && wifi_pass[0] != '\0');
   clock_interval = (uint8_t)clockInt;
   for (int i = 0; i < 4; i++) data_interval[i] = intervals[i];
@@ -943,7 +971,7 @@ void handlePreview() {
   uint16_t mask = widget_show_mask;
   const bool privacy = !strcmp(in["template"] | "", "privacy");
   const bool privacyPicture = privacy && (in["picture"] | picture_on);
-  if (privacy) {  // build 90: the privacy screen of screens 2-4 (part D: with the picture's place)
+  if (privacy) {  // the privacy screen of screens 2-4 (with the picture's place when it is on)
     copyStr(tpl, sizeof(tpl), "custom");
     copyStr(boxes, sizeof(boxes), privacyPicture ? PRIVACY_PICTURE_BOXES : PRIVACY_BOXES);
   } else if (!parseLayoutRequest(in, tpl, sizeof(tpl), boxes, sizeof(boxes), mask)) {
@@ -1070,7 +1098,7 @@ void handleCheckCalendar() {
   JsonDocument in;
   if (!readJson(in)) return;
   char url[CFG_ICS_URL_MAX];
-  const bool wasteLink = in["waste"] | false;  // stage 10: the pickup calendar (typed or saved)
+  const bool wasteLink = in["waste"] | false;  // the pickup calendar (typed or saved)
   if (in["index"].is<int>()) {
     int i = in["index"];
     if (i < 0 || i >= ICS_MAX_FEEDS || !ics_urls[i][0]) {
@@ -1084,7 +1112,7 @@ void handleCheckCalendar() {
       return;
     }
     copyStr(url, sizeof(url), bday_url);
-  } else if (wasteLink && !in["url"].is<const char*>()) {  // stage 10: the saved pickup calendar
+  } else if (wasteLink && !in["url"].is<const char*>()) {  // the saved pickup calendar
     if (!waste_url[0]) {
       sendError(400, tr(S::ApiNoSavedLink));
       return;
@@ -1098,7 +1126,7 @@ void handleCheckCalendar() {
     sendOffline();
     return;
   }
-  // Stage 10: the waste link's abfall.io period moved to today, as the waste box reads it. Static: the
+  // The waste link's abfall.io period moved to today, as the waste box reads it. Static: the
   // check runs a TLS download on the web server's 8 KB stack (one request at a time).
   static char checked[CFG_ICS_URL_MAX];
   const personal::Date today = localToday();
@@ -1143,7 +1171,7 @@ void handlePlaces() {
   sendJson(200, out);
 }
 
-// ---------- personal data (stage 4) ----------
+// ---------- personal data ----------
 void sendFile(const char* path, const char* emptyJson) {
   constexpr size_t CAP = 16 * 1024;
   std::unique_ptr<char[]> buf(new (std::nothrow) char[CAP]);  // heap: little static RAM
@@ -1155,7 +1183,7 @@ void sendFile(const char* path, const char* emptyJson) {
 void handleGetTasks() {
   if (allow()) sendFile(USER_TASKS_FILE, "{\"tasks\":[]}");
 }
-void handleGetCountdowns() {  // stage 10
+void handleGetCountdowns() {
   if (allow()) sendFile(USER_COUNTDOWN_FILE, "{\"countdowns\":[]}");
 }
 void handlePutCountdowns() {
@@ -1284,7 +1312,7 @@ void handlePutBirthdays() {
   setupScheduleDashboard();
 }
 
-// ---------- diagnostics (build 72, docs/plans/STAGE5B_DIAGNOSTICS.md) ----------
+// ---------- diagnostics ----------
 constexpr size_t LOG_READ_MAX = 24 * 1024;
 
 void handleDiagnostics() {
@@ -1295,20 +1323,8 @@ void handleDiagnostics() {
   doc["version"] = FW_VERSION;
   doc["bootCount"] = bootCount;
 
-  // The last 200 log lines, oldest first.
-  std::unique_ptr<char[]> text(new (std::nothrow) char[LOG_READ_MAX]);
-  JsonArray log = doc["log"].to<JsonArray>();
-  if (text) {
-    size_t len = logReadAll(text.get(), LOG_READ_MAX);
-    std::unique_ptr<const char*[]> startsP(new (std::nothrow) const char*[200]);
-    const char** starts = startsP.get();
-    int n = starts ? lastLines(text.get(), len, starts, 200) : 0;
-    for (int i = 0; i < n; i++) {
-      const char* end = strchr(starts[i], '\n');
-      size_t l = end ? (size_t)(end - starts[i]) : strlen(starts[i]);
-      log.add(String(starts[i]).substring(0, l));
-    }
-  }
+  // The log is served separately by /api/log.txt (the app reads it next); copying it into this
+  // answer would make it large and slow.
 
   // Battery now and the hourly history ("unix,millivolts,usb").
   JsonObject bat = doc["battery"].to<JsonObject>();
@@ -1328,7 +1344,7 @@ void handleDiagnostics() {
   }
   bat["usb"] = usbPowered();
   bat["minMv"] = (int)(BATTERY_MIN_RUNNING_V * 1000);
-  {  // stage 8 (C5): the use measured from the hourly readings
+  {  // the use measured from the hourly readings
     const battrate::Rate r = batteryMeasuredRate();
     JsonObject m = bat["measured"].to<JsonObject>();
     m["valid"] = r.valid;
@@ -1377,7 +1393,7 @@ void handleDiagnostics() {
     o["lastOk"] = (long)st.lastOk;
     o["failures"] = st.failures;
     o["retryAt"] = st.failures ? (long)st.retryAt : 0;
-    // Stage 10: the data type's own interval, as the screen's "old" badge (Dashboard.cpp drawStaleMark).
+    // The data type's own interval, as the screen's "old" badge (Dashboard.cpp drawStaleMark).
     o["stale"] = isStale(st, now, (time_t)data_interval[(int)v.s] * 60);
   }
   JsonArray probs = doc["problems"].to<JsonArray>();
@@ -1444,7 +1460,7 @@ void handleUpdate() {
   setupScheduleRestart(1500);
 }
 
-// ---------- profiles (stage 9 part A) ----------
+// ---------- profiles ----------
 // The list for the app: built-in and own profiles, the active one, whether its look changed since.
 void sendProfiles(const profiles::OwnList& own, bool full = false) {
   JsonDocument doc;
@@ -1463,9 +1479,14 @@ void sendProfiles(const profiles::OwnList& own, bool full = false) {
     JsonObject o = mine.add<JsonObject>();
     o["id"] = profiles::ownId(i);
     o["name"] = own.p[i].name;
-    if (full) profiles::writeLook(o["look"].to<JsonObject>(), own.p[i].look);  // stage 10: the export
+    if (full) profiles::writeLook(o["look"].to<JsonObject>(), own.p[i].look);  // the export
   }
-  if (full) profiles::writeLook(doc["look"].to<JsonObject>(), currentLook());
+  // On the heap (not a 1 KB copy on the stack) and alive until the answer is out: the JSON may point into it.
+  std::unique_ptr<profiles::Look> now(full ? new (std::nothrow) profiles::Look() : nullptr);
+  if (now) {
+    currentLook(*now);
+    profiles::writeLook(doc["look"].to<JsonObject>(), *now);
+  }
   sendJson(200, doc);
 }
 
@@ -1485,70 +1506,65 @@ void handleGetProfiles() {
   sendProfiles(*own, srv->hasArg("full"));
 }
 
-// {"action": "apply" | "save" | "add" | "rename" | "delete", "id", "name"} (SETUP_API.md).
-void handlePostProfiles() {
-  if (!allow()) return;
-  JsonDocument in;
-  if (!readJson(in)) return;
-  const char* action = in["action"] | "";
-  const int id = in["id"] | 0;
-  const char* name = in["name"] | "";
-  std::unique_ptr<profiles::OwnList> ownPtr(new (std::nothrow) profiles::OwnList());
-  if (!ownPtr) return sendError(500, tr(S::ErrProfileFile));
-  profiles::OwnList& own = *ownPtr;
-  // A stored list that couldn't be read (memory, or a file of a newer build) is never overwritten.
-  const bool listOk = loadOwnProfiles(own);
+// The profile actions, each its own function: one function for all of them would reserve 6.3 KB of
+// stack for every call, which together with the file reading overflows the loop task's stack (the
+// watchdog resets the board). tools/dev/stack_frames.py checks the frame sizes.
+__attribute__((noinline)) void profileApply(const profiles::OwnList& own, int id) {
+  const int idx = profiles::ownIndex(id);
+  const profiles::Builtin* b = profiles::builtinById(id);
+  const profiles::Look* look = b ? &b->look : idx >= 0 && idx < own.count ? &own.p[idx].look : nullptr;
+  if (!look) return sendProfileError("id", S::ErrProfileUnknown);
+  crashtrail::step("profile apply %d: settings", id);
+  applyLook(*look);
+  profile_active = (uint8_t)id;
+  profile_sig = profiles::lookHash(*look);
+  configSave();
+  logPrintf("[Profiles] applied %d; heap %u free, %u largest block\n", id, (unsigned)ESP.getFreeHeap(),
+            (unsigned)ESP.getMaxAllocHeap());
+  setupScheduleDashboard();  // the screen shows the new look right away; the app stays connected
+  crashtrail::step("profile apply %d: answer", id);
+  sendProfiles(own);
+}
+
+// The own profiles and the look of an exported file; the list is replaced as a whole.
+__attribute__((noinline)) void profileImport(const JsonDocument& in, profiles::OwnList& fresh) {
+  profiles::clearList(fresh);
+  for (JsonObjectConst o : in["own"].as<JsonArrayConst>()) {
+    if (fresh.count >= profiles::MAX_OWN) break;
+    profiles::Own& p = fresh.p[fresh.count++];
+    profiles::copyText(p.name, sizeof(p.name), o["name"]);
+    profiles::readLook(o["look"], p.look);
+    if (!profiles::validName(p.name, screenFontHas) || !profiles::validLook(p.look))
+      return sendProfileError("own", S::ErrImportLook);
+  }
+  std::unique_ptr<profiles::Look> look(new (std::nothrow) profiles::Look());
+  if (!look) return sendError(503, tr(S::ApiNoMemory));
+  profiles::readLook(in["look"], *look);
+  if (!profiles::validLook(*look)) return sendProfileError("look", S::ErrImportLook);
+  if (!saveOwnProfiles(fresh)) return sendError(500, tr(S::ErrProfileFile));
+  applyLook(*look);
+  profile_active = 0;  // the imported look stands on its own
+  configSave();
+  setupScheduleDashboard();
+  sendProfiles(fresh);
+}
+
+// add / save / rename / delete: the list changes, is stored, and the active profile with it.
+__attribute__((noinline)) void profileEdit(const char* action, int id, const char* name, profiles::OwnList& own) {
   const int idx = profiles::ownIndex(id);
   const bool ownValid = idx >= 0 && idx < own.count;
-
-  if (!strcmp(action, "apply")) {
-    const profiles::Builtin* b = profiles::builtinById(id);
-    const profiles::Look* look = b ? &b->look : ownValid ? &own.p[idx].look : nullptr;
-    if (!look) return sendProfileError("id", S::ErrProfileUnknown);
-    applyLook(*look);
-    profile_active = (uint8_t)id;
-    profile_sig = profiles::lookHash(*look);
-    configSave();
-    setupScheduleDashboard();  // the screen shows the new look right away; the app stays connected
-    sendProfiles(own);
-    return;
-  }
-  if (!strcmp(action, "import")) {  // stage 10: the own profiles and the look of an exported file
-    profiles::OwnList& fresh = own;  // replaced as a whole (the old list is no longer needed)
-    fresh = profiles::OwnList();
-    for (JsonObjectConst o : in["own"].as<JsonArrayConst>()) {
-      if (fresh.count >= profiles::MAX_OWN) break;
-      profiles::Own& p = fresh.p[fresh.count++];
-      profiles::copyText(p.name, sizeof(p.name), o["name"]);
-      profiles::readLook(o["look"], p.look);
-      if (!profiles::validName(p.name, screenFontHas) || !profiles::validLook(p.look))
-        return sendProfileError("own", S::ErrImportLook);
-    }
-    std::unique_ptr<profiles::Look> look(new (std::nothrow) profiles::Look());
-    if (!look) return sendError(503, tr(S::ApiNoMemory));
-    profiles::readLook(in["look"], *look);
-    if (!profiles::validLook(*look)) return sendProfileError("look", S::ErrImportLook);
-    if (!saveOwnProfiles(fresh)) return sendError(500, tr(S::ErrProfileFile));
-    applyLook(*look);
-    profile_active = 0;  // the imported look stands on its own
-    configSave();
-    setupScheduleDashboard();
-    sendProfiles(fresh);
-    return;
-  }
-  if (!listOk) return sendError(500, tr(S::ErrProfileFile));
   if (!strcmp(action, "add")) {
     if (own.count >= profiles::MAX_OWN) return sendProfileError("profiles", S::ErrProfilesFull);
     if (!profiles::validName(name, screenFontHas)) return sendProfileError("name", S::ErrProfileName);
     profiles::Own& p = own.p[own.count++];
     snprintf(p.name, sizeof(p.name), "%s", name);
-    p.look = currentLook();
+    currentLook(p.look);
     profile_active = (uint8_t)profiles::ownId(own.count - 1);
     profile_sig = profiles::lookHash(p.look);
   } else if (!ownValid) {
     return sendProfileError("id", S::ErrProfileUnknown);
   } else if (!strcmp(action, "save")) {
-    own.p[idx].look = currentLook();
+    currentLook(own.p[idx].look);
     profile_active = (uint8_t)id;
     profile_sig = profiles::lookHash(own.p[idx].look);
   } else if (!strcmp(action, "rename")) {
@@ -1568,7 +1584,23 @@ void handlePostProfiles() {
   sendProfiles(own);
 }
 
-// Stage 9 part B, "Neu einrichten": forget the WLAN, keep everything else, show the gift screen.
+// {"action": "apply" | "save" | "add" | "rename" | "delete" | "import", "id", "name"} (SETUP_API.md).
+void handlePostProfiles() {
+  if (!allow()) return;
+  JsonDocument in;
+  if (!readJson(in)) return;
+  const char* action = in["action"] | "";
+  std::unique_ptr<profiles::OwnList> own(new (std::nothrow) profiles::OwnList());
+  if (!own) return sendError(500, tr(S::ErrProfileFile));
+  // A stored list that couldn't be read (memory, or a file of a newer build) is never overwritten.
+  const bool listOk = loadOwnProfiles(*own);
+  if (!strcmp(action, "apply")) return profileApply(*own, in["id"] | 0);
+  if (!strcmp(action, "import")) return profileImport(in, *own);
+  if (!listOk) return sendError(500, tr(S::ErrProfileFile));
+  profileEdit(action, in["id"] | 0, in["name"] | "", *own);
+}
+
+// "Neu einrichten": forget the WLAN, keep everything else, show the gift screen.
 void handleRegift() {
   if (!allow()) return;
   JsonDocument in;
@@ -1593,7 +1625,7 @@ void handleRegift() {
   setupScheduleGift(1500);  // time for the answer to arrive
 }
 
-// Stage 9 part C: a QR code as SVG for the quick-start card: ?kind=hotspot (the setup hotspot's Wi-Fi)
+// A QR code as SVG for the quick-start card: ?kind=hotspot (the setup hotspot's Wi-Fi)
 // or ?kind=guide (the guide in the repository, in the screen language).
 void handleQrSvg() {
   if (!allow()) return;

@@ -1,5 +1,5 @@
 #pragma once
-// A Bambu printer in the local network (MQTT over TLS), stage 7b own code: a short connection per
+// A Bambu printer in the local network (MQTT over TLS): a short connection per
 // wake (connect, ask for the full status, read it, disconnect). The report is read by PrinterReport.h.
 #include "../../app.h"
 #include "../widgets/Widgets.h"
@@ -10,7 +10,7 @@ extern bool isPrinting;               // RTC memory: printing (also preparing, p
 extern bool previousIsPrinting;       // RTC memory: the state before this wake's report
 extern bool printViewOnScreen;        // RTC memory: the printer view (not MakerWorld) is drawn
 extern bool bambuAuthRejected;        // the last connection was refused: wrong LAN access code
-// RTC memory (stage 8): the printer didn't answer twice in a row (usually: switched off at its switch).
+// RTC memory: the printer didn't answer twice in a row (usually: switched off at its switch).
 // No warning then; its box goes to a neighbour (Registry.cpp) until it answers again.
 extern bool printerOff;
 

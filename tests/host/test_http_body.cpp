@@ -1,6 +1,6 @@
 // needs: miniz
 // Host test for src/services/HttpBody.h: a calendar download's body with "Transfer-Encoding: chunked"
-// and "Content-Encoding: gzip", as Google sends it (build 83: a 1,098-entry work calendar took 15 s
+// and "Content-Encoding: gzip", as Google sends it (a 1,098-entry calendar takes 15 s
 // uncompressed; Google packs iCal about 10 x). Run: tests/host/run.sh
 #include <cstring>
 #include <string>
@@ -143,7 +143,7 @@ void test_gunzip_damaged() {
   }
   {  // the chip's ROM decompressor (an older miniz) keeps up to 4 bytes after the data in its bit
      // buffer, so the 8-byte trailer can arrive incomplete: the data is whole when the decompressor
-     // says so (device test of build 83: every calendar failed at its very end)
+     // says so (otherwise every calendar fails at its very end)
     for (size_t cut : {1, 4, 8}) {
       Bytes shortTrailer(gz.begin(), gz.end() - cut);
       httpbody::Gunzip g;
@@ -204,8 +204,8 @@ void test_chunked_gzip() {
 }
 
 // The whole path a download takes on the device (Calendar.cpp): chunks off if chunked, then unpacked
-// if packed, each byte exactly once (build 84 fed chunked data to the unpacker twice, once still
-// framed: every packed calendar failed after a few KB, device test 2026-11-25).
+// if packed, each byte exactly once (chunked data fed to the unpacker twice, once still framed,
+// makes every packed calendar fail after a few KB).
 void test_body_decoder() {
   const std::string text = sampleCalendar(300);
   const Bytes packed = gzip(text);

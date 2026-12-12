@@ -1,6 +1,6 @@
 // Host test for src/core/FeedSchedule.h: when a calendar feed (birthday link, school holidays) is
-// read, and that a failing link waits for its retry instead of turning Wi-Fi on every wake (review
-// finding 1 of build 79). Run: tests/host/run.sh
+// read, and that a failing link waits for its retry instead of turning Wi-Fi on every wake.
+// Run: tests/host/run.sh
 #include "src/core/FeedSchedule.h"
 #include "tests/host/check.h"
 
@@ -38,7 +38,7 @@ void test_interval() {
   CHECK(!feedDue(s, LINK, 0, 7, T));               // no date yet: never
 }
 
-// Review finding 4: the kept data belongs to the link it came from.
+// The kept data belongs to the link it came from.
 void test_keep_data() {
   FeedState s;
   CHECK(!keepFeedData(s, true, LINK));  // nothing applied yet

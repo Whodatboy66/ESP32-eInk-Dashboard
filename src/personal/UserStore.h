@@ -1,5 +1,5 @@
 #pragma once
-// Personal data on the "userdata" partition (LittleFS, docs/plans/STAGE4_PERSONAL_WIDGETS.md):
+// Personal data on the "userdata" partition (LittleFS):
 // tasks, the note, birthdays (hand-entered and from the birthday calendar link). OTA writes only the
 // app slots, so the data survives updates. Loaded once per wake, on first use.
 #include "Birthdays.h"
@@ -12,7 +12,7 @@ const personal::TaskList& userTasks();
 const char* userNote();
 const personal::BirthdayList& userBirthdays();      // hand-entered
 const personal::BirthdayList& userFeedBirthdays();  // from the birthday calendar link
-const personal::BirthdayList& userCalBirthdays();   // yearly all-day entries of the calendar links (stage 7)
+const personal::BirthdayList& userCalBirthdays();   // yearly all-day entries of the calendar links
 
 // Saving (the API, the birthday feed): validated data, written atomically. False if the flash
 // can't be written.
@@ -23,7 +23,7 @@ bool saveUserFeedBirthdays(const personal::BirthdayList& list);
 // Written only if different from what is stored (the calendar is read every 30-60 minutes).
 bool saveUserCalBirthdays(const personal::BirthdayList& list);
 bool clearUserCalBirthdays();  // empty (setting off); no write if it is already empty
-// Stage 10: the countdown box's entries (up to 3).
+// The countdown box's entries (up to 3).
 const personal::CountdownList& userCountdowns();
 bool saveUserCountdowns(const personal::CountdownList& list);
 
@@ -54,4 +54,4 @@ bool screenFontHas(uint32_t codepoint);
 #define USER_BDAY_FILE "/birthdays.json"
 #define USER_BDAY_FEED_FILE "/bday_feed.json"
 #define USER_BDAY_CAL_FILE "/bday_cal.json"
-#define USER_COUNTDOWN_FILE "/countdowns.json"  // stage 10
+#define USER_COUNTDOWN_FILE "/countdowns.json"

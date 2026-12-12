@@ -1,5 +1,5 @@
 #pragma once
-// The built-in layout templates (docs/plans/STAGE3_WIDGETS_LAYOUT.md, decision 6).
+// The built-in layout templates.
 //
 //   Planner (family)        Minimal (desk clock)       Technical
 //   +---------+---------+   +-------------------+      +---------+---------+
@@ -10,7 +10,7 @@
 //   |         |         |   | Weather | Agenda  |      | Weather | Agenda  |
 //   +---------+---------+   +---------+---------+      +---------+---------+
 //
-//   Personal (stage 4)
+//   Personal
 //   +---------+---------+
 //   | Clock   | Note    |
 //   +---------+---------+

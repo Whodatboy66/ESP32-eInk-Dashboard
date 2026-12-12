@@ -22,7 +22,7 @@ enum class Availability : uint8_t {
   IncompatibleSettings // newer, but it can't read this device's settings (config schema too new)
 };
 
-// Test builds of the "OTA test release" workflow (docs/OTA_TESTS.md) are numbered from 90001 on, so
+// Test builds of the "OTA test release" workflow are numbered from 90001 on, so
 // they count as newer than any release. A device left on one (a test build that got confirmed)
 // must still get back to the regular releases: for it, every regular release counts as newer.
 constexpr uint32_t FIRST_TEST_BUILD = 90000;
@@ -48,7 +48,7 @@ inline int dayKey(int year, int yday) { return year * 1000 + yday; }
 
 // The night-time check runs once per day, during nightHour (local time).
 // Once per day, from nightHour until noon: normally at the first wake after 03:00; with night quiet
-// hours over 03:00 (stage 6) at the first wake after them, and after a failed Wi-Fi at 03:00 at the
+// hours over 03:00 at the first wake after them, and after a failed Wi-Fi at 03:00 at the
 // next Wi-Fi wake instead of a day later.
 inline bool nightCheckDue(int hour, int todayKey, int lastCheckKey, int nightHour) {
   return hour >= nightHour && hour < 12 && todayKey != lastCheckKey;
@@ -63,8 +63,8 @@ enum class NightAction : uint8_t {
 
 // The build that was installed but rolled back (failed to start or to reach Wi-Fi) is not
 // auto-installed again: that would repeat every night, and every few minutes within the night
-// hour. Only that exact build: the next one is the fix (and test builds far above the real ones,
-// docs/OTA_TESTS.md, must not block them). 0 = no failed build.
+// hour. Only that exact build: the next one is the fix (and test builds far above the real ones
+// must not block them). 0 = no failed build.
 inline bool failedBefore(uint32_t remoteBuild, uint32_t failedBuild) {
   return failedBuild != 0 && remoteBuild == failedBuild;
 }
@@ -134,7 +134,7 @@ inline void toHex(const uint8_t* data, size_t len, char* out, size_t cap) {
   if (cap) out[o] = '\0';
 }
 
-// Makes a release-notes line displayable with the e-paper font: since build 70 the font has
+// Makes a release-notes line displayable with the e-paper font: the font has
 // ! " & ' ( ) ; @ [ ] and umlauts; characters it still lacks ({ } ` $ < > \ ^ |) are dropped or
 // replaced, turns line breaks and tabs into spaces, collapses spaces and
 // trims, and cuts to cap-1 bytes without splitting a UTF-8 character.

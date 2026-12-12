@@ -1,5 +1,5 @@
 #pragma once
-// Custom layouts (stage 5, docs/plans/STAGE5_SETUP_APP.md decisions 6 and 7): boxes on the 4 x 3
+// Custom layouts: boxes on the 4 x 3
 // grid, made with the setup app's editor. Stored as a short string (NVS key "lay_box"):
 //
 //   v1;sb1;0,0,4,1,agenda;0,1,2,2,clock;2,1,2,2,-

@@ -1,4 +1,4 @@
-// Host test for src/widgets/FlightText.h (stage 7b): flights in calendar titles and the live status
+// Host test for src/widgets/FlightText.h: flights in calendar titles and the live status
 // line under a flight. Run: tests/host/run.sh
 #include <cstdlib>
 #include <cstring>

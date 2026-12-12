@@ -1,5 +1,5 @@
 #pragma once
-// Calendar days without time zones (stage 7b): one place for the day-number arithmetic the
+// Calendar days without time zones: one place for the day-number arithmetic the
 // holidays, the calendar parser, the services and the personal widgets share. Proleptic Gregorian,
 // day 0 = 1970-01-01 (H. Hinnant's days_from_civil / civil_from_days).
 

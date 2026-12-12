@@ -1,5 +1,5 @@
 #pragma once
-// Clock layout (stage 7, docs/plans/STAGE7_NEW_LOOK.md task 2): which digit size, AM/PM and the
+// Clock layout: which digit size, AM/PM and the
 // date fit a clock box. Plain C++, the widths come from a callback, so it is tested on the PC
 // with the real fonts (tests/host/test_clock_layout.cpp). Positions are relative to the box.
 

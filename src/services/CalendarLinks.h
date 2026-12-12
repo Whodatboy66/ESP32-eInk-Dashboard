@@ -1,5 +1,5 @@
 #pragma once
-// Calendar links (stage 8, docs/plans/STAGE8_DATA_AND_SCREENS.md task A4): each link has its own
+// Calendar links: each link has its own
 // interval, and a link that isn't read in a refresh keeps its agenda entries, its marks in the month
 // and its flight (a large work calendar needn't be read every time). Plain C++, tested on the PC
 // (tests/host/test_calendar_links.cpp); Calendar.cpp reads the links, App.cpp decides which.

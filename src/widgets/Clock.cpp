@@ -18,7 +18,7 @@ void useDeviceTimezone() {
   tzset();
 }
 
-// The clock (stage 7, rebuilt in 7b), in the device's time zone.
+// The clock, in the device's time zone.
 void updateClock(LayoutItem* infoClock) {
   if (!infoClock) return;
   useDeviceTimezone();
@@ -40,7 +40,7 @@ void updateClock(LayoutItem* infoClock) {
 
   canvas().fillRect(infoClock->PosX, infoClock->PosY, infoClock->Width, infoClock->Height, GxEPD_WHITE);
 
-  // Stage 7: filled Montserrat digits, AM/PM next to them, the date below (clockui::layoutClock).
+  // Filled Montserrat digits, AM/PM next to them, the date below (clockui::layoutClock).
   char date[48];
   i18n::formatDayHeader(timeinfo, ui_lang, date, sizeof(date));  // "Freitag, 20. November"
   if (getSparseStringWidth(&Heading_22, date) > infoClock->Width - 2 * clockui::PAD)

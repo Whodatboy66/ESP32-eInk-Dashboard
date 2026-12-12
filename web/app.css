@@ -1,5 +1,4 @@
-/* Setup app, "Paper" look (docs/plans/STAGE5_SETUP_APP.md, decision 4). System fonts only: the
-   phone has no internet in setup mode. */
+/* Setup app, "Paper" look. System fonts only: the phone has no internet in setup mode. */
 .t-paper {
   --bg: #f4f5f3; --s: #fff; --ink: #000; --mut: #4d5257; --sep: #d4d6d3; --hi: #e7e9e5;
   --r: 8px; --rs: 6px; --bw: 2px;

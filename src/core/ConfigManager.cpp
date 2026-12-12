@@ -31,7 +31,7 @@ char printer_merge[CFG_PRINTER_MERGE_MAX];
 uint8_t screen_count = 1;
 char screen_layout[3][CFG_LAYOUT_BOXES_MAX];
 char screen_windows[CFG_SCREEN_WINDOWS_MAX];
-bool sleep_on = true;  // build 93: on by default (power::sleepScreenDefault)
+bool sleep_on = true;  // on by default (power::sleepScreenDefault)
 char screen_names[4][CFG_SCREEN_NAME_MAX];
 bool picture_on = true;
 uint8_t profile_active = 0;
@@ -51,7 +51,7 @@ uint8_t ics_every[ICS_MAX_FEEDS] = {0, 0, 0};
 char makerworld_uid[CFG_MW_UID_MAX];
 char pkge_api_key[CFG_PKGE_KEY_MAX];
 char aerodatabox_key[CFG_ADB_KEY_MAX];
-// Holidays, month marks, calendar birthdays (stage 7)
+// Holidays, month marks, calendar birthdays
 char holiday_state[4] = "";
 bool holidays_on = false, school_on = false;
 char school_url[CFG_ICS_URL_MAX] = "";
@@ -59,7 +59,7 @@ uint8_t ics_month_mask = 0;
 uint16_t data_interval[4] = {datastore::DEFAULT_INTERVALS[0], datastore::DEFAULT_INTERVALS[1],
                              datastore::DEFAULT_INTERVALS[2], datastore::DEFAULT_INTERVALS[3]};
 static_assert(SERVICE_COUNT == 4, "data_interval: one per Service");
-// Their NVS keys, in the same order (stage 8).
+// Their NVS keys, in the same order.
 static const char* const INTERVAL_KEYS[4] = {"int_wx", "int_stk", "int_cal", "int_trk"};
 bool cal_birthdays = true;
 uint8_t user_content = 0;
@@ -98,25 +98,25 @@ const TextSetting TEXT_SETTINGS[] = {
     {"ics_url2", ics_urls[1], sizeof(ics_urls[1])},
     {"ics_url3", ics_urls[2], sizeof(ics_urls[2])},
     {"bday_url", bday_url, sizeof(bday_url)},
-    {"waste_url", waste_url, sizeof(waste_url)},  // stage 10
+    {"waste_url", waste_url, sizeof(waste_url)},
     {"makerworld_uid", makerworld_uid, sizeof(makerworld_uid)},
     {"pkge_key", pkge_api_key, sizeof(pkge_api_key)},
     {"adb_key", aerodatabox_key, sizeof(aerodatabox_key)},
     {"hol_state", holiday_state, sizeof(holiday_state)},
     {"school_url", school_url, sizeof(school_url)},
-    {"ics_name0", ics_names[0], sizeof(ics_names[0])},  // stage 8
+    {"ics_name0", ics_names[0], sizeof(ics_names[0])},
     {"ics_name1", ics_names[1], sizeof(ics_names[1])},
     {"ics_name2", ics_names[2], sizeof(ics_names[2])},
-    {"prn_merge", printer_merge, sizeof(printer_merge)},  // stage 8 (B5)
-    {"scr1", screen_layout[0], sizeof(screen_layout[0])},  // stage 8 part C: screens 2-4
+    {"prn_merge", printer_merge, sizeof(printer_merge)},
+    {"scr1", screen_layout[0], sizeof(screen_layout[0])},  // screens 2-4
     {"scr2", screen_layout[1], sizeof(screen_layout[1])},
     {"scr3", screen_layout[2], sizeof(screen_layout[2])},
     {"scr_win", screen_windows, sizeof(screen_windows)},
-    {"scr_nm0", screen_names[0], sizeof(screen_names[0])},  // build 90
+    {"scr_nm0", screen_names[0], sizeof(screen_names[0])},
     {"scr_nm1", screen_names[1], sizeof(screen_names[1])},
     {"scr_nm2", screen_names[2], sizeof(screen_names[2])},
     {"scr_nm3", screen_names[3], sizeof(screen_names[3])},
-    {"gift_msg", gift_msg, sizeof(gift_msg)},  // stage 9
+    {"gift_msg", gift_msg, sizeof(gift_msg)},
 };
 static_assert(ICS_MAX_FEEDS == 3, "one TEXT_SETTINGS entry per calendar link");
 
@@ -142,7 +142,7 @@ void configLoad() {
   if (screen_count < 1 || screen_count > screens::MAX_SCREENS) screen_count = 1;
   sleep_on = preferences.getBool("sleep_on", power::sleepScreenDefault(wifi_ssid[0] != '\0'));
   picture_on = preferences.getBool("pic_on", true);
-  profile_active = preferences.getUChar("prof", 0);  // stage 9
+  profile_active = preferences.getUChar("prof", 0);
   profile_sig = preferences.getUInt("prof_sig", 0);
   gift_pending = preferences.getBool("gift", false);
   const uint8_t every = preferences.getUChar("ics_every", 0);  // 2 bits per link
@@ -150,7 +150,7 @@ void configLoad() {
     ics_every[i] = (every >> (2 * i)) & 3;
     if (ics_every[i] > icslinks::EVERY_MORNING) ics_every[i] = icslinks::EVERY_CALENDAR;
   }
-  // Stage 8: each data type's interval (absent on older devices: the defaults).
+  // Each data type's interval (absent on older devices: the defaults).
   for (int i = 0; i < 4; i++)
     data_interval[i] = (uint16_t)datastore::intervalOr(
         preferences.getUShort(INTERVAL_KEYS[i], datastore::DEFAULT_INTERVALS[i]), datastore::DEFAULT_INTERVALS[i]);
@@ -187,7 +187,7 @@ void configLoad() {
   quiet_from = preferences.getUShort("quiet_from", power::DEFAULT_QUIET_FROM) % 1440;
   quiet_to = preferences.getUShort("quiet_to", power::DEFAULT_QUIET_TO) % 1440;
   battery_mah = preferences.getUShort("bat_mah", power::DEFAULT_BATTERY_MAH);
-  // German unless "en" was chosen: also for devices from before build 78 (no key).
+  // German unless "en" was chosen (also when the key is missing).
   char lang[4] = "";
   if (preferences.isKey("lang")) preferences.getString("lang", lang, sizeof(lang));
   ui_lang = i18n::parseLang(lang);

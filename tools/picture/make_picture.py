@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The picture of the day (stage 8 part D): a public-domain print or drawing from the Art Institute of
+"""The picture of the day: a public-domain print or drawing from the Art Institute of
 Chicago (open access, CC0), or one of the own pictures in pictures/own/, made into what the e-paper shows.
 
   python3 tools/picture/make_picture.py OUT_DIR [YYYY-MM-DD]

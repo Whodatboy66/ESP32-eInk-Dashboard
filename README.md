@@ -7,10 +7,10 @@ weather, stocks, parcels, Bambu Lab printer, MakerWorld statistics, and your own
 birthdays. Everything is set up in a setup app served by the device itself (phone or computer, no
 internet needed); the device talks to each service directly, with no cloud in between.
 
-A dashboard for family devices, with secure over-the-air updates and phone setup. It started in
-November 2026 as a fork of [VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard);
-since build 80 its code is its own (rebuilt with the same behaviour, stage 7b). Progress:
-[implementation plan](docs/IMPLEMENTATION_PLAN.md), [changelog](CHANGELOG.md).
+Made to be given away: a family member only needs the phone setup, and the device keeps itself up to
+date with signed over-the-air updates. The project started as a fork of
+[VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard) and has since been
+rewritten.
 
 ![Personal layout](docs/images/layouts/personal.png)
 
@@ -45,7 +45,6 @@ again. Without a button: tap **RST**, then hold **BOOT** for 1 s (always setup m
 **Updates** come over the air from this repository's releases: at night by themselves, after a double tap
 on the touch button, or with **Check for updates now** in the setup app (Device tab)
 ([user guide](docs/USER_GUIDE.md#firmware-updates)).
-The first firmware with updates (build 64) has to be flashed once over USB; settings are kept.
 
 ## Documentation
 
@@ -53,12 +52,8 @@ The first firmware with updates (build 64) has to be flashed once over USB; sett
 |---|---|
 | [Anleitung](docs/ANLEITUNG.md) / [Guide](docs/GUIDE.md) | For the family: the button, the app, what to do when … (German / English) |
 | [User guide](docs/USER_GUIDE.md) | Widgets, the setup app, layouts, battery and power, wake button, updates, building, troubleshooting |
-| [Project info](docs/PROJECT_INFO.md) | Our hardware and wiring, build/flash workflow, host and web tests |
-| [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Assessment, stages: what gets implemented |
-| [Device tests](docs/DEVICE_TESTS.md) | Per stage: the checks on the real device that confirm it, and the results log |
-| [Stage plans](docs/plans/) | Detailed plan and result of each stage |
+| [Developer notes](docs/PROJECT_INFO.md) | Hardware and wiring, building and flashing, tests, continuous integration |
 | [OTA updates](docs/OTA_UPDATES.md) | Self-updating firmware: how it works, signing, publishing a release |
-| [OTA tests](docs/OTA_TESTS.md) | Broken-update tests on the beta channel |
 | [Setup app API](docs/SETUP_API.md) | JSON interface between the setup app and the firmware |
 | [Adding a widget](docs/ADD_A_WIDGET.md) | Steps for a new widget |
 | [Fonts](src/ui/fonts/README.md) | Font building (`tools/fonts/make_font.py`, `tools/fonts/fonts.txt`) |
@@ -84,7 +79,7 @@ The first firmware with updates (build 64) has to be flashed once over USB; sett
 | `tools/render/` | Renders the dashboard on the PC into PNG images (`render.sh`: every case, `--docs` the pictures in the docs) |
 | `tools/feeds/`, `tools/picture/` | The data feeds (school holidays, weekly) and the picture of the day (daily), run by GitHub Actions |
 | `tools/` | Display bring-up test (`epd_test/`), font converter, VS Code IntelliSense setup, release manifest and signing key (`ota/`), local build of all profiles (`dev/build_all.sh`) |
-| `docs/` | Documentation and the pictures it shows; `docs/plans/` the stage plans |
+| `docs/` | Documentation and the pictures it shows |
 | `.github/workflows/` | CI: tests, builds every profile on each push, size check, manual releases, OTA test releases; the data feeds and the picture of the day |
 
 ## Credits and licenses
@@ -92,8 +87,8 @@ The first firmware with updates (build 64) has to be flashed once over USB; sett
 This project: [MIT License](LICENSE) (c) 2026 Whodatboy66. The third-party parts below keep their own licences.
 
 - Thanks to [VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard) by VoIPshare,
-  where this project started (the services it shows and the first layout). Since build 80 its code is
-  rebuilt; about 2 % of the lines still read the same because they are facts (API addresses, field
+  where this project started (the services it shows and the first layout). The code has since been
+  rewritten; about 2 % of the lines still read the same because they are facts (API addresses, field
   names, settings keys, pin numbers) or single calls that can only be written one way
   (`tools/dev/origin_report.py` measures it).
 - Material Design Icons: [pictogrammers.com](https://pictogrammers.com/library/mdi/), Pictogrammers Free

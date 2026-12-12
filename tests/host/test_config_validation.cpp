@@ -47,7 +47,7 @@ static void test_stock_symbols() {
   // Characters a symbol can't have are refused.
   CHECK_STR(stocks("AAPL;NVDA"), "<invalid>");
   CHECK_STR(stocks("AAPL,<script>"), "<invalid>");
-  // Own labels (build 78): "SYMBOL:Label", spaces inside the label, at most 12 characters.
+  // Own labels: "SYMBOL:Label", spaces inside the label, at most 12 characters.
   CHECK_STR(stocks("EUNL.DE:MSCI World, QYLE.DE : Nasdaq CC ,PPFB.DE:Gold"),
             "EUNL.DE:MSCI World,QYLE.DE:Nasdaq CC,PPFB.DE:Gold");
   CHECK_STR(stocks("AAPL MSFT,SAP.DE:SAP"), "AAPL,MSFT,SAP.DE:SAP");
@@ -93,13 +93,13 @@ static void test_printer_address() {
 }
 
 static void test_schema_migration_steps() {
-  // Devices without the key are schema 0 (= build 66 layout); 0 -> 1 only stores the key.
+  // Devices without the key are schema 0 (the first settings layout); 0 -> 1 only stores the key.
   CHECK(configNeedsMigration(0, 1));
   CHECK(!configNeedsMigration(1, 1));
   CHECK(!configNeedsMigration(2, 1));  // newer settings than this firmware: left alone
 }
 
-// Stage 7: the Bundesland for holidays and school holidays (setting holiday_state).
+// The Bundesland for holidays and school holidays (setting holiday_state).
 static void test_state_codes() {
   const char* codes[] = {"BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH"};
   for (const char* c : codes) CHECK(validStateCode(c));

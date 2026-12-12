@@ -17,8 +17,7 @@ void put(char (&dst)[N], const char* src) {
 }
 }  // namespace
 
-profiles::Look currentLook() {
-  profiles::Look l;
+void currentLook(profiles::Look& l) {
   put(l.tpl, layout_template);
   put(l.boxes, layout_boxes);
   l.show = widget_show_mask;
@@ -28,7 +27,6 @@ profiles::Look currentLook() {
   for (int i = 0; i < 4; i++) put(l.names[i], screen_names[i]);
   l.sleep = sleep_on;
   l.pic = picture_on;
-  return l;
 }
 
 void applyLook(const profiles::Look& l) {
@@ -46,13 +44,13 @@ void applyLook(const profiles::Look& l) {
 bool loadOwnProfiles(profiles::OwnList& out) {
   std::unique_ptr<char[]> buf(new (std::nothrow) char[profiles::FILE_MAX]);
   if (!buf) {
-    out = profiles::OwnList();
+    profiles::clearList(out);
     return false;
   }
   const size_t n = readUserFile(PROFILES_FILE, buf.get(), profiles::FILE_MAX);
   buf[n < profiles::FILE_MAX ? n : profiles::FILE_MAX - 1] = '\0';
   if (!n) {
-    out = profiles::OwnList();
+    profiles::clearList(out);
     return !userFileExists(PROFILES_FILE);  // none yet; a file that couldn't be read is an error
   }
   return profiles::readOwn(buf.get(), out);  // a broken or newer file: false (never overwritten)
@@ -65,4 +63,10 @@ bool saveOwnProfiles(const profiles::OwnList& list) {
   return n && writeUserFile(PROFILES_FILE, buf.get(), n);
 }
 
-bool profileChanged() { return profile_active != 0 && profiles::lookHash(currentLook()) != profile_sig; }
+bool profileChanged() {
+  if (!profile_active) return false;
+  std::unique_ptr<profiles::Look> now(new (std::nothrow) profiles::Look());
+  if (!now) return false;
+  currentLook(*now);
+  return profiles::lookHash(*now) != profile_sig;
+}

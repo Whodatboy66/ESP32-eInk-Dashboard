@@ -38,13 +38,13 @@ uint16_t enabledWidgets();
 // Builds the layout table (layout[], Widgets.h) for the configured template and widgets.
 layouts::Result loadLayout();
 // The last loaded layout's signature before a printer merge (a merge is no layout change: no
-// downloads), and whether the printer's box went to a neighbour (stage 8, B5).
+// downloads), and whether the printer's box went to a neighbour.
 extern uint32_t layoutBaseSignature;
-// Stage 8 part C: the layout of screen `index` (0 = the configured one); "privacy" is PRIVACY_BOXES.
+// The layout of screen `index` (0 = the configured one); "privacy" is PRIVACY_BOXES.
 layouts::Result loadScreen(int index);
 extern const char* const PRIVACY_BOXES;
 extern const char* const PRIVACY_PICTURE_BOXES;
-extern bool screenPicture;  // part D: the shown screen is the privacy screen with the picture of the day
+extern bool screenPicture;  // the shown screen is the privacy screen with the picture of the day
 extern bool layoutMerged;
 // The same for a layout that isn't saved (the setup app's exact preview): template key, box string
 // (for "custom") and the widgets switched on (templates).

@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 SLOT=1966080
-RTC_MAX=6000  # classic ESP32: 7,656 B of RTC slow memory (the store of stage 8 lives there)
+RTC_MAX=6000  # classic ESP32: 7,656 B of RTC slow memory (src/core/DataStore.h keeps its data there)
 declare -A PRESET=(
   [esp32]=DEFAULT_PIN_PRESET_ESP32
   [esp32_waveshare]=DEFAULT_PIN_PRESET_ESP32_WAVESHARE
@@ -34,6 +34,12 @@ for p in "${PROFILES[@]}"; do
   printf "%-20s %4s %10s %6.1f%% %8s %6s %s\n" "$p" "$rc" "$app" "$(awk -v a="$app" -v b="$SLOT" 'BEGIN{print 100*a/b}')" "${ram:-?}" "${rtc:-?}" "$warn"
   if [[ $p != esp32c6* && ${rtc:-0} -gt $RTC_MAX ]]; then
     echo "!! $p: RTC memory $rtc B > $RTC_MAX B"
+    rc=1
+  fi
+  # No single stack frame above 4 KB (the loop task runs the web server; a large frame overflows its
+  # stack and the watchdog resets the board).
+  if [[ $rc -eq 0 ]] && ! big=$(python3 tools/dev/stack_frames.py "$out/bp" 4096); then
+    echo "!! $p: stack frames above 4096 B:"; echo "$big"
     rc=1
   fi
   if [[ $rc -ne 0 ]]; then

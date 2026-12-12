@@ -165,8 +165,8 @@ void batteryHistorySample(int clockStepMin, int quietMin) {
   float v = readBattery();  // end of the wake: Wi-Fi is off
   batteryNoteQuiet(v);
   int mv = (int)(v * 1000.0f + 0.5f);
-  // Stage 8: the clock interval too, so the measured use (BatteryRate.h) belongs to one setting;
-  // stage 10: the quiet hours per day (minutes) as well.
+  // The clock interval too, so the measured use (BatteryRate.h) belongs to one setting, and the
+  // quiet hours per day (minutes) as well.
   int n = snprintf(line, sizeof(line), "%ld,%d,%d,%d,%d\n", (long)now, mv, usbPowered() ? 1 : 0, clockStepMin, quietMin);
   appendUserFile(BATTERY_FILE, line, n);
   // Keep the last 7 days: trimmed when the file has grown a day past that (a line is up to 26 bytes:

@@ -1,4 +1,4 @@
-// Weather (Open-Meteo) and the place search of the setup app (stage 7b, own code). The answers are
+// Weather (Open-Meteo) and the place search of the setup app. The answers are
 // read by ServiceParsers.h.
 #include "Fetchers.h"
 
@@ -41,7 +41,7 @@ static bool resolveLocation(float& lat, float& lon) {
 bool fetchWeatherDirect() {
   float lat, lon;
   if (!resolveLocation(lat, lon)) return false;
-  // Stage 8: always the week and the current values (every design and screen draws from the store).
+  // Always the week and the current values (every design and screen draws from the store).
   const int days = MAXWEATHERDAYS;
   char url[480];
   snprintf(url, sizeof(url),
@@ -53,7 +53,7 @@ bool fetchWeatherDirect() {
            lat, lon, days);
   JsonDocument doc;
   if (!httpGetJson(url, doc)) return false;
-  WeatherData fresh{};  // the kept forecast stays until a new one is read (stage 8 data store)
+  WeatherData fresh{};  // the kept forecast stays until a new one is read
   fresh.count = svc::readForecast(doc, fresh.day, days);
   svc::readCurrent(doc, fresh.now);
   DBGF("[Weather] %d days", fresh.count);

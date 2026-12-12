@@ -1,5 +1,5 @@
 #pragma once
-// Public holidays of the German states (stage 7, docs/plans/GIFT_EDITION.md): calculated on the
+// Public holidays of the German states: calculated on the
 // device, nothing downloaded. Plain C++, tested on the PC (tests/host/test_holidays.cpp,
 // tests/host/test_config_validation.cpp for the state codes).
 #include <cstring>

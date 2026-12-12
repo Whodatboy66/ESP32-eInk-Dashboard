@@ -1,4 +1,4 @@
-// Host test for src/widgets/PrinterLayout.h (stage 8 part B): the printer box's design per size, the
+// Host test for src/widgets/PrinterLayout.h: the printer box's design per size, the
 // filament colour names and swatches. Run: tests/host/run.sh
 #include <initializer_list>
 

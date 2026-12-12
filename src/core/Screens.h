@@ -1,5 +1,5 @@
 #pragma once
-// Several screens (stage 8 part C, docs/plans/STAGE8_DATA_AND_SCREENS.md task C1): which of up to
+// Several screens: which of up to
 // four screens is shown now, by time window or by a tap (it stays until the next tap or the next
 // window change), and the screen dots in the status bar.
 // Plain C++, tested on the PC (tests/host/test_screens.cpp).
@@ -30,7 +30,7 @@ inline int scheduledScreen(int count, const Window* w, int minuteOfDay) {
 }
 
 // The screen now (0 .. count-1): a tapped one stays until the schedule changes (a window starts or
-// ends: tapScheduled is the scheduled screen at the tap), else the scheduled one (build 90).
+// ends: tapScheduled is the scheduled screen at the tap), else the scheduled one.
 inline int chooseScreen(int count, const Window* w, int minuteOfDay, int tapIndex, int tapScheduled) {
   if (count < 1) return 0;
   if (count > MAX_SCREENS) count = MAX_SCREENS;

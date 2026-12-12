@@ -1,5 +1,5 @@
 #pragma once
-// The month view's logic (stage 7, docs/plans/STAGE7_NEW_LOOK.md task 6): which design fits a box,
+// The month view's logic: which design fits a box,
 // which day gets which mark, and the highlights of the footer / side column. MonthView.cpp only
 // draws what this returns. Plain C++, tested on the PC (tests/host/test_month_model.cpp).
 #include <cstdio>

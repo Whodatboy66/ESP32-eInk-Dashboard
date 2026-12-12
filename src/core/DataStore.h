@@ -1,5 +1,5 @@
 #pragma once
-// The data store (stage 8, docs/plans/STAGE8_DATA_AND_SCREENS.md part A): every service's last good
+// The data store: every service's last good
 // result stays in sleep memory (RTC), so a screen draws without a download and a service downloads
 // only when its own interval is due. The data itself: DataStore.cpp (weather, stocks, printer) and
 // the services' own RTC variables (calendar, parcels, flight). Plain C++ here, tested on the PC
@@ -48,8 +48,8 @@ inline bool dueByAge(time_t lastOk, time_t now, int intervalMin, int stepMin, bo
   return wifiAnyway && age * 4 >= interval * 3;
 }
 
-// RTC bytes for weather, stocks and the printer state (classic ESP32: 8 KB of RTC memory, about
-// 3.3 KB used before stage 8; the build script stops above 6,000 B in total).
-constexpr size_t STORE_BYTES_MAX = 1600;  // build 90: the weather's current values and more per day
+// RTC bytes for weather, stocks and the printer state (classic ESP32: 8 KB of RTC memory; the build
+// script stops above 6,000 B in total).
+constexpr size_t STORE_BYTES_MAX = 1600;  // room for the weather's current values and the days
 
 }  // namespace datastore

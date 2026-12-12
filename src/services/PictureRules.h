@@ -1,5 +1,5 @@
 #pragma once
-// The picture of the day (stage 8 part D): when it is loaded and its title and artist. Plain C++ with
+// The picture of the day: when it is loaded and its title and artist. Plain C++ with
 // ArduinoJson, tested on the PC (tests/host/test_picture.cpp); the download is Picture.cpp, the
 // picture itself comes from .github/workflows/picture.yml (tools/picture/make_picture.py).
 #include <ArduinoJson.h>

@@ -1,5 +1,5 @@
 #pragma once
-// Birthdays (docs/plans/STAGE4_PERSONAL_WIDGETS.md): the hand-entered list (/birthdays.json, API
+// Birthdays: the hand-entered list (/birthdays.json, API
 // {"manual": [{"name", "day", "month", "year"}]}), the ones read from a calendar link
 // (/bday_feed.json, same shape under "feed"), and the upcoming list the widget shows.
 // Plain C++, tested on the PC.
@@ -110,7 +110,7 @@ struct Upcoming {
 
 // The birthdays in the next `horizon` days from the lists, soonest first (same name and day once;
 // the hand-entered entry wins, it may know the year). `cal`: birthdays found in the normal calendar
-// links (stage 7), may be nullptr. Returns how many were written.
+// links, may be nullptr. Returns how many were written.
 inline int upcomingBirthdays(const BirthdayList& manual, const BirthdayList& feed, const Date& today,
                              Upcoming* out, int max, int horizon = BDAY_HORIZON_DAYS,
                              const BirthdayList* cal = nullptr) {
@@ -145,7 +145,7 @@ inline int upcomingBirthdays(const BirthdayList& manual, const BirthdayList& fee
   return n;
 }
 
-// Same entries (name, day, month, year), in any order. Stage 7: the calendar's birthday file is only
+// Same entries (name, day, month, year), in any order. The calendar's birthday file is only
 // written when this says something changed (flash wear, the calendar is read every 30-60 minutes).
 inline bool sameBirthdays(const BirthdayList& a, const BirthdayList& b) {
   if (a.count != b.count) return false;

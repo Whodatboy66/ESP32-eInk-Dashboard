@@ -1,5 +1,5 @@
 #pragma once
-// Masks secrets in a log line (security finding S6): every occurrence of a registered secret
+// Masks secrets in a log line: every occurrence of a registered secret
 // becomes "***". For a URL secret (a private iCal link) its path is masked on its own too, so a
 // log line with only the path doesn't leak it; the host stays readable. Secrets shorter than 4
 // characters are ignored (they would mask ordinary words). Longest first, so a secret that

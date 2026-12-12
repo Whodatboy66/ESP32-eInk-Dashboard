@@ -1,5 +1,5 @@
 #pragma once
-// Rules for calendar entries (stage 7, docs/plans/STAGE7_NEW_LOOK.md task 7). Plain C++, tested on
+// Rules for calendar entries. Plain C++, tested on
 // the PC (tests/host/test_personal.cpp).
 #include <cctype>
 #include <cstdint>
@@ -71,8 +71,8 @@ inline void dropBirthdayWord(char* s) {
 }  // namespace detail
 
 // The name of a birthday entry and its year of birth, if the title ends with one in parentheses,
-// without the word "birthday": "Anna (1966)" -> "Anna", 1966; "Geburtstag Lennart Kempf" ->
-// "Lennart Kempf", 0 (no age).
+// without the word "birthday": "Anna (1966)" -> "Anna", 1966; "Geburtstag Max Mustermann" ->
+// "Max Mustermann", 0 (no age).
 inline void birthdayName(const char* title, char* out, size_t cap, uint16_t& year) {
   year = 0;
   std::snprintf(out, cap, "%s", title ? title : "");

@@ -1,13 +1,8 @@
-# Project info (Whodatboy66/ESP32-eInk-Dashboard)
+# Developer notes
 
-Started from [VoIPshare/ESP32-eInk-Dashboard](https://github.com/VoIPshare/ESP32-eInk-Dashboard) (own
-repository since 2026-11-24). The user manual ([USER_GUIDE.md](USER_GUIDE.md)) describes the features
-and the setup app. This file covers our hardware and our workflow. Fixed findings are in the
-[CHANGELOG](../CHANGELOG.md) and the [results log](DEVICE_TESTS.md#results-log).
-
-Requirements: "Development Specification: Modular E-Ink Smart Dashboard Platform" (Google Doc, Jonas).
-Related: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (assessment + staged upgrades),
-[OTA_UPDATES.md](OTA_UPDATES.md) (self-updating devices).
+How to build, flash and test the firmware, and how the repository's automation works. The features
+and the setup app are described in the [user guide](USER_GUIDE.md); over-the-air updates in
+[OTA_UPDATES.md](OTA_UPDATES.md).
 
 ## Hardware
 
@@ -35,32 +30,23 @@ Connections must be firm: solder headers or use a breadboard. Loose Dupont conta
 random "no response" / "busy timeout" results during bring-up.
 
 Red LED next to the battery connector = charge indicator. It flickers when no battery is connected,
-which is normal. The battery's red wire must end on the board's "+" pin: an inline adapter with
-crossed wires connected our battery reversed ([results log](DEVICE_TESTS.md#results-log), 2026-11-19).
+which is normal. The battery's red wire must end on the board's "+" pin: some inline adapters cross the
+wires and connect the battery reversed, so check the polarity before plugging it in.
 
-## Workflow
+## Automation (GitHub Actions)
 
-```
-Claude (WSL, ~/ESP32-eInk-Dashboard)  --git push-->  github.com/Whodatboy66/ESP32-eInk-Dashboard
-                                                          |
-Personal PC  <--git pull--  ------------------------------+
-   arduino-cli compile + upload over USB
-```
-
-Remote in the WSL clone: `origin` = this repository (own since 2026-11-24: left the fork network, MIT licence; the former `upstream` remote to VoIPshare is removed).
-
-**Data feeds (stage 7):** `.github/workflows/feeds.yml` (Mondays, or by hand) publishes the school
+**Data feeds:** `.github/workflows/feeds.yml` (Mondays, or by hand) publishes the school
 holidays of the 16 states as `ferien-<STATE>.ics` on the fixed pre-release **`feeds`** (never
 "latest": stable devices read `releases/latest` for updates). Source: OpenHolidays API, ODbL 1.0;
 script and tests in `tools/feeds/`. A state whose download fails keeps its last published file.
 
-**Picture of the day (build 91):** `.github/workflows/picture.yml` (daily 03:37 UTC, or by hand) makes
+**Picture of the day:** `.github/workflows/picture.yml` (daily 03:37 UTC, or by hand) makes
 the privacy screen's picture (`tools/picture/make_picture.py`: a public-domain print or drawing from
 the Art Institute of Chicago, CC0, or one of `pictures/own/`; settings in `pictures/config.json`) and
 publishes `picture.bin` and `picture.json` on the fixed pre-release **`picture`** (never "latest"). A
 failed run keeps yesterday's picture.
 
-## Build and flash (personal PC, Windows)
+## Build and flash (Windows)
 
 One-time setup:
 ```powershell
@@ -88,13 +74,12 @@ arduino-cli monitor -p COM3 --profile esp32c6_firebeetle -c baudrate=115200
 - Settings (Wi-Fi, keys, location) live in NVS, tasks / note / birthdays and the log on the user-data
   partition; both survive firmware uploads.
 - Setup mode without the touch sensor: tap **RST**, then within 3 s hold **BOOT** for 1 s.
-- **One-time step for build 64 (OTA partition table):** the first upload of build 64 or later changes the
-  flash layout to two app slots. Settings survive (NVS keeps its offset). After that, updates come over the
-  air (double tap, setup app, or at night). Publishing a release: [OTA_UPDATES.md](OTA_UPDATES.md#publishing-a-release).
-- **Releases are signed (build 66 on):** the GitHub secret `OTA_SIGNING_KEY` must hold the private key
+- After the first USB flash, updates come over the air (double tap, setup app, or at night).
+  Publishing a release: [OTA_UPDATES.md](OTA_UPDATES.md#publishing-a-release).
+- **Releases are signed:** the GitHub secret `OTA_SIGNING_KEY` must hold the private key
   ([OTA_UPDATES.md](OTA_UPDATES.md#signing)).
-- `tools/dev/build_all.sh [profile ...]` (WSL) builds the profiles like CI (pin preset flag, OTA slot
-  limit) and prints a size table.
+- `tools/dev/build_all.sh [profile ...]` (Linux / WSL) builds the profiles like CI (pin preset flag, OTA
+  slot limit), prints a size table and fails on a stack frame above 4 KB (`tools/dev/stack_frames.py`).
 
 ## Setup app (web/)
 

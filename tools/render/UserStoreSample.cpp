@@ -56,7 +56,7 @@ void build() {
   addBday(manual, "Jürgen", 18, 11, 0);
   addBday(feed, "Mia", 29, 11, 0);
   addBday(feed, "Lukas", 24, 12, 0);
-  addBday(manual, "Oma Erika", 17, 1, 1967);  // the January renders of the month view (stage 7)
+  addBday(manual, "Oma Erika", 17, 1, 1967);  // the January renders of the month view
   if (renderSample == 2)
     for (int i = 0; i < 10; i++) addBday(feed, "Maximilian-Alexander von Hohenzollern-Sigmaringen", 1 + i, 12, 0);
 }
@@ -66,8 +66,8 @@ const personal::TaskList& userTasks() { build(); return tasks; }
 const char* userNote() { build(); return note; }
 const personal::BirthdayList& userBirthdays() { build(); return manual; }
 const personal::BirthdayList& userFeedBirthdays() { build(); return feed; }
-// Birthdays from the calendar links (stage 7), as Calendar.cpp stores them: the word "Geburtstag"
-// already dropped. Long names with an age: the line is shortened, the age stays (build 81).
+// Birthdays from the calendar links, as Calendar.cpp stores them: the word "Geburtstag"
+// already dropped. Long names with an age: the line is shortened, the age stays.
 const personal::BirthdayList& userCalBirthdays() {
   static personal::BirthdayList cal;
   static bool once = false;
@@ -78,7 +78,7 @@ const personal::BirthdayList& userCalBirthdays() {
   }
   return cal;
 }
-// Stage 10: three countdowns relative to the render day: today, tomorrow, in 17 days.
+// Three countdowns relative to the render day: today, tomorrow, in 17 days.
 const personal::CountdownList& userCountdowns() {
   static personal::CountdownList l;
   static bool once = false;

@@ -1,5 +1,5 @@
-// Host test for src/widgets/BirthdayText.h: a birthday line shortened to its box, the age kept
-// (device test of build 80: "Geburtstag Lennart Kempf t…"). Run: tests/host/run.sh
+// Host test for src/widgets/BirthdayText.h: a birthday line shortened to its box, the age kept.
+// Run: tests/host/run.sh
 #include <cstring>
 
 #include "src/widgets/BirthdayText.h"
@@ -29,11 +29,11 @@ void expectText(const char* got, const char* want) {
 void test_steps() {
   const char* LONG = "%s wird %d";
   expectText(fit("Anna", 60, LONG, 200), "Anna wird 60");                // fits as a sentence
-  expectText(fit("Lennart Kempf", 30, LONG, 180), "Lennart Kempf (30)");  // the age in parentheses
-  expectText(fit("Lennart Kempf", 30, LONG, 150), "Lennart K. (30)");     // the last name as initial
-  expectText(fit("Lennart Kempf", 30, LONG, 100), "Lenn\xE2\x80\xA6 (30)");  // cut, the age stays
-  expectText(fit("Lennart Kempf", 0, LONG, 200), "Lennart Kempf");       // no age known
-  expectText(fit("Lennart Kempf", 0, LONG, 100), "Lennart K.");
+  expectText(fit("Max Mustermann", 30, LONG, 190), "Max Mustermann (30)");  // the age in parentheses
+  expectText(fit("Max Mustermann", 30, LONG, 150), "Max M. (30)");     // the last name as initial
+  expectText(fit("Max Mustermann", 30, LONG, 100), "Max\xE2\x80\xA6 (30)");  // cut, the age stays
+  expectText(fit("Max Mustermann", 0, LONG, 200), "Max Mustermann");       // no age known
+  expectText(fit("Max Mustermann", 0, LONG, 100), "Max M.");
   expectText(fit("Anna", 60, nullptr, 200), "Anna (60)");                // the widget's short form
 }
 
@@ -45,7 +45,7 @@ void test_utf8_cut() {
 
 void test_tiny_box() {
   // Narrower than anything: one character, the ellipsis and the age (the caller cuts the rest).
-  expectText(fit("Lennart", 30, nullptr, 10), "L\xE2\x80\xA6 (30)");
+  expectText(fit("Max", 30, nullptr, 10), "M\xE2\x80\xA6 (30)");
   expectText(fit("", 30, nullptr, 100), " (30)");
 }
 

@@ -1,4 +1,4 @@
-// The picture of the day on the privacy screen (stage 8 part D): the picture from the top, a white
+// The picture of the day on the privacy screen: the picture from the top, a white
 // band with title and artist at the bottom, the clock's box (bottom right, 200 x 160) left white.
 #include <cstdio>
 

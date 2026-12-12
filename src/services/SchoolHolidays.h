@@ -1,5 +1,5 @@
 #pragma once
-// School holidays (stage 7, docs/plans/GIFT_EDITION.md): ranges read from a calendar link (our own
+// School holidays: ranges read from a calendar link (our own
 // ICS per Bundesland, or one of the user's). Kept in RTC memory between wakes. Plain C++, tested on
 // the PC (tests/host/test_school_holidays.cpp, tests/host/test_month_model.cpp).
 #include <cstdint>

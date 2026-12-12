@@ -1,5 +1,5 @@
 #pragma once
-// A QR code as SVG (stage 9 part C: the app's quick-start card prints the device's QR codes, so the
+// A QR code as SVG (the app's quick-start card prints the device's QR codes, so the
 // app needs no QR library). Plain C++ over qrcodegen, tested on the PC (tests/host/test_qr_svg.cpp).
 #include <cstddef>
 #include <cstdint>

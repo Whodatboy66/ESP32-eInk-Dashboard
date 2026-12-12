@@ -1,5 +1,5 @@
 #pragma once
-// The log of one wake, collected in RAM for the diagnostics view (docs/plans/STAGE5B_DIAGNOSTICS.md)
+// The log of one wake, collected in RAM for the diagnostics view
 // and the battery history file. Plain C++, tested on the PC (tests/host/test_log_buffer.cpp).
 #include <cstddef>
 #include <cstdio>

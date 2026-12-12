@@ -104,7 +104,7 @@ When it closes, the dashboard comes back.
 
 | Tab | What's there |
 | --- | --- |
-| **Home** | Preview, **profiles** (see [Profiles](#profiles-build-94)), problems with what to do about them, "Update available", battery, Wi-Fi, version, **Done** |
+| **Home** | Preview, **profiles** (see [Profiles](#profiles)), problems with what to do about them, "Update available", battery, Wi-Fi, version, **Done** |
 | **Screen** | The layout editor (see [Layouts](#layouts)), 12 / 24-hour clock, **Clock refresh**, quiet hours at night |
 | **Data** | Calendar links (with **Check**), weather place (search), stocks, parcels and flights keys, printer, MakerWorld; tasks, note and birthdays (with the birthday calendar link) |
 | **Device** | Language, name, Wi-Fi (scan, **Test the connection**; **Change Wi-Fi** in edit mode), time zone, battery capacity, updates (automatic, channel, check now), Diagnostics, board pins (advanced), factory reset |
@@ -141,11 +141,11 @@ open a serial monitor at 115200 baud, tap **RST** and type `factory-reset` withi
 | --- | --- |
 | **Time zone** (Device) | Pick a name from the list (`Europe/Berlin`, `Europe/London`, `America/New_York`, …) or type a POSIX rule including summer time: `CET-1CEST,M3.5.0,M10.5.0/3` (Germany and most of Central Europe), `GMT0BST,M3.5.0/1,M10.5.0` (UK), `EST5EDT,M3.2.0,M11.1.0` (US Eastern). Names are turned into their rule when you save; anything else is refused with a message. Used for everything the device shows and logs; without it the device runs on UTC. [List of rules](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv). |
 | **Weather place** | Type a city and pick it from the list, or type a city with a 2-letter country code (`London, GB`), or `latitude,longitude` (`51.51,-0.13`). A city is looked up once with Open-Meteo's geocoding. |
-| **Stock symbols** | Up to 5 Yahoo Finance symbols, separated by commas: `AAPL,NVDA,^IXIC`. Indexes start with `^`; other exchanges have a suffix (`.DE` Xetra, `.L` London, `.AS` Amsterdam), and prices are shown in that exchange's currency. **Own names** (build 78): `SYMBOL:Name`, up to 12 characters, e.g. `EUNL.DE:MSCI World,QYLE.DE:Nasdaq CC,PPFB.DE:Gold`: the screen then shows the name instead of the symbol. Find a symbol with the search on finance.yahoo.com. |
+| **Stock symbols** | Up to 5 Yahoo Finance symbols, separated by commas: `AAPL,NVDA,^IXIC`. Indexes start with `^`; other exchanges have a suffix (`.DE` Xetra, `.L` London, `.AS` Amsterdam), and prices are shown in that exchange's currency. **Own names**: `SYMBOL:Name`, up to 12 characters, e.g. `EUNL.DE:MSCI World,QYLE.DE:Nasdaq CC,PPFB.DE:Gold`: the screen then shows the name instead of the symbol. Find a symbol with the search on finance.yahoo.com. |
 | **Calendar links** | Up to 3 `.ics` links (`https://`; `webcal://` and `http://` links are turned into `https://`), merged into one calendar. **Check** tries a link (needs internet on the device). See [Getting your Google Calendar link](#getting-your-google-calendar-link). The server's certificate is checked: Google, iCloud, Outlook and servers with a normal certificate work; a self-hosted server with a self-signed certificate, or one that sends an incomplete certificate chain (`cert.pem` instead of `fullchain.pem`), doesn't. |
-| **Calendar name** (build 87) | Optional, up to 20 characters ("Familie", "Arbeit"): shown in the app instead of "Calendar link 1", in the status bar when that link can't be read ("Arbeit kann nicht gelesen werden") and in the log. |
-| **Read** (per calendar link, build 87) | **With the calendar** (default): as often as **Load new data → Calendars** says. **Every 3 h** or **Mornings** (once a day, the first refresh from 06:00): for a large calendar, e.g. a work calendar with years of history, that needn't be read every time. A link that isn't read keeps its entries, its marks in the month and its flight on the screen. |
-| **Load new data** (build 87) | How often each kind of data is loaded: calendars (default 30 min), weather (1 h), stocks (30 min), parcels (2 h); 15 min to 6 h. Never more often than the clock refresh: with the clock every 30 minutes, a 15-minute choice becomes 30. |
+| **Calendar name** | Optional, up to 20 characters ("Familie", "Arbeit"): shown in the app instead of "Calendar link 1", in the status bar when that link can't be read ("Arbeit kann nicht gelesen werden") and in the log. |
+| **Read** (per calendar link) | **With the calendar** (default): as often as **Load new data → Calendars** says. **Every 3 h** or **Mornings** (once a day, the first refresh from 06:00): for a large calendar, e.g. a work calendar with years of history, that needn't be read every time. A link that isn't read keeps its entries, its marks in the month and its flight on the screen. |
+| **Load new data** | How often each kind of data is loaded: calendars (default 30 min), weather (1 h), stocks (30 min), parcels (2 h); 15 min to 6 h. Never more often than the clock refresh: with the clock every 30 minutes, a 15-minute choice becomes 30. |
 | **Birthday calendar link** | Optional `.ics` link with birthdays (e.g. Google Calendar's birthdays), read once a day. |
 | **Parcels key (PKGE)** | The API key of your PKGE Business account, for package tracking (see [Tracking your packages](#tracking-your-packages)). |
 | **Flights key (AeroDataBox)** | Optional: your RapidAPI key, for live flight status (see [Live flight status](#live-flight-status-optional)). |
@@ -301,7 +301,7 @@ stay in 24-hour format for now.
 These images are drawn on the PC with the firmware's own drawing code (`tools/render/render.sh`).
 Adding a widget: [ADD_A_WIDGET.md](ADD_A_WIDGET.md).
 
-### Profiles (build 94)
+### Profiles
 
 A **profile** is the look of the dashboard: the screens with their layouts, time windows and names,
 which boxes are on, the sleep screen and the picture of the day. Wi-Fi, calendars, place, stocks,
@@ -318,7 +318,7 @@ its saved look. Changes not yet shown or saved: the app asks first.
   **Speichern** (own profiles) keeps the change in it. **Umbenennen**, **Löschen**.
 - A factory reset deletes the own profiles.
 
-### Giving it away: "Neu einrichten" (build 95)
+### Giving it away: "Neu einrichten"
 
 Device tab → **Neu einrichten (Geschenk)**: forgets the Wi-Fi only; everything else stays (profiles,
 calendars, place, personal data). Type a greeting (up to 60 characters; empty: "Willkommen!") and
@@ -328,7 +328,7 @@ new home a tap, or connecting the battery, shows the hotspot with the greeting a
 app asks only for the Wi-Fi, then the dashboard starts. Without use for 5 minutes the hotspot sleeps
 again; a tap starts it.
 
-### Waste collection and countdown boxes (build 97)
+### Waste collection and countdown boxes
 
 - **Müllabfuhr:** Data tab → **Abfuhrkalender (Link)**: the town's or the waste company's iCal link
   (e.g. abfall.io's export; a one-off file can be imported into a calendar of its own and that
@@ -339,7 +339,7 @@ again; a tap starts it.
 - **Countdown:** Data tab → up to 3 entries (name and date): "Noch 17 Tage bis Urlaub", the day before
   "Morgen: Urlaub", on the day "Heute: Urlaub!" in a black box, gone the day after.
 
-### Back up and transfer (build 97)
+### Back up and transfer
 
 Device tab → **Sichern und übertragen**: **Datei herunterladen** saves the profiles, the look, the
 settings and the personal data (tasks, note, birthdays, countdowns) as a file, without Wi-Fi,
@@ -347,7 +347,7 @@ passwords, calendar / waste links and keys. **Datei wählen** takes such a file 
 (profiles and the look / settings / personal data); this device keeps its Wi-Fi, links and keys. Use:
 a backup, or set up one display and copy it to the others.
 
-### Help and the quick-start card (build 96)
+### Help and the quick-start card
 
 - The **?** at the top right of the app (every tab) shows a short help: the button, the status bar
   marks, "Was mache ich, wenn …", and a link to the family guide ([Anleitung](ANLEITUNG.md) /
@@ -364,7 +364,7 @@ a backup, or set up one display and copy it to the others.
   interval starts** (every minute by default; with 5 minutes at :00, :05, …). The clock is redrawn
   first, before any network activity. A wake that only redraws the clock keeps the board awake for
   a few seconds. During the night quiet hours it doesn't wake at all (see [Battery and power](#battery-and-power)).
-- Wi-Fi is only turned on when a widget is due for new data. Since build 87 every kind of data has its own interval (**Load new data** on the Data tab) and is kept in the board's sleep memory between wakes: a full redraw (once a day, after an update screen) draws from it without downloading. Data that would be due within the last quarter of its interval comes along when Wi-Fi is on anyway, so the downloads share one connection. After a restart or power loss everything on the screen is loaded once. The time is re-synced over NTP at least once an hour, because the internal clock drifts during deep sleep.
+- Wi-Fi is only turned on when a widget is due for new data. Every kind of data has its own interval (**Load new data** on the Data tab) and is kept in the board's sleep memory between wakes: a full redraw (once a day, after an update screen) draws from it without downloading. Data that would be due within the last quarter of its interval comes along when Wi-Fi is on anyway, so the downloads share one connection. After a restart or power loss everything on the screen is loaded once. The time is re-synced over NTP at least once an hour, because the internal clock drifts during deep sleep.
 - To save battery, wakes that only redraw the clock run the CPU at 80 MHz, and Wi-Fi reconnects straight to the access point used last time instead of scanning every channel.
 - If Wi-Fi can't connect, the device waits before trying again: 2, 4, 8, 16, then 30 minutes. A button tap always tries right away.
 - If a download fails, the widget keeps its last data and the device tries again after 2, 4, 8 and
@@ -374,7 +374,7 @@ a backup, or set up one display and copy it to the others.
   The printer has its own wait (10, 20, 40, then 60 minutes, see the [printer address](#data-and-device-tab-fields)).
 - Widgets are updated with partial refreshes. A full screen refresh, which removes ghosting, happens once a day, after setup, after a button wake, after a layout change, in the morning after the quiet hours, and when the battery is charged again after the "please charge" screen. New data is loaded for all widgets on a button wake, after a layout change, in the morning after the quiet hours and after the "please charge" screen; the daily full refresh draws from the kept data.
 
-### Several screens, privacy screen, sleep screen (builds 89-90)
+### Several screens, privacy screen, sleep screen
 
 - **Screen tab, the bar on top (1 · 2 · … + Bildschirm):** up to 4 screens, each with its **own layout**
   in the normal editor (pick the screen in the bar, then edit it as usual). Per screen a name and a
@@ -384,18 +384,18 @@ a backup, or set up one display and copy it to the others.
   **hold 2 s** restarts and loads everything. The status bar shows one dot per screen. With one screen a
   tap refreshes everything, as before.
 - **Privacy screen** (a screen's "Was er zeigt: Privat"): nothing personal, no status bar. With **Bild des
-  Tages** (on by default, build 91): the picture of the day (a public-domain print or drawing from the
+  Tages** (on by default): the picture of the day (a public-domain print or drawing from the
   Art Institute of Chicago, or one of your own pictures in `pictures/own/` of your repository), title and
   artist under it, a small clock bottom right; a new picture each morning from 06:00, loaded straight
   onto the screen and not stored (a few seconds of Wi-Fi when the screen is drawn); if it can't be
   loaded the last one stays ([example](images/layouts/privacy-picture.png)). Off: a large clock with the
   date and the weather. For guests.
-- **Night → Nachts zeigt die Anzeige: Schlafbildschirm** (the default on a new or reset device since
-  build 93; shown only with the quiet hours on): at the start of the quiet hours a sleeping moon,
+- **Night → Nachts zeigt die Anzeige: Schlafbildschirm** (the default on a new or reset device; shown
+  only with the quiet hours on): at the start of the quiet hours a sleeping moon,
   "Schläft bis 06:00" and a line for tomorrow are drawn once; the device then sleeps until the
   morning. A tap shows the day screen for 5 minutes, then the sleep screen again. **Letztes Bild**:
   the last dashboard stays, with "Nacht bis 06:00" in the status bar.
-- **The weather box** (builds 90-91; data from Open-Meteo, no account) has a design for every size. The
+- **The weather box** (data from Open-Meteo, no account) has a design for every size. The
   whole screen is arranged like TRMNL's weather: a large temperature with sunrise, sunset and wind
   (with gusts), feels like / humidity / dew point / the condition on the right, today and tomorrow as
   rows below (condition, UV, rain chance, min / max). Smaller sizes: the weather now (icon, temperature,
@@ -434,15 +434,15 @@ Each problem clears by itself the next time that source loads successfully. If t
 
 The printer panel switches automatically:
 
-- **While printing:** state, progress (percentage, layers, time left, a bar), bed and nozzle temperature, the AMS humidity and temperature, and **every AMS's spools** (build 88): type and brand ("PLA Basic"), fill level and colour. The colour is a word plus a swatch (dark colours filled, middle ones hatched, light ones an outline: the screen is black and white). Since build 88 the panel has a design for every box size, like the clock and the month: one line per spool in a low box, brand / fill bar / level / colour in a larger one ([2 × 2 box](images/layouts/printer-2x2.png)).
+- **While printing:** state, progress (percentage, layers, time left, a bar), bed and nozzle temperature, the AMS humidity and temperature, and **every AMS's spools**: type and brand ("PLA Basic"), fill level and colour. The colour is a word plus a swatch (dark colours filled, middle ones hatched, light ones an outline: the screen is black and white). The panel has a design for every box size, like the clock and the month: one line per spool in a low box, brand / fill bar / level / colour in a larger one ([2 × 2 box](images/layouts/printer-2x2.png)).
 - **For 5 minutes after a print ends:** printer status, so you can see the finished state.
-- **Otherwise:** MakerWorld totals (likes, downloads, prints, collections, boosts), or the idle printer status: setting **When the printer is idle** under the printer on the Data tab (build 88). Without a MakerWorld ID always the printer.
+- **Otherwise:** MakerWorld totals (likes, downloads, prints, collections, boosts), or the idle printer status: setting **When the printer is idle** under the printer on the Data tab. Without a MakerWorld ID always the printer.
 - **Messages:** a printer message (HMS) is shown with its unit and code, e.g. "Meldung (AMS): 0700_2000_0002_0001"; look it up on the printer's screen or in Bambu's wiki. In a low box the state says "Meldung (1)".
-- **Switched off** (build 88): a printer that doesn't answer twice in a row counts as switched off, without a warning. Its box goes to a neighbouring box that makes a rectangle with it (setting **When the printer is off**: automatic or a chosen box), and comes back when the printer answers again; **a tap checks at once**. If no neighbour fits, the box stays and says "aus". Only a refused access code is still shown as a problem.
+- **Switched off**: a printer that doesn't answer twice in a row counts as switched off, without a warning. Its box goes to a neighbouring box that makes a rectangle with it (setting **When the printer is off**: automatic or a chosen box), and comes back when the printer answers again; **a tap checks at once**. If no neighbour fits, the box stays and says "aus". Only a refused access code is still shown as a problem.
 
 ## Battery and power
 
-**Measured use (build 89):** the device keeps an hourly battery reading and works out its own use from
+**Measured use:** the device keeps an hourly battery reading and works out its own use from
 the newest stretch on battery (at least 12 hours, no charging, the same clock interval): Diagnostics
 shows "Gemessen: x % pro Tag ≈ y Tage pro Ladung", and the days per clock interval on the Screen tab are
 scaled by it.
@@ -463,8 +463,8 @@ Set in the setup app (Screen tab):
   10 % the dashboard comes back by itself.
 - **Battery capacity** (Device tab, default 3000 mAh): only used for the estimates.
 
-The estimates (build 97) come from the device's own measurement (0.8 % per day ≈ 131 days per charge
-with every minute, no quiet hours, 3000 mAh, December 2026) and include the cell's self-discharge (about
+The estimates start from a measured reference (about 0.8 % per day, roughly 130 days per charge, with
+the clock every minute, no quiet hours and a 3000 mAh cell) and include the cell's self-discharge (about
 3 % a month), so long intervals stay believable; the device's current measurement corrects them further.
 A measured stretch ends when the clock interval or the quiet hours change.
 
@@ -494,7 +494,7 @@ It is an active-HIGH input with the internal pull-down: a `TTP223` module with i
 
 | Action | Result |
 | --- | --- |
-| Short tap | With one screen: wakes the device and does a full refresh. With several screens: shows the next one (see [Several screens](#several-screens-privacy-screen-sleep-screen-builds-89-90)). At night: shows the current dashboard (with the sleep screen: the day screen for 5 minutes) |
+| Short tap | With one screen: wakes the device and does a full refresh. With several screens: shows the next one (see [Several screens](#several-screens-privacy-screen-sleep-screen)). At night: shows the current dashboard (with the sleep screen: the day screen for 5 minutes) |
 | Double tap | Device info and update check (see [Firmware updates](#firmware-updates)) |
 | Hold 2 seconds, then release | Reboots the dashboard |
 | Hold 4 seconds, then release | Edit mode on the home network (code on the screen); setup mode (`Dashboard-Setup`) when Wi-Fi doesn't work |
@@ -552,7 +552,7 @@ arduino-cli compile --profile esp32c6_firebeetle .
 arduino-cli compile --profile esp32c6_supermini .
 ```
 
-Add `-u -p <port>` to upload. The profiles pin the core and library versions (CI uses the same profiles). arduino-cli ignores build properties in profiles, so the pin preset comes from the board; `esp32_waveshare` is the same board as `esp32`, hence the extra flag. Profile builds don't check the image size against [partitions.csv](../partitions.csv); CI does, and so does `tools/dev/build_all.sh` (see [PROJECT_INFO.md](PROJECT_INFO.md#build-and-flash-personal-pc-windows)).
+Add `-u -p <port>` to upload. The profiles pin the core and library versions (CI uses the same profiles). arduino-cli ignores build properties in profiles, so the pin preset comes from the board; `esp32_waveshare` is the same board as `esp32`, hence the extra flag. Profile builds don't check the image size against [partitions.csv](../partitions.csv); CI does, and so does `tools/dev/build_all.sh` (see [PROJECT_INFO.md](PROJECT_INFO.md#build-and-flash-windows)).
 
 The setup app is compiled in as `src/web/generated/WebApp.h`. After a change in `web/`, run `python3 tools/web/build.py`.
 

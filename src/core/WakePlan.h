@@ -4,7 +4,7 @@
 // gathers the inputs, runs the plan and does the side effects (Wi-Fi, fetches, drawing).
 //
 // Refresh intervals are in minutes. bootCount counts minutes: it advances by the wake interval
-// (stepMin: 1 normally, more with a slower clock or the battery saver, stage 6) at each wake; a widget
+// (stepMin: 1 normally, more with a slower clock or the battery saver) at each wake; a widget
 // with refresh N fetches when bootCount is a multiple of N rounded up to a multiple of the interval.
 // bootCount is 0 after a button wake (and whenever everything is loaded fresh) and every 1440
 // minutes (daily full refresh).
@@ -63,15 +63,15 @@ struct WakeInputs {
   bool weatherRetry = false, stocksRetry = false, calendarRetry = false, trackingRetry = false;
   bool otaPendingVerify = false;   // a new firmware must reach Wi-Fi to confirm itself
   FlightState flight;
-  // Stage 8 (data store): weather, stocks, calendar and parcels are due by the age of their data
+  // Data store: weather, stocks, calendar and parcels are due by the age of their data
   // (serviceStates[].lastOk) against their own interval (minutes, settings), indexed by Service.
   time_t lastOk[SERVICE_COUNT] = {};
   int intervalMin[SERVICE_COUNT] = {datastore::DEFAULT_INTERVALS[0], datastore::DEFAULT_INTERVALS[1],
                                     datastore::DEFAULT_INTERVALS[2], datastore::DEFAULT_INTERVALS[3]};
   // Everything fresh now: a tap with one screen, a layout change from the app, the morning after
-  // the quiet hours (before stage 8: bootCount = 0 did this, so every full refresh downloaded).
+  // the quiet hours (not bootCount = 0, which would make every full refresh download).
   bool forceFetch = false;
-  // Calendar links (stage 8, CalendarLinks.h): a link with its own interval is due; a link follows
+  // Calendar links (CalendarLinks.h): a link with its own interval is due; a link follows
   // the calendar's interval (otherwise the calendar's own age doesn't bring a download).
   bool calendarOwnDue = false;
   bool calendarServiceLinks = true;
@@ -156,7 +156,7 @@ inline WakePlan planWake(const WakeInputs& in) {
                            dueByWakes(BAMBU_IDLE_REFRESH_MIN, in.bootCount, in.stepMin)) ||
                           in.pendingBambuRetry);
   // A printer that didn't answer (usually: switched off) is asked again only after its backoff; a tap
-  // asks at once (stage 8: switched on again, its box comes back).
+  // asks at once (switched on again, its box comes back).
   if (p.bambu && in.bambuRetryAfter && now < in.bambuRetryAfter && !in.buttonWake) p.bambu = false;
   p.bambuRetry = p.bambu && in.pendingBambuRetry;
   // The "print finished" window just ended: redraw so the MakerWorld view replaces the printer view.

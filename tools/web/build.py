@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Builds the setup app (web/) into src/web/generated/WebApp.h (docs/plans/STAGE5_SETUP_APP.md).
+"""Builds the setup app (web/) into src/web/generated/WebApp.h.
 
 Inlines app.css and the <script src> files (layout.js, i18n.js, app.js) into web/index.html, strips comments, gzips the result
 and writes it as a byte array. Standard library only.
 
-web/extra.js (stage 10: the parts loaded on demand) goes into the same header as a second array (/extra.js).
+web/extra.js (the parts loaded on demand) goes into the same header as a second array (/extra.js).
     python3 tools/web/build.py           write the header
     python3 tools/web/build.py --check   exit 1 if the header is out of date or the app too big
 
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 OUT = ROOT / "src" / "web" / "generated" / "WebApp.h"
 LIMIT = 60 * 1024
-EXTRA_LIMIT = 24 * 1024  # web/extra.js gzipped: the parts loaded on demand, served at /extra.js (stage 10)
+EXTRA_LIMIT = 24 * 1024  # web/extra.js gzipped: the parts loaded on demand, served at /extra.js
 
 
 def strip_css(css):

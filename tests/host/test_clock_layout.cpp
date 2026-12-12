@@ -1,4 +1,4 @@
-// Host test for src/widgets/ClockLayout.h (stage 7): which digit size, AM/PM and the date fit a
+// Host test for src/widgets/ClockLayout.h: which digit size, AM/PM and the date fit a
 // clock box, measured with the real fonts. Run: tests/host/run.sh
 #include <cstring>
 

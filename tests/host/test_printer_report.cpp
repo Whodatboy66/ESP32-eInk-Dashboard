@@ -1,4 +1,4 @@
-// Host test for src/services/PrinterReport.h (stage 7b): a Bambu printer's MQTT report to the
+// Host test for src/services/PrinterReport.h: a Bambu printer's MQTT report to the
 // printer widget's data. Run: tests/host/run.sh
 #include <ArduinoJson.h>
 
@@ -31,13 +31,13 @@ void test_full_report() {
   CHECK(p.ams[0].trays[0].remain == 80 && p.ams[0].trays[1].remain == -1);
   CHECK_STR(p.ams[0].trays[1].tray_type, "PETG");
   CHECK_STR(p.ams[0].trays[2].tray_type, "");  // an empty slot
-  CHECK_EQ(p.ams[0].trays[2].remain, -1);  // shown as "Leer" (the old code showed "0%")
+  CHECK_EQ(p.ams[0].trays[2].remain, -1);  // shown as "Leer", not "0%"
   JsonDocument unknown = json(R"({"print":{"gcode_state":"PREPARE","mc_remaining_time":-1}})");
   CHECK(bambu::readReport(unknown["print"], p) && p.remainTime == 0);  // -1: not known yet
   CHECK(bambu::isPrinting(p));
 }
 
-// Stage 8: every AMS, the filament per spool (brand, colour) and the printer's messages (HMS).
+// Every AMS, the filament per spool (brand, colour) and the printer's messages (HMS).
 const char* TWO_AMS = R"({"print":{"gcode_state":"IDLE","percent":0,
   "ams":{"ams":[{"id":"0","humidity_raw":"38","temp":"24.5","tray":[
      {"id":"0","remain":80,"tray_type":"PLA","tray_sub_brands":"PLA Basic","tray_color":"FF6A13FF"},

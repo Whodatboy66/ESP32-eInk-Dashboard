@@ -1,5 +1,5 @@
 #pragma once
-// Gift mode, "Neu einrichten" (stage 9 part B, docs/plans/STAGE9_PROFILES_GIFT_HELP.md): the WLAN is
+// Gift mode, "Neu einrichten": the WLAN is
 // forgotten, everything else kept; the device shows a gift screen with a greeting and sleeps until
 // the button. The next start shows the welcome screen (the hotspot with the greeting); saving a WLAN
 // ends the gift mode. Plain C++, tested on the PC (tests/host/test_gift_mode.cpp).
@@ -43,7 +43,7 @@ inline Start startScreen(bool hasWifi, bool giftPending) {
 }
 
 // A gift's hotspot goes to sleep after its timeout (the welcome screen stays, a tap starts it again);
-// a plain first start keeps the hotspot on as before.
+// a plain first start keeps the hotspot on.
 inline bool sleepsAfterTimeout(Start s) { return s == Start::Welcome; }
 
 // The gift mode lasts until a WLAN is saved.
