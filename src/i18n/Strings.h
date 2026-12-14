@@ -137,6 +137,7 @@ enum class Lang : uint8_t { De, En };
   X(WBirthdays,        "Geburtstage",                      "Birthdays") \
   X(WWaste,            "Müllabfuhr",                       "Waste collection") \
   X(WCountdown,        "Countdown",                        "Countdown") \
+  X(WPicture,          "Bild",                             "Picture") \
   X(HeadAgenda,        "Heute und morgen",                 "Today and tomorrow") \
   X(HeadTracking,      "Sendungen",                        "Parcels") \
   X(HeadUpcoming,      "Demnächst",                        "Coming up") \
