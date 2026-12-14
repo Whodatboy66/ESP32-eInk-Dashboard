@@ -12,7 +12,7 @@ namespace layouts {
 // New widgets only at the end: their bit is stored (show_mask), at most 16.
 enum class WidgetId : uint8_t { StatusBar, Clock, Weather, Agenda, Month, Stocks, Tracking, Printer, Tasks, Notes, Birthdays,
                                 Waste, Countdown, Picture };
-constexpr int WIDGET_COUNT = 13;
+constexpr int WIDGET_COUNT = 14;
 // Keys used by the setup app, NVS (lay_box) and the registry, indexed by WidgetId.
 constexpr const char* WIDGET_KEYS[WIDGET_COUNT] = {"status", "clock", "weather", "agenda", "month", "stocks",
                                                   "tracking", "printer", "tasks", "notes", "birthdays", "waste",
