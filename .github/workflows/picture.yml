@@ -40,6 +40,6 @@ jobs:
               --title "Picture of the day (not a firmware release)" \
               --notes "The dashboards' picture of the day: picture.bin (800 x 452, 1 bit, 1 = black) and picture.json (title, artist). Works from the Art Institute of Chicago's open access collection (CC0, https://www.artic.edu/open-access/open-access-images) or the repository's own pictures. Not a firmware release."
           fi
-          gh release upload picture "$RUNNER_TEMP"/picture/picture.bin "$RUNNER_TEMP"/picture/picture.json \
+          gh release upload picture "$RUNNER_TEMP"/picture/picture.bin \"$RUNNER_TEMP"/picture/picture-split.bin \"$RUNNER_TEMP"/picture/picture.json \
             --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit picture --repo "$GITHUB_REPOSITORY" --prerelease --latest=false

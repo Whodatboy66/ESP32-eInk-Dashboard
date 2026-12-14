@@ -64,6 +64,12 @@ inline const Placement PERSONAL[] = {
     {WidgetId::Weather, {2, 2, 2, 1}},
 };
 
+inline const Placement PICTUREFRAME[] = {
+    {WidgetId::Clock,   {0, 0, 2, 1}},
+    {WidgetId::Weather, {0, 1, 2, 2}},
+    {WidgetId::Picture, {2, 0, 2, 3}},
+};
+
 }  // namespace templates
 
 inline const Template TEMPLATES[] = {
@@ -72,6 +78,7 @@ inline const Template TEMPLATES[] = {
     {"minimal", "Minimal", templates::MINIMAL, sizeof(templates::MINIMAL) / sizeof(Placement), nullptr, 0},
     {"technical", "Technical", templates::TECHNICAL, sizeof(templates::TECHNICAL) / sizeof(Placement), nullptr, 0},
     {"personal", "Personal", templates::PERSONAL, sizeof(templates::PERSONAL) / sizeof(Placement), nullptr, 0},
+    {"picture", "Picture", templates::PICTUREFRAME, sizeof(templates::PICTUREFRAME) / sizeof(Placement), nullptr, 0},
 };
 constexpr int TEMPLATE_COUNT = sizeof(TEMPLATES) / sizeof(TEMPLATES[0]);
 
