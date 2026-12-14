@@ -55,6 +55,7 @@ inline const Limits& limitsOf(WidgetId id) {
       {2, 1, 4, 3},  // Birthdays: label, name, age
       {2, 1, 4, 3},  // Waste: icon, day, kind
       {2, 1, 4, 3},  // Countdown: "Noch 12 Tage bis Urlaub"
+      {2, 1, 4, 3},  // Picture
   };
   return table[static_cast<int>(id)];
 }

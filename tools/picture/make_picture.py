@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OWN_DIR = os.path.join(REPO, "pictures", "own")
 CONFIG = os.path.join(REPO, "pictures", "config.json")
-AGENT = "ESP32-eInk-Dashboard picture of the day (github.com/Whodatboy66/ESP32-eInk-Dashboard)"
+AGENT = "ESP32-eInk-Dashboard picture of the day (github.com/fAz3r1105/ESP32-eInk-Dashboard)"
 AIC_SEARCH = "https://api.artic.edu/api/v1/artworks/search"
 AIC_IMAGE = "https://www.artic.edu/iiif/2/%s/full/843,/0/default.jpg"
 # Works that turn into black and white well: lines and hatching, not colour fields.
