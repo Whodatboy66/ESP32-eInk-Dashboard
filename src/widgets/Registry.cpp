@@ -30,6 +30,7 @@ const WidgetInfo WIDGETS[layouts::WIDGET_COUNT] = {
     // The town's pickups (read once a day) and the countdowns (local data).
     {WidgetId::Waste, layouts::WIDGET_KEYS[11], S::WWaste, box::WASTE, 1440, S::HintWaste},
     {WidgetId::Countdown, layouts::WIDGET_KEYS[12], S::WCountdown, box::COUNTDOWN, 1440, S::HintCountdown},
+    {WidgetId::Picture, layouts::WIDGET_KEYS[13], S::WPicture, box::PICTURE, 1440, NO_HINT},
 };
 }  // namespace
 
