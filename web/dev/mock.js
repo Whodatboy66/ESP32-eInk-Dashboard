@@ -99,7 +99,7 @@
     function days(n, q) { return Math.round((q ? DAYS_QUIET : DAYS_ALL)[n] * scale); }
     var first = days(1, quiet), n = settings.clock_interval;
     return {
-      note: SAVER ? L('Akku sparen: alle 15 Min.', 'Battery saver: every 15 min') : n !== 1 ? L('Uhr alle ' + n + ' Min.', 'Clock every ' + n + ' min') : '',
+      note: SAVER ? L('Akku sparen: alle 15 Min.', 'Low batt.: every 15 min') : n !== 1 ? L('Uhr alle ' + n + ' Min.', 'Clock every ' + n + ' min') : '',
       saver: SAVER, night: false, stepMin: SAVER ? Math.max(15, n) : n,
       estimateNote: L('Schätzung aus den ersten Messungen (20.11.2026); echte Strommessungen folgen.', 'Estimate from the first measurements (2026-11-20); real current measurements follow.'),
       estimates: [1, 2, 5, 10, 15, 30].map(function (i) {
@@ -119,13 +119,13 @@
     });
     return {
       device: {
-        name: settings.device_name, version: '.71', build: 71, variant: 'esp32c6_firebeetle', mode: HOME ? 'home' : 'ap',
+        name: settings.device_name, version: '0.9', build: 102, variant: 'esp32c6_firebeetle', mode: HOME ? 'home' : 'ap',
         firstRun: !settings.wifi_ssid, battery: LOWBAT ? -1 : 68, batteryAt: LOWBAT ? null : Math.floor(Date.now() / 1000) - 25 * 60, usb: false,
         wifi: { ssid: settings.wifi_ssid, connected: HOME, rssi: HOME ? -58 : 0 },
         time: HOME ? Math.floor(Date.now() / 1000) : 0,
         problems: settings.ics[1] && /bad/.test(settings.ics[1]) || !FIRST ?
           [{ key: 'calendar', text: L('Ein Kalender kann nicht gelesen werden', 'A calendar can\'t be read'), fix: L('Prüfe die Kalender-Links im Tab Daten.', 'Check the calendar links on the Data tab.') }] : [],
-        lastUpdate: L('Aktualisiert auf .70', 'Updated to .70'), updateAvailable: FIRST ? null : '.72', layoutFallback: null, repo: 'Whodatboy66/ESP32-eInk-Dashboard'
+        lastUpdate: L('Aktualisiert auf v0.9', 'Updated to v0.9'), updateAvailable: FIRST ? null : '1.0', layoutFallback: null, repo: 'Whodatboy66/ESP32-eInk-Dashboard'
       },
       power: powerState(),
       settings: s,
@@ -261,7 +261,7 @@
   function diagnostics() {
     var hist = history();
     return {
-      time: NOW, version: '.72', bootCount: 412, log: diagLog.slice(-200),
+      time: NOW, version: '0.9', bootCount: 412, log: diagLog.slice(-200),
       battery: LOWBAT ? { sensor: true, mv: 1180, plausible: false, percent: -1, usb: false, minMv: 3000, history: hist } :
         { sensor: true, mv: 3850, plausible: true, percent: 60, usb: false, minMv: 3000, history: hist,
           quietMv: 3910, quietPercent: 68, quietAt: NOW - 25 * 60 },

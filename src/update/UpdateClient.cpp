@@ -11,6 +11,7 @@
 #include "../../configure.h"
 #include "OtaPublicKey.h"
 #include "Signature.h"
+#include "Version.h"
 #include "../services/SecureClient.h"
 
 // What this image is, as one string: CI reads it back out of the .bin to write the manifest entry
@@ -147,6 +148,11 @@ FetchOutcome fetchManifestOnce(bool beta, Manifest& out) {
   logPrintf("[OTA] %s manifest (signed): build %u (%s), file for %s: %s, error %d\n", channelName(beta),
                 (unsigned)out.build, out.version, FW_VARIANT, out.hasFile ? out.fileName : "none",
                 (int)outcome.manifestError);
+  if (beta && outcome.result == FetchResult::Ok) {  // beta devices tell builds apart: "0.9 · 103"
+    char label[sizeof(out.version)];
+    fwversion::versionLabel(out.version, out.build, true, label, sizeof(label));
+    std::memcpy(out.version, label, sizeof(label));
+  }
   return outcome;
 }
 

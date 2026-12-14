@@ -1,6 +1,7 @@
 // The dashboard's over-the-air update flow (docs/OTA_UPDATES.md): triggers (double tap, setup page,
 // night-time check), the interactive session with its screens, install, confirm or roll back.
 #include "OtaFlow.h"
+#include "Version.h"
 #include "../core/RealTime.h"
 
 #include <Arduino.h>
@@ -92,6 +93,13 @@ void formatDate(uint32_t t, char* out, size_t cap) {
 }
 
 // A text of the table, printf-formatted, in a language.
+// The installed version for the update screens and texts: "0.9", or "0.9 · 102" on a beta device.
+static const char* installedLabel() {
+  static char label[24];
+  fwversion::versionLabel(FW_VERSION, FW_BUILD, otaBeta, label, sizeof(label));
+  return label;
+}
+
 static void otaText(Lang lang, S key, char* out, size_t cap, ...) {
   va_list args;
   va_start(args, cap);
@@ -224,7 +232,7 @@ void runUpdateSession(OtaTrigger trigger) {
   preferences.end();
   char lastUpdateText[16];
   formatDate(lastUpdate, lastUpdateText, sizeof(lastUpdateText));
-  ota::DeviceInfo info{FW_VERSION, FW_VARIANT, lastUpdateText, batteryPercentNow(), usbPowered(),
+  ota::DeviceInfo info{installedLabel(), FW_VARIANT, lastUpdateText, batteryPercentNow(), usbPowered(),
                        wifi_ssid, otaAutoInstall, tr(otaBeta ? S::UpdBeta : S::UpdStable)};
   ota::showInfo(info);
 
@@ -248,7 +256,7 @@ void runUpdateSession(OtaTrigger trigger) {
       switch (ota::availabilityFor(m, OTA_DEVICE)) {
         case ota::Availability::UpToDate:
           otaSetAvailable(nullptr);
-          otaShowResult([](Lang l, char* t, char*) { otaText(l, S::OtaUpToDate, t, OTA_TEXT_LEN, FW_VERSION); });
+          otaShowResult([](Lang l, char* t, char*) { otaText(l, S::OtaUpToDate, t, OTA_TEXT_LEN, installedLabel()); });
           break;
         case ota::Availability::NotForThisBoard:
           otaShowResult([&](Lang l, char* t, char* d) {
@@ -283,16 +291,16 @@ void runUpdateSession(OtaTrigger trigger) {
               otaText(l, S::OtaBatteryDetail, d, OTA_TEXT_LEN, pct, OTA_BATTERY_MIN_PCT);
             });
           } else if (trigger == OtaTrigger::DoubleTap) {
-            ota::showAvailable(m, FW_VERSION, true, OTA_CONFIRM_MS);
+            ota::showAvailable(m, installedLabel(), true, OTA_CONFIRM_MS);
             if (waitForConfirmTap(OTA_CONFIRM_MS)) {
-              ota::showAvailable(m, FW_VERSION, false, 0);
+              ota::showAvailable(m, installedLabel(), false, 0);
               otaInstallAndRestart(m);  // returns only after a failure
             } else {
               otaSetAvailable(&m);  // no tap: back to the dashboard, the mark stays
               otaSaveResult([&](Lang l, char* out, size_t cap) { otaText(l, S::OtaNotInstalled, out, cap, m.version); });
             }
           } else {
-            ota::showAvailable(m, FW_VERSION, false, 0);
+            ota::showAvailable(m, installedLabel(), false, 0);
             otaInstallAndRestart(m);
           }
           break;
@@ -355,7 +363,7 @@ bool runNightCheck(int todayKey) {
       return false;
     case ota::NightAction::Install:
       initDisplay(false);
-      ota::showAvailable(m, FW_VERSION, false, 0);
+      ota::showAvailable(m, installedLabel(), false, 0);
       otaInstallAndRestart(m);  // returns only after a failure
       return true;
   }
@@ -385,7 +393,7 @@ static void otaMarkValid(const char* why) {
   p.putUInt("ota_done", 0);
   p.putUInt("ota_avail", 0);
   char text[48];
-  snprintf(text, sizeof(text), tr(S::UpdUpdatedTo), FW_VERSION);  // for the setup app
+  snprintf(text, sizeof(text), tr(S::UpdUpdatedTo), installedLabel());  // for the setup app
   p.putString("ota_result", text);
   p.putUInt("ota_rtime", (uint32_t)time(nullptr));
   p.end();
@@ -452,7 +460,7 @@ void otaBootCheck() {
       return;
     }
     initDisplay(true);
-    ota::showUpdated(FW_VERSION, notes, noteCount);
+    ota::showUpdated(installedLabel(), notes, noteCount);
     otaUpdatedShownAt = millis();
     if (!otaUpdatedShownAt) otaUpdatedShownAt = 1;
     return;
@@ -469,7 +477,8 @@ void otaBootCheck() {
   }
   preferences.end();
   if (doneBuild > FW_BUILD) {
-    otaSaveResult([&](Lang l, char* out, size_t cap) { otaText(l, S::OtaRolledBack, out, cap, (unsigned)doneBuild, FW_VERSION); });
+    logPrintf("[OTA] build %u failed after the restart, rolled back to build %u\n", (unsigned)doneBuild, (unsigned)FW_BUILD);
+    otaSaveResult([&](Lang l, char* out, size_t cap) { otaText(l, S::OtaRolledBack, out, cap, installedLabel()); });
     initDisplay(true);
     ota::showMessage(tr(S::OtaFailedKept), tr(S::OtaDidNotStart), true);
     delay(OTA_RESULT_SCREEN_MS);  // a cold start: the dashboard is fully redrawn next

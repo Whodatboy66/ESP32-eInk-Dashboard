@@ -1195,7 +1195,7 @@ function homeTab() {
   if (!probs.length) out.push(card(h('p', { class: 'msg okm' }, t('noProblems'))));
   probs.forEach(function (p) { out.push(h('div', { class: 'card warn' }, h('div', null, h('b', null, p.text), p.fix ? h('span', { class: 'note' }, p.fix) : null))); });
   if (d.updateAvailable) {
-    out.push(lbl(t('update')), card(h('p', { class: 'big' }, t('updAvail', { v: d.updateAvailable })),
+    out.push(lbl(t('update')), card(h('p', { class: 'big' }, t('updAvail', { v: 'v' + d.updateAvailable })),
       h('p', { class: 'note' }, t('updAvailNote')),
       btn(t('installNow'), function () { installUpdate('upd'); }, 'pri wide', { 'data-f': 'upd' })));
   }
@@ -1204,7 +1204,7 @@ function homeTab() {
     S.state.power && S.state.power.note ? kv(t('power'), S.state.power.note) : null,
     S.state.power && S.state.power.saver ? h('p', { class: 'note' }, t('saverNote')) : null,
     kv(t('wifi'), w.ssid ? (w.connected ? w.ssid + ', ' + signalWord(w.rssi) : t('notConnNow', { s: w.ssid })) : t('notSetUp')),
-    kv(t('version'), d.version + (d.build ? t('buildN', { n: d.build }) : '')),
+    kv(t('version'), 'v' + d.version + (d.build ? t('buildN', { n: d.build }) : '')),
     d.lastUpdate ? kv(t('lastUpdate'), d.lastUpdate) : null,
     kv(t('clock'), d.time ? dateTimeText(d.time) : t('clockNotSet'))));
   out.push(lbl(t('finishLbl')), card(h('p', null, t('finishText')), btn(t('done'), finish, 'pri wide', { 'data-f': 'finish' })));
@@ -1729,9 +1729,9 @@ function deviceTab() {
       h('div', null, h('p', { class: 'fl', style: 'font-weight:650;margin-bottom:6px' }, t('f_ota_beta')),
         seg(t('f_ota_beta'), [[false, t('stable')], [true, t('beta')]], !!cur('ota_beta'), function (v) { setVal('ota_beta', v); render(); }, 'beta-'),
         h('p', { class: 'note', style: 'margin-top:6px' }, t('betaNote'))),
-      kv(t('installed'), d.version + (d.lastUpdate ? ' · ' + d.lastUpdate : '')),
+      kv(t('installed'), 'v' + d.version + (d.lastUpdate ? ' · ' + d.lastUpdate : '')),
       btn(t('checkUpd'), function () { installUpdate('chkupd'); }, 'wide', { 'data-f': 'chkupd' })),
-    lbl(t('about')), card(kv(t('f_pin_preset'), d.variant || '?'), kv(t('version'), d.version + t('buildN', { n: d.build })),
+    lbl(t('about')), card(kv(t('f_pin_preset'), d.variant || '?'), kv(t('version'), 'v' + d.version + t('buildN', { n: d.build })),
       kv(t('mode'), d.mode === 'home' ? t('modeHome') : t('modeAp')), kv(t('battery'), batteryText(d))),
     h('div', { style: 'margin-top:16px' }, diagSection()),
     h('div', { style: 'margin-top:8px' }, adv),

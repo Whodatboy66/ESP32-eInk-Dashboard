@@ -110,7 +110,7 @@ enum class Lang : uint8_t { De, En };
   /* ---- status bar ---- */ \
   X(UpdateAvailable,   "Update verfügbar  v%s",            "Update available  v%s") \
   X(NoteNight,         "Nacht bis %s",                     "Night until %s") \
-  X(NoteSaver,         "Akku-Sparen: alle %d Min.",        "Battery saver: every %d min") \
+  X(NoteSaver,         "Akku-Sparen: alle %d Min.",        "Low batt.: every %d min") \
   X(NoteClock,         "Uhr alle %d Min.",                 "Clock every %d min") \
   X(ProbWifi,          "WLAN",                             "WiFi") \
   X(ProbTime,          "Zeit",                             "Time") \
@@ -180,7 +180,7 @@ enum class Lang : uint8_t { De, En };
   X(ChargeVolts,       "Akku: %s V",                       "Battery: %s V") \
   X(ChargeBack,        "Das Dashboard kommt von selbst zurück, sobald der Akku lädt.", "The dashboard comes back by itself once it charges.") \
   /* ---- update screens (src/update/UpdateScreens.cpp) ---- */ \
-  X(UpdFirmware,       "Firmware %s   -   %s",             "Firmware %s   -   %s") \
+  X(UpdFirmware,       "Firmware v%s   -   %s",            "Firmware v%s   -   %s") \
   X(UpdChannel,        "Kanal: %s   -   Automatisch installieren: %s", "Channel: %s   -   Auto install: %s") \
   X(UpdOn,             "an",                               "on") \
   X(UpdOff,            "aus",                              "off") \
@@ -195,11 +195,11 @@ enum class Lang : uint8_t { De, En };
   X(UpdWifiNone,       "nicht eingerichtet",               "not set up") \
   X(UpdDeviceInfo,     "Geräteinfo",                       "Device info") \
   X(UpdChecking,       "Suche nach Updates...",            "Checking for updates...") \
-  X(UpdNewVersion,     "Neue Version %s",                  "New version %s") \
-  X(UpdInstalled,      "Installiert: %s",                  "Installed: %s") \
+  X(UpdNewVersion,     "Neue Version v%s",                 "New version v%s") \
+  X(UpdInstalled,      "Installiert: v%s",                 "Installed: v%s") \
   X(UpdTapToInstall,   "Tippen zum Installieren - Abbruch in %u s", "Tap to install - cancels in %u s") \
   X(UpdInstalling,     "Wird installiert...",              "Installing...") \
-  X(UpdUpdatingTo,     "Update auf %s",                    "Updating to %s") \
+  X(UpdUpdatingTo,     "Update auf v%s",                   "Updating to v%s") \
   X(UpdStepDownload,   "1/4  Herunterladen  %d %%",        "1/4  Downloading  %d %%") \
   X(UpdStepVerify,     "2/4  Prüfen",                      "2/4  Verifying") \
   X(UpdStepInstall,    "3/4  Installieren",                "3/4  Installing") \
@@ -207,14 +207,14 @@ enum class Lang : uint8_t { De, En };
   X(UpdKeepPowered,    "Bitte das Gerät nicht vom Strom trennen.", "Please keep the device powered.") \
   X(UpdTitle,          "Firmware-Update",                  "Firmware update") \
   X(UpdBackSoon,       "In wenigen Sekunden zurück zum Dashboard.", "Back to the dashboard in a few seconds.") \
-  X(UpdUpdatedTo,      "Aktualisiert auf %s",              "Updated to %s") \
+  X(UpdUpdatedTo,      "Aktualisiert auf v%s",             "Updated to v%s") \
   X(UpdDashboardFollows, "Das Dashboard folgt gleich.",    "The dashboard follows in a moment.") \
   X(UpdNewInVersion,   "Neu in dieser Version:",           "New in this version:") \
   /* ---- update results (src/update/OtaFlow.cpp: screen and the app's "last update") ---- */ \
   X(OtaPostponed,      "Update verschoben",                "Update postponed") \
   X(OtaStillStarting,  "Diese Version startet noch: in einer Minute erneut versuchen", "This version is still starting up: try again in a minute") \
-  X(OtaInstalledRestarting, "%s installiert, Neustart",    "Installed %s, restarting") \
-  X(OtaFailedTo,       "Update auf %s fehlgeschlagen: %s", "Update to %s failed: %s") \
+  X(OtaInstalledRestarting, "v%s installiert, Neustart",    "Installed v%s, restarting") \
+  X(OtaFailedTo,       "Update auf v%s fehlgeschlagen: %s", "Update to v%s failed: %s") \
   X(OtaFailedKept,     "Update fehlgeschlagen: alte Version bleibt", "Update failed: previous version kept") \
   X(OtaNoRelease,      "Noch kein Release (%s) auf GitHub", "No %s release on GitHub yet") \
   X(OtaBadSignature,   "Signatur des Release ungültig: nicht installiert", "Release signature not valid: not installed") \
@@ -225,23 +225,23 @@ enum class Lang : uint8_t { De, En };
   X(OtaNoWifi,         "Kein WLAN: später erneut versuchen", "No Wi-Fi: try again later") \
   X(OtaSetUpWifi,      "Zuerst das WLAN in der Einrichtung eintragen", "Set up Wi-Fi on the setup page first") \
   X(OtaCheckFailed,    "Update-Prüfung fehlgeschlagen: später erneut versuchen", "Update check failed: try again later") \
-  X(OtaUpToDate,       "Aktuell: %s",                      "Up to date: %s") \
+  X(OtaUpToDate,       "Aktuell: v%s",                     "Up to date: v%s") \
   X(OtaNoUpdate,       "Kein Update für dieses Gerät",     "No update for this device") \
-  X(OtaNoFile,         "Release %s hat keine Datei für %s", "Release %s has no file for %s") \
-  X(OtaWrongDisplay,   "Release %s ist für Display %s, dieses hat %s", "Release %s is built for display %s, this one is %s") \
-  X(OtaBadSettings,    "Release %s kann die Einstellungen dieses Geräts nicht lesen", "Release %s can't read this device's settings") \
-  X(OtaNeedsNewer,     "Release %s braucht Build %u oder neuer: über USB installieren", "Release %s needs build %u or newer: install it over USB") \
+  X(OtaNoFile,         "Release v%s hat keine Datei für %s", "Release v%s has no file for %s") \
+  X(OtaWrongDisplay,   "Release v%s ist für Display %s, dieses hat %s", "Release v%s is built for display %s, this one is %s") \
+  X(OtaBadSettings,    "Release v%s kann die Einstellungen dieses Geräts nicht lesen", "Release v%s can't read this device's settings") \
+  X(OtaNeedsNewer,     "Release v%s braucht Build %u oder neuer: über USB installieren", "Release v%s needs build %u or newer: install it over USB") \
   X(OtaNeedsUsb,       "Update nur über USB möglich",      "Update needs a USB install") \
   X(OtaBatteryDetail,  "Akku %d %% - ein Update braucht %d %% oder USB-Strom", "Battery %d %% - an update needs %d %% or USB power") \
   X(OtaBatteryLow,     "Akku zu schwach für ein Update: bitte laden", "Battery too low for an update: please charge") \
-  X(OtaNotInstalled,   "%s verfügbar, nicht installiert",  "%s available, not installed") \
+  X(OtaNotInstalled,   "v%s verfügbar, nicht installiert",  "v%s available, not installed") \
   X(OtaNightFailed,    "Nachtprüfung fehlgeschlagen: %s",  "Night check failed: %s") \
   X(OtaNightUpToDate,  "Nachtprüfung: aktuell",            "Night check: up to date") \
   X(OtaNightNothing,   "Nachtprüfung: kein installierbares Update", "Night check: no installable update") \
-  X(OtaNightFailedBefore, "Nachtprüfung: %s verfügbar, schon einmal fehlgeschlagen - mit Doppeltipp installieren", "Night check: %s available, failed before - install it with a double tap") \
-  X(OtaNightAvailable, "Nachtprüfung: %s verfügbar",       "Night check: %s available") \
-  X(OtaNightWaits,     "Nachtprüfung: %s wartet, Akku zu schwach", "Night check: %s waits, battery too low") \
-  X(OtaRolledBack,     "Update auf Build %u nach dem Neustart fehlgeschlagen: %s bleibt", "Update to build %u failed after the restart: %s kept") \
+  X(OtaNightFailedBefore, "Nachtprüfung: v%s verfügbar, schon einmal fehlgeschlagen - mit Doppeltipp installieren", "Night check: v%s available, failed before - install it with a double tap") \
+  X(OtaNightAvailable, "Nachtprüfung: v%s verfügbar",       "Night check: v%s available") \
+  X(OtaNightWaits,     "Nachtprüfung: v%s wartet, Akku zu schwach", "Night check: v%s waits, battery too low") \
+  X(OtaRolledBack,     "Update nach dem Neustart fehlgeschlagen: v%s bleibt", "Update failed after the restart: v%s kept") \
   X(OtaDidNotStart,    "Die neue Version ist nicht richtig gestartet.", "The new version did not start correctly.") \
   X(InstOk,            "installiert",                      "installed") \
   X(InstBadUrl,        "ungültiger Dateiname im Release",  "bad file name in the release") \

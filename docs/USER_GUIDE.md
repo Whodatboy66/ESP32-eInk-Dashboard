@@ -457,7 +457,7 @@ Set in the setup app (Screen tab):
   the display shows the sleep screen or keeps its last picture with "Night until 06:00" in the status
   bar (**Nachts zeigt die Anzeige**). A tap shows the current dashboard; in the morning everything is refreshed. If the quiet hours cover 03:00, the daily
   update check runs at their end.
-- **Battery saver** (automatic): below 20 % the display updates every 15 minutes ("Battery saver: every
+- **Battery saver** (automatic): below 20 % the display updates every 15 minutes ("Low batt.: every
   15 min"), until the battery is above 30 % again or a computer's USB is connected. Below 5 % it shows
   "Battery empty: please charge" and only checks the battery once an hour; once it's charged above
   10 % the dashboard comes back by itself.
@@ -562,7 +562,7 @@ In [configure.h](../configure.h):
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `FW_VERSION` | `"." FW_BUILD` | Shown in the status bar. Follows `FW_BUILD`. |
+| `FW_VERSION` | from `FW_MAJOR` / `FW_MINOR` / `FW_PATCH` | Shown in the status bar ("v1.1", "v1.1.2"). |
 | `DEBUG` | `1` | Serial debug log. Debug builds wait 3 s after a reset so a serial monitor can attach. |
 | `USE_COLORDISPLAY` | `0` | 4-color panel instead of black and white. |
 
@@ -574,7 +574,8 @@ Timing constants you can adjust:
 | `BUTTON_FAULT_MS` | 15 s | configure.h | A longer "press" is a sensor fault and is ignored |
 | `BOOT_SETUP_WINDOW_MS` / `BOOT_SETUP_HOLD_MS` | 3 s / 1 s | configure.h | BOOT backup: time after a reset to press BOOT, and how long to hold it |
 | `BUTTON_DOUBLE_TAP_MS` | 0.4 s | configure.h | Time for the second tap of a double tap |
-| `FW_BUILD` | e.g. `92` | configure.h | Firmware build number; `FW_VERSION` (".92") follows from it. Raise it for every release |
+| `FW_BUILD` | e.g. `92` | configure.h | Firmware build number: raise it for every build (it orders the updates); shown only on beta devices |
+| `FW_MAJOR` / `FW_MINOR` / `FW_PATCH` | e.g. `1` / `1` / `0` | configure.h | The version people see: "v1.1", with ".2" when the patch number is 2 |
 | `OTA_REPO` | this repository | configure.h | GitHub repository whose releases the device installs |
 | `OTA_BATTERY_MIN_PCT` / `OTA_NIGHT_HOUR` / `OTA_CONFIRM_MS` | 30 % / 3 / 15 s | configure.h | Battery guard, start of the daily check window (until noon), time for the confirm tap |
 | `AP_TIMEOUT_MS` / `EDIT_TIMEOUT_MS` | 5 min / 10 min | [src/web/SetupServer.cpp](../src/web/SetupServer.cpp) | Setup mode / edit mode closes after this long without use |

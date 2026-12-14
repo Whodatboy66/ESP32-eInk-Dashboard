@@ -110,8 +110,22 @@ static void test_rejects_bad_input() {
         ManifestError::None);
 }
 
+// A release named with the new version text ("0.9", no build in it) still reads, and an older device
+// installs it: the build number alone decides.
+static void test_version_text_without_build() {
+  Manifest m;
+  std::string json = std::string("{\"schema\":1,\"build\":102,\"version\":\"0.9\",\"min_build\":0,"
+                                 "\"tag\":\"firmware-.102\",\"notes\":[],\"files\":{") + file("esp32c6_firebeetle") + "}}";
+  CHECK(parse(json, "esp32c6_firebeetle", m) == ManifestError::None);
+  CHECK_STR(m.version, "0.9");
+  CHECK_EQ(m.build, 102u);
+  const DeviceIds older{101, "bw750", 1};
+  CHECK(availabilityFor(m, older) == Availability::Newer);
+}
+
 int main() {
   test_valid_manifest();
+  test_version_text_without_build();
   test_no_file_for_this_variant();
   test_display_and_schema_are_required();
   test_availability_for_this_device();

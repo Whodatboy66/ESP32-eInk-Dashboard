@@ -82,6 +82,7 @@ uint16_t bootCount = 0;
 bool isPrinting = false, previousIsPrinting = false, printViewOnScreen = false, bambuAuthRejected = false;
 uint32_t otaAvailBuild = 0;
 char otaAvailVersion[16] = "";
+bool otaBeta = false;
 bool renderPrinting = false;  // the variants "printing" / "printer-idle"
 bool printerOff = false;      // the variant "printer-off"
 char printer_merge[CFG_PRINTER_MERGE_MAX] = "";
@@ -212,7 +213,7 @@ static void sampleData() {
 static bool drawScreen(const std::string& name) {
   using i18n::S;
   ota::Manifest m;
-  snprintf(m.version, sizeof(m.version), ".78");
+  snprintf(m.version, sizeof(m.version), "1.0");
   m.noteCount = 3;
   snprintf(m.notes[0], ota::NOTE_LEN, "German and English for the screen and the setup app");
   snprintf(m.notes[1], ota::NOTE_LEN, "Status bar: date, weather weekdays");
@@ -224,17 +225,17 @@ static bool drawScreen(const std::string& name) {
   else if (name == "gift-default") showGiftScreen("");
   else if (name == "setup-home") drawSetupScreenHome("kuechen-display.local", "192.168.178.123", "482913");
   else if (name == "update-info")
-    ota::showInfo(ota::DeviceInfo{".77", "esp32c6_firebeetle", "2026-11-17", 82, true, "Home Network 5G", false,
+    ota::showInfo(ota::DeviceInfo{"0.9", "esp32c6_firebeetle", "2026-11-17", 82, true, "Home Network 5G", false,
                                   tr(S::UpdStable)});
-  else if (name == "update-available") ota::showAvailable(m, ".77", true, 30000);
-  else if (name == "update-progress") ota::showProgress(ota::InstallStage::Downloading, 2, ".78");
+  else if (name == "update-available") ota::showAvailable(m, "0.9", true, 30000);
+  else if (name == "update-progress") ota::showProgress(ota::InstallStage::Downloading, 2, "1.0");
   else if (name == "update-failed") {
-    snprintf(detail, sizeof(detail), tr(S::OtaNeedsNewer), ".78", 75u);
+    snprintf(detail, sizeof(detail), tr(S::OtaNeedsNewer), "1.0", 75u);
     ota::showMessage(tr(S::OtaCheckFailed), detail);
   } else if (name == "update-battery") {
     snprintf(detail, sizeof(detail), tr(S::OtaBatteryDetail), 18, 30);
     ota::showMessage(tr(S::OtaBatteryLow), detail);
-  } else if (name == "update-done") ota::showUpdated(".78", m.notes, m.noteCount);
+  } else if (name == "update-done") ota::showUpdated("1.0", m.notes, m.noteCount);
   else if (name == "charge") drawChargeScreen(3.42f);
   else return false;
   return true;
@@ -286,7 +287,10 @@ int main(int argc, char** argv) {
     p.mode = power::Mode::Night;
     power::note(p, 1, power::DEFAULT_QUIET_TO, powerNote, sizeof(powerNote), ui_lang);
   }
-  if (argc > 4 && (std::string(argv[4]) == "saver" || std::string(argv[4]) == "holiday-saver")) {
+  const std::string variant = argc > 4 ? argv[4] : "";
+  // "...-beta": a device on the beta channel (the status bar adds the build number to the version).
+  if (variant == "beta" || (variant.size() > 5 && variant.compare(variant.size() - 5, 5, "-beta") == 0)) otaBeta = true;
+  if (variant.find("saver") != std::string::npos) {
     power::Plan p;
     p.saverOn = true;
     p.stepMin = power::SAVER_INTERVAL_MIN;

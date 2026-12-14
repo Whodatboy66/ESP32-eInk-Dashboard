@@ -141,7 +141,7 @@ static void test_hm_and_notes() {
   p.saverOn = true;
   p.stepMin = 15;
   note(p, 1, 360, n, sizeof(n), EN);
-  CHECK_STR(n, "Battery saver: every 15 min");
+  CHECK_STR(n, "Low batt.: every 15 min");
   note(p, 1, 360, n, sizeof(n), DE);
   CHECK_STR(n, "Akku-Sparen: alle 15 Min.");
   p = Plan();

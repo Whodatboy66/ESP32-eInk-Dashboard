@@ -101,3 +101,18 @@ test('extra.js uses only what app.js shares', () => {
   const shared = new Set([...appSrc.match(/var SHARED = \{([^}]*)\}/)[1].matchAll(/([A-Za-z_$][\w$]*):/g)].map((m) => m[1]).concat(['S']));
   assert.deepStrictEqual(fromApp.filter((n) => !shared.has(n)), []);
 });
+
+// The version as people see it: "v0.9 (Build 102)" on the Device tab, the update as "Version v1.0 ist verfügbar".
+test('the app shows the version with a "v"', async () => {
+  const { ctx, errors } = loadPage();
+  await settle();
+  const text = (n) => (n.nodeType === 3 ? n.textContent : (n.children || []).map(text).join(' '));
+  ctx.S.tab = 'device';
+  ctx.render();
+  const device = text(ctx.document.getElementById('app'));
+  assert.match(device, /v0\.9 \(Build 102\)/);
+  ctx.S.tab = 'home';
+  ctx.render();
+  assert.match(text(ctx.document.getElementById('app')), /Version v1\.0 ist verfügbar/);
+  assert.deepStrictEqual(errors.map(String), []);
+});
