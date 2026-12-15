@@ -18,6 +18,13 @@
 //   | (2x2)   +---------+
 //   |         | Weather |
 //   +---------+---------+
+//   Picture
+//   
+//   +---------+---------+
+//   | Clock   |Picture  |
+//   |---------+         +
+//   | Weather |         |
+//   +---------+---------+
 //
 // Classic is today's fixed layout, in pixels (not grid-aligned), so existing devices look the same.
 #include "LayoutEngine.h"
