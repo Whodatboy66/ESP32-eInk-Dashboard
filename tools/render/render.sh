@@ -28,7 +28,7 @@ mkdir -p "$OUT"
   tools/render/render.cpp "$GFX/Adafruit_GFX.cpp" \
   src/ui/SparseFont.cpp src/ui/Fonts.cpp src/widgets/Widgets.cpp src/widgets/MonthView.cpp \
   src/widgets/Clock.cpp src/widgets/StatusBar.cpp src/widgets/Printer.cpp src/widgets/Registry.cpp \
-  src/widgets/Dashboard.cpp src/widgets/Personal.cpp src/widgets/SleepScreen.cpp src/widgets/PictureView.cpp src/widgets/TextFit.cpp src/widgets/GiftScreen.cpp tools/render/UserStoreSample.cpp \
+  src/widgets/Dashboard.cpp src/widgets/Personal.cpp src/widgets/SleepScreen.cpp src/widgets/PictureView.cpp src/widgets/SplitPictureView.cpp src/widgets/TextFit.cpp src/widgets/GiftScreen.cpp tools/render/UserStoreSample.cpp \
   src/ui/Canvas.cpp src/core/Problems.cpp src/core/DataStore.cpp src/update/UpdateScreens.cpp src/web/SetupScreen.cpp \
   -x c src/ui/qr/qrcodegen.c -x none \
   -Wl,--wrap=time -o "$BUILD/render"

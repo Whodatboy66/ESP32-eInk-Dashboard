@@ -49,6 +49,7 @@
 #include "Screens.h"
 #include "../widgets/SleepScreen.h"
 #include "../services/Picture.h"
+#include "../services/SplitPicture.h"
 #include "../widgets/PrinterLayout.h"
 #include "WakePlan.h"
 #include "PowerPlan.h"
@@ -85,6 +86,9 @@ RTC_DATA_ATTR static int8_t tapScheduled = -1;
 // The picture of the day: the day it was loaded, and when to try again after a failure.
 RTC_DATA_ATTR static long pictureDay = 0;
 RTC_DATA_ATTR static time_t pictureRetryAt = 0;
+// The split picture of the Picture box: its own day and retry time.
+RTC_DATA_ATTR static long splitDay = 0;
+RTC_DATA_ATTR static time_t splitRetryAt = 0;
 
 constexpr uint32_t LOW_POWER_MHZ = 80;
 constexpr unsigned long SERIAL_BAUD = 115200;
@@ -132,6 +136,10 @@ struct Wake {
   std::unique_ptr<uint8_t[]> pictureBuf;  // the picture of the day: from its download until it is drawn
   picture::Meta pictureMeta;
   bool pictureOk = false;
+  bool needSplit = false;  // the split picture of the Picture box
+  std::unique_ptr<uint8_t[]> splitBuf;
+  picture::Meta splitMeta;
+  bool splitOk = false;
   bool makerworldRedraw = false;
   bool trackingRedraw = false;
 };
@@ -678,6 +686,12 @@ static void planWork(Wake& w) {
     w.needPicture = fullRefresh && !plan.wifiBackoff;
     if (w.needPicture) w.needWiFi = true;
   }
+  // The split picture: the same rules (picture::pictureDue) with its own day and retry time.
+  if (getLayout(box::PICTURE)) {
+    if (picture::pictureDue(todayNum, splitDay, localMinuteOfDay(nowTs), nowTs, splitRetryAt)) fullRefresh = true;
+    w.needSplit = fullRefresh && !plan.wifiBackoff;
+    if (w.needSplit) w.needWiFi = true;
+  }
   if (w.needWiFi) logKeepThisWake();  // stored for the diagnostics view (quiet clock wakes aren't)
   // A parcel delivered more than a day ago is still on screen: remove it without a download
   // (decided on the interval alone, before a Wi-Fi backoff).
@@ -797,6 +811,11 @@ static void download(Wake& w) {
       w.pictureOk = w.pictureBuf && fetchPicture(w.pictureBuf.get(), w.pictureMeta);
       if (!w.pictureBuf) DBG(F("[Picture] no memory for the picture"));
     }
+    if (w.needSplit) {
+      w.splitBuf.reset(new (std::nothrow) uint8_t[splitpicture::BYTES]);
+      w.splitOk = w.splitBuf && fetchSplitPicture(w.splitBuf.get(), w.splitMeta);
+      if (!w.splitBuf) DBG(F("[SplitPicture] no memory for the picture"));
+    }
     if (w.trackingIf) w.trackingIf = afterFetch(Service::Tracking, fetchTrackingDirect(), false, PROBLEM_TRACKING);
     if (w.flightStatusDue) {
       const bool ok = fetchFlightStatus(device_timezone);
@@ -845,6 +864,15 @@ static void drawScreen(Wake& w) {
       if (!w.screenChanged && pictureDay) fullRefresh = false;
     }
   }
+  if (w.needSplit) {  // loaded, or the box keeps the last picture and it is tried again in an hour
+    if (w.splitOk) {
+      splitDay = w.todayNum;
+      splitRetryAt = 0;
+    } else {
+      splitRetryAt = time(nullptr) + picture::RETRY_S;
+      if (!w.screenChanged && splitDay) fullRefresh = false;
+    }
+  }
   DBGF("Minute %d since the last full refresh", bootCount);
   // Without a status bar the problems are a mark in a corner, drawn over a widget: a change of
   // them is drawn with a full refresh (rare), not as a partial window.
@@ -871,6 +899,7 @@ static void drawScreen(Wake& w) {
     canvas().fillScreen(GxEPD_WHITE);
     display.firstPage();
 
+    setSplitPicture(w.splitOk ? w.splitBuf.get() : nullptr, w.splitMeta);
     FullScreenParts parts;
     parts.printer = w.bambuIf || w.makerworldRedraw;
     parts.printView = printView;

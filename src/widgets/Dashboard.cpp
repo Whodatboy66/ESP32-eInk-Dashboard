@@ -5,6 +5,7 @@
 #include "../core/AppState.h"
 #include "../core/CrashTrail.h"
 #include "../services/Bambu.h"
+#include "../services/SplitPicture.h"
 #include "../ui/Canvas.h"
 #include "Clock.h"
 #include "MonthView.h"
@@ -58,6 +59,7 @@ void drawFullScreen(const FullScreenParts& p) {
   drawWidget(getLayout(box::BIRTHDAYS), birthdaysWidget);
   drawWidget(getLayout(box::COUNTDOWN), countdownWidget);  // local data and the store
   drawWidget(getLayout(box::WASTE), wasteWidget);
+  drawWidget(getLayout(box::PICTURE), splitPictureWidget);  // the split picture (SplitPicture.h)
   // Box layouts: a widget without its settings shows what to set up, in its box.
   for (int i = 0; i < missingHintCount; i++) {
     const MissingHint& h = missingHints[i];

@@ -51,6 +51,7 @@ uint16_t configuredWidgets() {
   if ((user_content & USER_HAS_BIRTHDAYS) || bday_url[0]) m |= layouts::widgetBit(WidgetId::Birthdays);
   if (waste_url[0]) m |= layouts::widgetBit(WidgetId::Waste);
   if (user_content & USER_HAS_COUNTDOWNS) m |= layouts::widgetBit(WidgetId::Countdown);
+  m |= layouts::widgetBit(WidgetId::Picture);  // the split picture needs no setting
   return m;
 }
 
