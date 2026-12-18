@@ -397,7 +397,7 @@ static void otaMarkValid(const char* why) {
   p.putString("ota_result", text);
   p.putUInt("ota_rtime", (uint32_t)time(nullptr));
   p.end();
-  logPrintf("[OTA] new firmware %s confirmed (%s)\n", FW_VERSION, why);
+  logPrintf("[OTA] new firmware %s, build %u confirmed (%s)\n", FW_VERSION, (unsigned)FW_BUILD, why);
 }
 
 // The user is operating the device (a hold, setup mode, the update screen): the new firmware

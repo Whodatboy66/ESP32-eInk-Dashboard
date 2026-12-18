@@ -1,7 +1,7 @@
 #pragma once
 // Release manifest (manifest.json, written by the CI release job, see docs/OTA_UPDATES.md):
 //
-//   {"schema": 1, "build": 65, "version": ".65", "min_build": 0, "tag": "firmware-.65",
+//   {"schema": 1, "build": 104, "version": "1.0", "min_build": 0, "tag": "firmware-.104",
 //    "notes": ["What's new, up to 3 lines"],
 //    "files": {"esp32c6_firebeetle": {"name": "ESP32C6-FireBeetle.bin", "size": 1359040,
 //                                     "sha256": "<64 hex digits>", "display": "bw750",

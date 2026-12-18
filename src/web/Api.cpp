@@ -1321,6 +1321,7 @@ void handleDiagnostics() {
   time_t now = time(nullptr);
   doc["time"] = appTime(now);
   doc["version"] = FW_VERSION;
+  doc["build"] = FW_BUILD;
   doc["bootCount"] = bootCount;
 
   // The log is served separately by /api/log.txt (the app reads it next); copying it into this

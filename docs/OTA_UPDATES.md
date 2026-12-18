@@ -81,8 +81,9 @@ Needs the `OTA_SIGNING_KEY` secret (see Signing).
 **To stable, by hand, after testing the beta:** GitHub -> Actions -> "Build firmware" -> Run
 workflow on `main`: tick **release**, channel **stable**. For a build that is already out on beta
 this **promotes** it (no rebuild): it becomes the latest release, which stable devices read. Leave
-**rotate_key** unticked. A stable release needs a version the latest stable release didn't have
-(the run stops otherwise; a promotion is checked with the version inside the promoted release): raise
+**rotate_key** unticked. A stable release needs a higher version than the latest stable release
+(compared as numbers, so 1.10 is higher than 1.9; the run stops otherwise; a promotion is checked with
+the version inside the promoted release): raise
 `FW_MINOR` or `FW_PATCH` together with `FW_BUILD`, let that beta publish, then promote it.
 
 **A release by hand** (e.g. stable without a beta first, or other "What's new" text): the same Run
@@ -142,7 +143,7 @@ GitHub (this repository)                       Device
 ------------------------                                  ------
 manual run of "Build firmware" with "release"
   -> Actions builds every board variant
-  -> Release "firmware-.76" with:
+  -> Release "firmware-.76" ("v1.1 (Build 76)") with:
        ESP32C6-FireBeetle-ESP32-eInk-Dashboard.ino.bin
        ...
        manifest.json  {build, min_build, notes,
@@ -184,9 +185,9 @@ Details:
   The screen says "Battery too low for an update: please charge". Without a measured battery (below
   3.0 V: USB power) updates are allowed.
 - **Visible on the display:** info screen (version, channel, auto install, last update, battery,
-  Wi-Fi) → "New version .77" with up to 3 "What's new" lines from the release notes → "Tap to install
+  Wi-Fi) → "New version v1.0" with up to 3 "What's new" lines from the release notes → "Tap to install
   - cancels in 15 s" → progress steps (Downloading %, Verifying, Installing, Restarting) → after the
-  restart "Updated to .77" with a check mark once. Failures in plain language ("Update failed:
+  restart "Updated to v1.0" with a check mark once. Failures in plain language ("Update failed:
   previous version kept").
 
 ## What keeps it safe

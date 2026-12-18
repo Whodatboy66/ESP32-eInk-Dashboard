@@ -12,7 +12,7 @@
 // Firmware build number: an integer that goes up with every build (also every beta). The update client
 // only installs a release with a higher build; it is shown only on devices set to the beta channel.
 #ifndef FW_BUILD
-#define FW_BUILD            102
+#define FW_BUILD            103
 #endif
 // The version people see: "v<major>.<minor>", plus ".<patch>" when it isn't 0. Raised per release: the
 // minor number for new features, the patch number for fixes only.

@@ -37,12 +37,12 @@ its own password).
 ```json
 {
   "device": {
-    "name": "Kitchen display", "version": ".71", "build": 71, "variant": "esp32c6_firebeetle",
+    "name": "Kitchen display", "version": "1.0", "build": 104, "variant": "esp32c6_firebeetle",
     "mode": "ap", "firstRun": false, "battery": 82, "usb": false,
     "wifi": {"ssid": "Home", "connected": false, "rssi": 0},
     "time": 1794904880,
     "problems": [{"key": "calendar", "text": "A calendar can't be read", "fix": "Check the calendar links on the Data tab."}],
-    "lastUpdate": "Updated to .70", "updateAvailable": ".72",
+    "lastUpdate": "Updated to v1.0", "updateAvailable": "1.1",
     "layoutFallback": null
   },
   "settings": {
@@ -88,6 +88,9 @@ its own password).
   setup / edit mode the voltage sags by a few hundredths of a volt, up to ~10 % on the flat part of
   the LiPo curve. `usb`: a computer's USB is connected (a USB charger isn't seen). `time`:
   Unix time, `0` when the clock isn't set.
+- `version`: the version people see (`"1.0"`, shown as "v1.0"); `build`: the build number.
+  `updateAvailable` (only when a newer release waits): its version, on a device set to beta with the
+  build (`"1.1 · 105"`); `""` when the device knows the newer release only by its build number.
 - `layout.template`: `"custom"` (boxes) or a built-in key (`"classic"`, `"planner"`, `"minimal"`,
   `"technical"`, `"personal"`). For a built-in grid template, `boxes` is its current result (after gap
   filling), so the editor can start from it. `show` is the list of widget keys switched on (used by
@@ -259,7 +262,7 @@ Characters the screen font can't show are removed when saving; the answer says s
 
 ```json
 {
-  "time": 1795000000, "version": ".72", "bootCount": 412,
+  "time": 1795000000, "version": "1.0", "build": 104, "bootCount": 412,
   "log": ["--- 2026-11-19 ---", "07:41:20 WiFi connected.", "07:41:22 [ICS] 12 upcoming, 9 days marked"],
   "battery": {"sensor": true, "mv": 1180, "plausible": false, "percent": -1, "usb": false, "minMv": 3000,
               "history": [[1794990000, 1210, 0], [1794993600, 1180, 0]]},

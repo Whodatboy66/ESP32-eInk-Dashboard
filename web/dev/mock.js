@@ -261,7 +261,7 @@
   function diagnostics() {
     var hist = history();
     return {
-      time: NOW, version: '0.9', bootCount: 412, log: diagLog.slice(-200),
+      time: NOW, version: '0.9', build: 102, bootCount: 412, log: diagLog.slice(-200),
       battery: LOWBAT ? { sensor: true, mv: 1180, plausible: false, percent: -1, usb: false, minMv: 3000, history: hist } :
         { sensor: true, mv: 3850, plausible: true, percent: 60, usb: false, minMv: 3000, history: hist,
           quietMv: 3910, quietPercent: 68, quietAt: NOW - 25 * 60 },

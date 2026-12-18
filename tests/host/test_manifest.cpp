@@ -110,8 +110,8 @@ static void test_rejects_bad_input() {
         ManifestError::None);
 }
 
-// A release named with the new version text ("0.9", no build in it) still reads, and an older device
-// installs it: the build number alone decides.
+// A manifest whose version has no build number in it ("0.9") reads, and an older device installs it:
+// the build number alone decides.
 static void test_version_text_without_build() {
   Manifest m;
   std::string json = std::string("{\"schema\":1,\"build\":102,\"version\":\"0.9\",\"min_build\":0,"

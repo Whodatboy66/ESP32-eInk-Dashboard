@@ -24,4 +24,5 @@
 99: Diagnose lädt schneller (Protokoll getrennt) | Protokoll zeigt Grund und Stelle eines Absturzes | Speicher-Werte im Protokoll
 100: Profile: Antippen, Speichern und Import stürzen nicht mehr ab | Einrichtung bleibt verbunden | mehr Reserve im Speicher
 101: Hilfe (?), Diagnose, Kurzanleitung und Sichern öffnen wieder | Profilnamen und Grüße mit Leerzeichen gehen
-102: Versionsnummer wie v1.0 statt Build-Nummer | Update verfügbar zeigt die neue Version
+102: Versionsnummer (v0.9) statt Build-Nummer | Update verfügbar zeigt die neue Version
+103: Update-Hinweis ohne falsche Versionsnummer | Diagnose und Protokoll nennen die Build-Nummer

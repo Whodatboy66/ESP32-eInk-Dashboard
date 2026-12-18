@@ -88,7 +88,10 @@ jobs:
           IFS=: read -r _ VARIANT DISPLAY SCHEMA BUILD _ <<< "$ID"
           printf '{"variant": "%s", "file": "%s", "display": "%s", "config_schema": %s, "build": %s}\n' \
             "$VARIANT" "$FILE" "$DISPLAY" "$SCHEMA" "$BUILD" > firmware/test/variant.json
-          python3 -I tools/ota/make_manifest.py --build "$TEST_BUILD" --version ".$TEST_BUILD" \
+          OUT=$(python3 -I tools/ota/version.py configure.h)
+          VERSION=$(sed -n 's/^version=//p' <<<"$OUT")
+          [[ -n "$VERSION" ]] || { echo "::error::No version from configure.h"; exit 1; }
+          python3 -I tools/ota/make_manifest.py --build "$TEST_BUILD" --version "$VERSION" \
             --tag ota-test --notes "OTA test: $SCENARIO" --channel beta --dir firmware --out manifest.json
           # Break it the way the scenario says.
           python3 -I - "$SCENARIO" "$PROFILE" <<'EOF'
@@ -142,7 +145,7 @@ jobs:
           fi
           gh release edit beta --repo "$R" --prerelease \
             --notes "Channel file for devices set to beta: currently the OTA TEST '$SCENARIO' (run the OTA test release workflow with 'restore' when done)."
-          echo "Beta channel now offers test build .$TEST_BUILD ($SCENARIO)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Beta channel now offers test build $TEST_BUILD ($SCENARIO)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Restore the beta channel
         if: inputs.scenario == 'restore'
@@ -155,7 +158,8 @@ jobs:
             exit 1
           fi
           gh release upload beta restore/manifest.json restore/manifest.sig --repo "$R" --clobber
-          VERSION=$(python3 -I -c 'import json; print(json.load(open("restore/manifest.json"))["version"])')
+          read -r VERSION BUILD < <(python3 -I -c 'import json; m = json.load(open("restore/manifest.json")); print(m["version"], m["build"])')
+          [[ "$VERSION" == .* ]] && SHOWN="$VERSION" || SHOWN="v$VERSION"  # ".96": a release from before the version numbers
           gh release edit beta --repo "$R" --prerelease \
-            --notes "Channel file for devices set to beta: currently firmware $VERSION. Not a firmware release."
-          echo "Beta channel restored to $VERSION." >> "$GITHUB_STEP_SUMMARY"
+            --notes "Channel file for devices set to beta: currently firmware $SHOWN (build $BUILD). Not a firmware release."
+          echo "Beta channel restored to $SHOWN (build $BUILD)." >> "$GITHUB_STEP_SUMMARY"

@@ -1194,8 +1194,8 @@ function homeTab() {
   out.push(lbl(t('problems')));
   if (!probs.length) out.push(card(h('p', { class: 'msg okm' }, t('noProblems'))));
   probs.forEach(function (p) { out.push(h('div', { class: 'card warn' }, h('div', null, h('b', null, p.text), p.fix ? h('span', { class: 'note' }, p.fix) : null))); });
-  if (d.updateAvailable) {
-    out.push(lbl(t('update')), card(h('p', { class: 'big' }, t('updAvail', { v: 'v' + d.updateAvailable })),
+  if (typeof d.updateAvailable === 'string') {  // "" = known by its build only, no version text
+    out.push(lbl(t('update')), card(h('p', { class: 'big' }, d.updateAvailable ? t('updAvail', { v: 'v' + d.updateAvailable }) : t('updAvailNoV')),
       h('p', { class: 'note' }, t('updAvailNote')),
       btn(t('installNow'), function () { installUpdate('upd'); }, 'pri wide', { 'data-f': 'upd' })));
   }

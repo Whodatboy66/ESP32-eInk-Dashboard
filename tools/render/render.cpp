@@ -290,6 +290,10 @@ int main(int argc, char** argv) {
   const std::string variant = argc > 4 ? argv[4] : "";
   // "...-beta": a device on the beta channel (the status bar adds the build number to the version).
   if (variant == "beta" || (variant.size() > 5 && variant.compare(variant.size() - 5, 5, "-beta") == 0)) otaBeta = true;
+  if (variant == "update-waiting") {  // a newer release waits for a double tap, its version unknown
+    otaAvailBuild = FW_BUILD + 1;
+    otaAvailVersion[0] = '\0';
+  }
   if (variant.find("saver") != std::string::npos) {
     power::Plan p;
     p.saverOn = true;

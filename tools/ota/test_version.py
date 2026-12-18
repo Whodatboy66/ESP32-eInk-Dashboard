@@ -48,6 +48,17 @@ class StableAllowed(unittest.TestCase):
     def test_same_version_refused(self):
         self.assertFalse(version.stable_allowed("1.0", "1.0"))
 
+    def test_lower_version_refused(self):
+        self.assertFalse(version.stable_allowed("1.0", "1.1"))
+        self.assertFalse(version.stable_allowed("1.1", "1.1.1"))
+        self.assertFalse(version.stable_allowed("1.9", "1.10"))  # numbers, not text
+
+    def test_parse(self):
+        self.assertEqual(version.parse_version("1.10.2"), (1, 10, 2))
+        self.assertEqual(version.parse_version("1.1"), (1, 1, 0))
+        self.assertIsNone(version.parse_version(".63"))  # the old style: no version
+        self.assertIsNone(version.parse_version(""))
+
 
 
 class PromotedRelease(unittest.TestCase):

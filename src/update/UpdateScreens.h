@@ -24,17 +24,17 @@ struct DeviceInfo {
 // Double tap / setup page: device info and "Checking for updates..." (full refresh).
 void showInfo(const DeviceInfo& info);
 
-// "New version .65", What's new, and either "Tap to install - cancels in N s" or "Installing...".
+// "New version v1.1", What's new, and either "Tap to install - cancels in N s" or "Installing...".
 void showAvailable(const Manifest& m, const char* installedVersion, bool waitForTap, uint32_t cancelMs);
 
 // Downloading (bar in quarters), Verifying, Installing, Restarting.
 void showProgress(InstallStage stage, int quarter, const char* newVersion);
 void showRestarting(const char* newVersion);
 
-// A result in plain language, e.g. "Up to date: .64" / "No Wi-Fi: try again later".
+// A result in plain language, e.g. "Up to date: v1.0" / "No Wi-Fi: try again later".
 void showMessage(const char* title, const char* detail, bool fullRefresh = false);
 
-// After the restart into the new firmware, once: "Updated to .65" with What's new (full refresh).
+// After the restart into the new firmware, once: "Updated to v1.1" with What's new (full refresh).
 void showUpdated(const char* version, const char (*notes)[NOTE_LEN], int noteCount);
 
 }  // namespace ota

@@ -515,11 +515,11 @@ The device updates itself from the releases of its GitHub repository; settings a
 - **Channel:** stable devices only get regular releases; beta devices also get test releases (Device tab, **Update channel**). Switching from beta back to stable never goes back to an older version: the device stays on its beta build until a newer stable build exists.
 - **Setup app:** **Check for updates now** (Device tab), or **Install now** on the Home tab when an update is waiting, restarts the device, which goes online, checks and installs a new version without asking. The screen shows the progress; the app shows the last result next time.
 
-An install shows its steps on the screen (Downloading, Verifying, Installing, Restarting), then **Updated to .76** with what's new, then the dashboard. Messages in plain language:
+An install shows its steps on the screen (Downloading, Verifying, Installing, Restarting), then **Updated to v1.0** with what's new (on a device set to beta also the build, "v1.0 · 104"), then the dashboard. Messages in plain language:
 
 | Message | Meaning |
 | --- | --- |
-| `Up to date: .76` | No newer version |
+| `Up to date: v1.0` | No newer version |
 | `No Wi-Fi: try again later` | The device couldn't connect |
 | `No update for this device` | The release has no file for this board or display, or can't read this device's settings |
 | `Update check failed: try again later` | GitHub couldn't be reached, there is no release yet, or the release signature isn't valid (then it is never installed) |

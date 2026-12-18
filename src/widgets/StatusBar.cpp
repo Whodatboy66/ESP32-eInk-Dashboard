@@ -175,8 +175,10 @@ void drawStatus(LayoutItem* item) {
   if (isHoliday && !problems) snprintf(holidayShown, sizeof(holidayShown), "\xC2\xB7 %s", tr(holiday.name));
 
   char versionBuf[48];
-  if (otaAvailBuild > FW_BUILD)  // notify only: a newer release waits for a double tap; its version
-    snprintf(versionBuf, sizeof(versionBuf), tr(i18n::S::UpdateAvailable), otaAvailVersion[0] ? otaAvailVersion : FW_VERSION);
+  if (otaAvailBuild > FW_BUILD && otaAvailVersion[0])  // notify only: a newer release waits for a double tap
+    snprintf(versionBuf, sizeof(versionBuf), tr(i18n::S::UpdateAvailable), otaAvailVersion);
+  else if (otaAvailBuild > FW_BUILD)  // its version not known (not stored): no version rather than the running one
+    snprintf(versionBuf, sizeof(versionBuf), "%s", tr(i18n::S::UpdateWaiting));
   else
     fwversion::shownVersion(FW_VERSION, FW_BUILD, otaBeta, versionBuf, sizeof(versionBuf));
   if (otaBeta) {  // the build number (" · 104") is the first to give way when the notes need the room

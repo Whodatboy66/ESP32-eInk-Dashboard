@@ -82,6 +82,7 @@ planner-night planner - night
 classic-saver classic - saver
 classic-saver-beta classic - saver-beta
 planner-beta planner - beta
+planner-update-waiting planner - update-waiting
 holiday-saver-beta planner - holiday-saver-beta
 clock-2x1-12h v1;sb1;0,0,2,1,clock;2,0,2,1,weather;0,1,2,2,agenda;2,1,2,2,month - 12h1258
 clock-1x1 v1;sb1;0,0,1,1,clock;1,0,3,1,weather;0,1,2,2,agenda;2,1,2,2,month

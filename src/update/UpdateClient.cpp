@@ -262,7 +262,7 @@ InstallResult install(const Manifest& m, ProgressFn progress) {
     logPrintf("[OTA] activate failed: %s\n", Update.errorString());
     return InstallResult::WriteFailed;
   }
-  logPrintf("[OTA] installed %s (%u bytes), restart to run it\n", m.version, (unsigned)m.fileSize);
+  logPrintf("[OTA] installed %s, build %u (%u bytes), restart to run it\n", m.version, (unsigned)m.build, (unsigned)m.fileSize);
   return InstallResult::Ok;
 }
 

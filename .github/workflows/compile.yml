@@ -52,7 +52,8 @@ env:
 
 jobs:
   # --------------------------------------------------
-  # Read FW_BUILD from configure.h; for a release, refuse a build already released
+  # Read the version and FW_BUILD from configure.h; for a release, refuse a build already released and a
+  # stable release that isn't higher than the latest stable one
   # --------------------------------------------------
   version:
     runs-on: ubuntu-24.04
@@ -119,28 +120,46 @@ jobs:
             [[ -z "$WHATS_NEW" ]] && WHATS_NEW="Firmware v$VERSION"
             echo "New build $BUILD on main: beta release, what's new: $WHATS_NEW"
           fi
+          manifest_version() { python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$1"; }
           # A promotion publishes files built earlier: the version inside that release counts (names and
           # check), not the one configure.h has now.
-          if [[ "$PROMOTE" == "true" ]] && gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
-               --pattern manifest.json --dir "$RUNNER_TEMP/promoted" --clobber 2>/dev/null; then
-            REL_VERSION=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
-                          "$RUNNER_TEMP/promoted/manifest.json" 2>/dev/null || true)
-            if [[ -n "$REL_VERSION" ]] && OUT=$(python3 -I tools/ota/version.py configure.h --release-version "$REL_VERSION"); then
-              VERSION=$(get version); NAME_BETA=$(get name_beta); NAME_STABLE=$(get name_stable)
+          if [[ "$PROMOTE" == "true" ]]; then
+            if ! gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern manifest.json \
+                   --dir "$RUNNER_TEMP/promoted" --clobber 2>"$RUNNER_TEMP/gh.err" \
+               || ! REL_VERSION=$(manifest_version "$RUNNER_TEMP/promoted/manifest.json") || [[ -z "$REL_VERSION" ]] \
+               || ! OUT=$(python3 -I tools/ota/version.py configure.h --release-version "$REL_VERSION"); then
+              echo "::error::Could not read the version inside $TAG's manifest.json: $(cat "$RUNNER_TEMP/gh.err")"
+              exit 1
             fi
+            VERSION=$(get version); NAME_BETA=$(get name_beta); NAME_STABLE=$(get name_stable)
           fi
-          # A stable release (new or promoted) needs a version the latest stable release didn't have.
+          # A stable release (new or promoted) needs a higher version than the latest stable release.
+          # Only "no stable release yet" and "no manifest.json in it" (a release from before the update
+          # manifests) skip the check; any other answer from GitHub stops the run.
           if [[ "$PROMOTE" == "true" || ( "$RELEASE" == "true" && "$CHANNEL" == "stable" ) ]]; then
-            PREV_TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
-            PREV_VERSION=""
-            if [[ -n "$PREV_TAG" ]] && gh release download "$PREV_TAG" --repo "$GITHUB_REPOSITORY" \
-                 --pattern manifest.json --dir "$RUNNER_TEMP/prev" --clobber 2>/dev/null; then
-              PREV_VERSION=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
-                             "$RUNNER_TEMP/prev/manifest.json" 2>/dev/null || true)
+            PREV_TAG=""; PREV_VERSION=""
+            if ! PREV_TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>"$RUNNER_TEMP/gh.err"); then
+              if ! grep -qx "release not found" "$RUNNER_TEMP/gh.err"; then
+                echo "::error::Could not read the latest stable release: $(cat "$RUNNER_TEMP/gh.err")"
+                exit 1
+              fi
+              PREV_TAG=""
+            fi
+            if [[ -n "$PREV_TAG" ]]; then
+              if gh release download "$PREV_TAG" --repo "$GITHUB_REPOSITORY" --pattern manifest.json \
+                   --dir "$RUNNER_TEMP/prev" --clobber 2>"$RUNNER_TEMP/gh.err"; then
+                if ! PREV_VERSION=$(manifest_version "$RUNNER_TEMP/prev/manifest.json"); then
+                  echo "::error::$PREV_TAG has a manifest.json without a version"
+                  exit 1
+                fi
+              elif ! grep -qE "^no assets (match the file pattern|to download)$" "$RUNNER_TEMP/gh.err"; then
+                echo "::error::Could not read $PREV_TAG's manifest.json: $(cat "$RUNNER_TEMP/gh.err")"
+                exit 1
+              fi
             fi
             if [[ -n "$PREV_VERSION" ]] && ! python3 -I tools/ota/version.py configure.h --release-version "$VERSION" \
                  --previous-stable "$PREV_VERSION"; then
-              echo "::error::v$VERSION was already released as stable ($PREV_TAG): raise FW_MINOR or FW_PATCH and FW_BUILD, let the new beta publish, then promote that one"
+              echo "::error::v$VERSION is not higher than the latest stable release ($PREV_TAG, v$PREV_VERSION): raise FW_MINOR or FW_PATCH and FW_BUILD, let the new beta publish, then promote that one"
               exit 1
             fi
           fi

@@ -8,7 +8,7 @@ FW_PATCH); the build number (FW_BUILD) orders the updates and names the release 
   python3 tools/ota/version.py configure.h
       prints build=, version=, tag=, name_beta=, name_stable= (lines for $GITHUB_OUTPUT)
   python3 tools/ota/version.py configure.h --previous-stable 1.0
-      exits 1 when this version was already released as stable
+      exits 1 unless this version is higher than the latest stable release's
   --release-version 0.9
       the version of an existing release (a promotion publishes files built earlier): used for the
       names and the check instead of configure.h's
@@ -39,9 +39,18 @@ def release_name(version, build, beta):
     return "v%s (Build %d%s)" % (version, build, ", beta" if beta else "")
 
 
+def parse_version(text):
+    """(major, minor, patch) of "1.10" / "1.10.2"; None for anything else (e.g. ".63", a release from
+    before the version numbers)."""
+    m = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", (text or "").strip())
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)) if m else None
+
+
 def stable_allowed(version, previous_stable):
-    """False only when the previous stable release had exactly this version."""
-    return previous_stable is None or previous_stable.strip() != version
+    """True when version is higher than the previous stable release's (or that one has none)."""
+    prev = parse_version(previous_stable)
+    new = parse_version(version)
+    return prev is None or (new is not None and new > prev)
 
 
 def main(argv=None):
@@ -58,8 +67,8 @@ def main(argv=None):
     text = a.release_version or version_text(v["major"], v["minor"], v["patch"])
     if a.previous_stable is not None:
         if not stable_allowed(text, a.previous_stable):
-            print("v%s was already released as stable: raise FW_MINOR or FW_PATCH and FW_BUILD, let the new "
-                  "beta publish, then promote that one" % text, file=sys.stderr)
+            print("v%s is not higher than the latest stable release (v%s): raise FW_MINOR or FW_PATCH and "
+                  "FW_BUILD, let the new beta publish, then promote that one" % (text, a.previous_stable), file=sys.stderr)
             return 1
         return 0
     print("build=%d" % v["build"])

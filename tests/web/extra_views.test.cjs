@@ -116,3 +116,15 @@ test('the app shows the version with a "v"', async () => {
   assert.match(text(ctx.document.getElementById('app')), /Version v1\.0 ist verfügbar/);
   assert.deepStrictEqual(errors.map(String), []);
 });
+
+// An update the device knows by its build only (no version text): the Home tab still offers it.
+test('an update without a version text is still offered', async () => {
+  const { ctx, errors } = loadPage();
+  await settle();
+  const text = (n) => (n.nodeType === 3 ? n.textContent : (n.children || []).map(text).join(' '));
+  ctx.S.state.device.updateAvailable = '';
+  ctx.S.tab = 'home';
+  ctx.render();
+  assert.match(text(ctx.document.getElementById('app')), /Ein Update ist verfügbar/);
+  assert.deepStrictEqual(errors.map(String), []);
+});

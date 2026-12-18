@@ -109,6 +109,7 @@ enum class Lang : uint8_t { De, En };
   X(BdayInDays,        "in %d T.",                         "in %d d") \
   /* ---- status bar ---- */ \
   X(UpdateAvailable,   "Update verfügbar  v%s",            "Update available  v%s") \
+  X(UpdateWaiting,     "Update verfügbar",                 "Update available") \
   X(NoteNight,         "Nacht bis %s",                     "Night until %s") \
   X(NoteSaver,         "Akku-Sparen: alle %d Min.",        "Low batt.: every %d min") \
   X(NoteClock,         "Uhr alle %d Min.",                 "Clock every %d min") \
