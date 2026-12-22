@@ -20,7 +20,7 @@ void splitPictureWidget(LayoutItem* item) {
   if (!item) return;
   if (!shownBuf) {
     const char* msg = tr(i18n::S::PictureNotLoaded);
-    const GFXfont* font = &Heading_22;
+    const SparseGFXfont* font = &Heading_22;
     if (getSparseStringWidth(font, msg) > item->Width - 12) font = &epaperFont;
     drawSparseStringCentered(font, item->PosX + item->Width / 2, item->PosY + item->Height / 2, msg, GxEPD_BLACK);
     return;
