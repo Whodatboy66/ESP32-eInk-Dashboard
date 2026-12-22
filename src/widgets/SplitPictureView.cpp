@@ -19,8 +19,10 @@ void setSplitPicture(const uint8_t* buf, const picture::Meta& meta) {
 void splitPictureWidget(LayoutItem* item) {
   if (!item) return;
   if (!shownBuf) {
-    drawSparseStringCentered(&Heading_22, item->PosX + item->Width / 2, item->PosY + item->Height / 2,
-                             tr(i18n::S::PictureLater), GxEPD_BLACK);
+    const char* msg = tr(i18n::S::PictureNotLoaded);
+    const GFXfont* font = &Heading_22;
+    if (getSparseStringWidth(font, msg) > item->Width - 12) font = &epaperFont;
+    drawSparseStringCentered(font, item->PosX + item->Width / 2, item->PosY + item->Height / 2, msg, GxEPD_BLACK);
     return;
   }
   const int x = item->PosX + (item->Width - splitpicture::WIDTH) / 2;

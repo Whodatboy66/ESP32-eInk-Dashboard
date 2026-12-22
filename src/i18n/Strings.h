@@ -83,6 +83,7 @@ enum class Lang : uint8_t { De, En };
   X(WxSunset,         "Untergang",                        "Sunset") \
   X(PicturePreview,   "Hier: das Bild des Tages (lädt auf der Anzeige)", "Here: the picture of the day (loads on the display)") \
   X(PictureLater,     "Bild des Tages: kommt beim nächsten Versuch", "Picture of the day: at the next try") \
+  X(PictureNotLoaded,  "Bild noch nicht geladen",                   "Picture not loaded yet") \
   X(WxGusts,          "Böen",                             "gusts") \
   X(WxNow,            "jetzt",                            "now") \
   X(WxChance,         "Regen",                            "rain") \
