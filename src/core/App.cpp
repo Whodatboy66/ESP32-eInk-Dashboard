@@ -852,6 +852,16 @@ static void download(Wake& w) {
   setCpuFrequencyMhz(LOW_POWER_MHZ);
 }
 
+//Check if time is full hour
+static time_t nextLocalHour(time_t now) {
+  struct tm lt;
+  if (now <= REAL_TIME || !localtime_r(&now, &lt)) return now + picture::RETRY_S;
+  lt.tm_min = 0;
+  lt.tm_sec = 0;
+  lt.tm_hour += 1;          // next full local hour (mktime normalizes DST/day rollover)
+  return mktime(&lt);
+}
+
 // The screen: everything with a full refresh, or each box whose data changed as a partial one.
 static void drawScreen(Wake& w) {
   // The picture of the day: loaded, or the e-paper keeps the last one (only the clock is drawn)
@@ -1018,12 +1028,4 @@ void appSetup() {
   finishWake(w);
 }
 
-//Check if time is full hour
-static time_t nextLocalHour(time_t now) {
-  struct tm lt;
-  if (now <= REAL_TIME || !localtime_r(&now, &lt)) return now + picture::RETRY_S;
-  lt.tm_min = 0;
-  lt.tm_sec = 0;
-  lt.tm_hour += 1;          // next full local hour (mktime normalizes DST/day rollover)
-  return mktime(&lt);
-}
+
