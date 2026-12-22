@@ -868,7 +868,7 @@ static void drawScreen(Wake& w) {
   if (w.needSplit) {  // loaded: refresh again in an hour; failed: retry in an hour
     if (w.splitOk) {
       splitDay = w.todayNum ? w.todayNum : 1;
-      splitRetryAt = time(nullptr) + picture::RETRY_S;
+      splitRetryAt =  nextLocalHour(time(nullptr));
     } else {
       splitRetryAt = time(nullptr) + picture::RETRY_S;
       if (!w.screenChanged && splitDay) fullRefresh = false;
@@ -1016,4 +1016,14 @@ void appSetup() {
   download(w);
   drawScreen(w);
   finishWake(w);
+}
+
+//Check if time is full hour
+static time_t nextLocalHour(time_t now) {
+  struct tm lt;
+  if (now <= REAL_TIME || !localtime_r(&now, &lt)) return now + picture::RETRY_S;
+  lt.tm_min = 0;
+  lt.tm_sec = 0;
+  lt.tm_hour += 1;          // next full local hour (mktime normalizes DST/day rollover)
+  return mktime(&lt);
 }
