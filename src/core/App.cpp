@@ -686,10 +686,11 @@ static void planWork(Wake& w) {
     w.needPicture = fullRefresh && !plan.wifiBackoff;
     if (w.needPicture) w.needWiFi = true;
   }
-  // The split picture: the same rules (picture::pictureDue) with its own day and retry time.
+  // The split picture: refresh every hour (its own retry/schedule time, separate from picture of the day).
   if (getLayout(box::PICTURE)) {
-    if (picture::pictureDue(todayNum, splitDay, localMinuteOfDay(nowTs), nowTs, splitRetryAt)) fullRefresh = true;
-    w.needSplit = fullRefresh && !plan.wifiBackoff;
+    const bool due = (splitRetryAt == 0) ? (splitDay == 0) : (nowTs >= splitRetryAt);
+    if (due) fullRefresh = true;
+    w.needSplit = due && !plan.wifiBackoff;
     if (w.needSplit) w.needWiFi = true;
   }
   if (w.needWiFi) logKeepThisWake();  // stored for the diagnostics view (quiet clock wakes aren't)
@@ -864,10 +865,10 @@ static void drawScreen(Wake& w) {
       if (!w.screenChanged && pictureDay) fullRefresh = false;
     }
   }
-  if (w.needSplit) {  // loaded, or the box keeps the last picture and it is tried again in an hour
+  if (w.needSplit) {  // loaded: refresh again in an hour; failed: retry in an hour
     if (w.splitOk) {
-      splitDay = w.todayNum;
-      splitRetryAt = 0;
+      splitDay = w.todayNum ? w.todayNum : 1;
+      splitRetryAt = time(nullptr) + picture::RETRY_S;
     } else {
       splitRetryAt = time(nullptr) + picture::RETRY_S;
       if (!w.screenChanged && splitDay) fullRefresh = false;
