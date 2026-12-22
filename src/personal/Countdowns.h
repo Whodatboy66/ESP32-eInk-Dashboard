@@ -28,10 +28,13 @@ struct CountdownList {
 
 // {"countdowns": [{"name": "Urlaub", "date": "2026-12-24"}, …]}: names 1-30 characters (characters the
 // screen can't show are left out, as for tasks), a valid date, at most 3. err: why not (screen language).
+// removed (optional): the characters left out because the screen can't show them, for the API answer.
 inline bool parseCountdowns(const char* json, size_t len, CountdownList& out, char* err, size_t errCap,
-                            bool (*hasGlyph)(uint32_t) = nullptr, i18n::Lang lang = i18n::Lang::En) {
+                            bool (*hasGlyph)(uint32_t) = nullptr, i18n::Lang lang = i18n::Lang::En,
+                            char* removed = nullptr, size_t removedCap = 0) {
   out = CountdownList();
   if (err && errCap) err[0] = '\0';
+  if (removed && removedCap) removed[0] = '\0';
   auto fail = [&](i18n::S s, const char* name) {
     if (err) std::snprintf(err, errCap, i18n::text(s, lang), name);
     out = CountdownList();
@@ -45,7 +48,21 @@ inline bool parseCountdowns(const char* json, size_t len, CountdownList& out, ch
     Countdown& c = out.items[out.count];
     char raw[COUNTDOWN_BYTES * 2];
     const bool fits = copyChars(raw, sizeof(raw), o["name"] | "", COUNTDOWN_CHARS + 1);
-    if (hasGlyph) filterText(raw, hasGlyph, false);
+    if (hasGlyph) {
+      char gone[COUNTDOWN_BYTES * 2];
+      filterText(raw, hasGlyph, false, gone, sizeof(gone));
+      // Into removed: each character once, only whole ones that fit (never half an emoji).
+      for (const char* g = gone; removed && *g;) {
+        int len;
+        utf8Decode(g, &len);
+        if (len < 1) len = 1;
+        char one[5] = {};
+        std::memcpy(one, g, (size_t)len);
+        const size_t n = std::strlen(removed);
+        if (!std::strstr(removed, one) && n + (size_t)len < removedCap) std::memcpy(removed + n, one, (size_t)len + 1);
+        g += len;
+      }
+    }
     trimSpaces(raw);
     if (!raw[0] || !fits || utf8Count(raw) > COUNTDOWN_CHARS) return fail(i18n::S::CdBadName, raw);
     copyChars(c.name, sizeof(c.name), raw, COUNTDOWN_CHARS);

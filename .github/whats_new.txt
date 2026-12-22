@@ -26,3 +26,4 @@
 101: Hilfe (?), Diagnose, Kurzanleitung und Sichern öffnen wieder | Profilnamen und Grüße mit Leerzeichen gehen
 102: Versionsnummer (v0.9) statt Build-Nummer | Update verfügbar zeigt die neue Version
 103: Update-Hinweis ohne falsche Versionsnummer | Diagnose und Protokoll nennen die Build-Nummer
+104: Version 1.0 | Nach dem Speichern bleiben alle Daten auf der Anzeige | Uhr geht nach der Nacht genauer

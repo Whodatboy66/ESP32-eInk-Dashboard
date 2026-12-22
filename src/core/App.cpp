@@ -7,6 +7,7 @@
 // the charge screen, the night) returns true or sleeps itself.
 #include "App.h"
 #include "CrashTrail.h"
+#include "RtcSnapshotStore.h"
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -28,6 +29,7 @@
 #include "../services/Bambu.h"
 #include "../services/Fetchers.h"
 #include "FeedSchedule.h"
+#include "SleepDrift.h"
 #include "../services/TimeService.h"
 #include "../services/WifiService.h"
 #include "../update/OtaFlow.h"
@@ -75,6 +77,10 @@ RTC_DATA_ATTR static time_t bambuRetryAfter = 0;  // a changed link is read righ
 // Power: battery saver on at the last wake (hysteresis), the night note already shown,
 // the "please charge" screen shown.
 RTC_DATA_ATTR static bool saverWasOn = false;
+// The deep-sleep timer's drift, learned from the internet time (SleepDrift.h), and the clock when the
+// last sleep began (the correction after the wake).
+RTC_DATA_ATTR static int32_t sleepDriftPpm = 0;
+RTC_DATA_ATTR static int64_t sleepStartUs = 0;
 RTC_DATA_ATTR static bool nightShown = false;
 RTC_DATA_ATTR static bool criticalShown = false;
 // Several screens (Screens.h): the one shown, a tapped one, and the scheduled screen when it was
@@ -212,11 +218,14 @@ static void armButtonWake() {
   if (displayUsed) hibernateDisplay ? display.hibernate() : display.powerOff();
   if (hasDisplayPowerPin()) gpio_hold_en((gpio_num_t)activePins.displayPower);  // stays as it is in sleep
   if (hasDemoButtonPin()) armButtonWake();
-  if (timerUs) esp_sleep_enable_timer_wakeup(timerUs);
+  if (timerUs) esp_sleep_enable_timer_wakeup(sleepdrift::timerUs(timerUs, sleepDriftPpm));
   // Diagnostics (setup app): the battery once an hour; this wake's log if it did something.
   batteryHistorySample(historyStepMin, (int)(power::quietHours(quiet_on, quiet_from, quiet_to) * 60.0 + 0.5));
   if (keepLog) logKeepThisWake();
   logFlush();
+  struct timeval tv;
+  gettimeofday(&tv, nullptr);
+  sleepStartUs = (int64_t)tv.tv_sec * 1000000 + tv.tv_usec;
   esp_deep_sleep_start();
   for (;;) {}  // not reached
 }
@@ -252,6 +261,20 @@ static void startWake(Wake& w) {
   Serial.begin(SERIAL_BAUD);
   w.cause = esp_sleep_get_wakeup_cause();
   w.coldBoot = w.cause == ESP_SLEEP_WAKEUP_UNDEFINED;
+  // Back from a restart into setup mode (a saved setting): the sleep memory as it was (RtcSnapshotStore.h).
+  if (w.coldBoot) rtcSnapshotRestore(setupRequest == SETUP_REQUEST_EDIT_MAGIC || setupRequest == SETUP_REQUEST_AP_MAGIC);
+  // After a deep sleep: the clock put right by the timer's learned drift (SleepDrift.h).
+  if (!w.coldBoot && sleepStartUs && sleepDriftPpm) {
+    struct timeval tv;
+    gettimeofday(&tv, nullptr);
+    const int64_t now = (int64_t)tv.tv_sec * 1000000 + tv.tv_usec;
+    if (now > sleepStartUs) {
+      const int64_t fixed = now + sleepdrift::correctionUs(now - sleepStartUs, sleepDriftPpm);
+      tv.tv_sec = (time_t)(fixed / 1000000);
+      tv.tv_usec = (suseconds_t)(fixed % 1000000);
+      settimeofday(&tv, nullptr);
+    }
+  }
   // After a reset / flash (not a timer wake): watch the BOOT button for a few seconds (backup
   // way into setup mode). The wait also gives the USB serial monitor time to attach.
   if (w.coldBoot) {
@@ -814,6 +837,16 @@ static void download(Wake& w) {
     }
     // The time is usually synced while the downloads ran; a due re-sync waits a little longer.
     const bool timeOk = waitForNtpSync(w.ntpDue ? 5000 : 1000);
+    double clockOffS, clockAtSyncS;
+    if (timeOk && lastNtpSync > REAL_TIME && ntpLastOffset(clockOffS, clockAtSyncS)) {
+      const double sinceS = clockAtSyncS - (double)lastNtpSync;
+      if (sinceS >= sleepdrift::MIN_ELAPSED_S) {
+        const int32_t was = sleepDriftPpm;
+        sleepDriftPpm = sleepdrift::updatePpm(sleepDriftPpm, clockOffS, sinceS);
+        logPrintf("[Time] clock off by %+.1f s in %.1f h; sleep correction %ld ppm (was %ld)\n", clockOffS, sinceS / 3600,
+                  (long)sleepDriftPpm, (long)was);
+      }
+    }
     if (timeOk) lastNtpSync = time(nullptr);
     if (timeOk || w.ntpDue) setProblem(PROBLEM_TIME, !timeOk);
 

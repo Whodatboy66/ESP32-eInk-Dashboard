@@ -106,27 +106,36 @@ inline bool copyChars(char* dst, size_t cap, const char* src, size_t maxChars) {
 
 // Removes characters the screen font can't draw (hasGlyph), keeping spaces and, if allowed, line
 // breaks; tabs become spaces, "\r\n" becomes "\n". The removed characters (each once, up to
-// removedCap - 1 bytes) go to `removed` for the API answer. Works in place.
+// removedCap - 1 bytes) go to `removed` for the API answer. A removed character between two spaces
+// takes one of them along ("Milch ✓ kaufen" -> "Milch kaufen"). Works in place.
 inline void filterText(char* s, bool (*hasGlyph)(uint32_t), bool keepNewlines, char* removed = nullptr,
                        size_t removedCap = 0) {
   size_t r = 0, w = 0, rem = 0;
+  bool droppedAfterSpace = false;  // a character was removed right after a kept space
   if (removed && removedCap) removed[0] = '\0';
   while (s[r]) {
     int len;
     uint32_t cp = utf8Decode(s + r, &len);
     bool keep;
     if (cp == '\r') {  // "\r\n" -> "\n"; a lone CR is a line break too
-      if (s[r + 1] != '\n') s[w++] = keepNewlines ? '\n' : ' ';
+      if (s[r + 1] == '\n') {  // the "\n" decides
+        r += 1;
+        continue;
+      }
+      if (!(droppedAfterSpace && !keepNewlines)) s[w++] = keepNewlines ? '\n' : ' ';
+      droppedAfterSpace = false;
       r += 1;
       continue;
     } else if (cp == '\t') {
-      s[w++] = ' ';
+      if (!droppedAfterSpace) s[w++] = ' ';
+      droppedAfterSpace = false;
       r += 1;
       continue;
     } else if (cp == '\n') {
       keep = keepNewlines;
       if (!keep) {
-        s[w++] = ' ';
+        if (!droppedAfterSpace) s[w++] = ' ';
+        droppedAfterSpace = false;
         r += 1;
         continue;
       }
@@ -134,9 +143,15 @@ inline void filterText(char* s, bool (*hasGlyph)(uint32_t), bool keepNewlines, c
       keep = cp == ' ' || (cp >= 0x20 && len >= 1 && hasGlyph(cp));
     }
     if (keep) {
-      std::memmove(s + w, s + r, static_cast<size_t>(len));
-      w += static_cast<size_t>(len);
-    } else if (removed) {
+      if (!(droppedAfterSpace && cp == ' ')) {
+        std::memmove(s + w, s + r, static_cast<size_t>(len));
+        w += static_cast<size_t>(len);
+      }
+      droppedAfterSpace = false;
+    } else if (w && s[w - 1] == ' ') {
+      droppedAfterSpace = true;
+    }
+    if (!keep && removed) {
       // remember it once
       char tmp[5] = {};
       std::memcpy(tmp, s + r, static_cast<size_t>(len));

@@ -14,6 +14,7 @@
 #include "../../app.h"
 #include "../core/AppState.h"
 #include "../core/CrashTrail.h"
+#include "../core/RtcSnapshotStore.h"
 #include "../hardware/EpaperDriver.h"
 #include "../hardware/PinMapping.h"
 #include "../hardware/TouchController.h"
@@ -397,6 +398,8 @@ void setupModeLoop() {
   }
   if (restartAt && (long)(millis() - restartAt) >= 0) {
     logPrintln("Setup: restarting");
+    // Back into setup mode (a saved setting): the boxes keep their data across the restart.
+    if (setupRequest == SETUP_REQUEST_EDIT_MAGIC || setupRequest == SETUP_REQUEST_AP_MAGIC) rtcSnapshotSave();
     logFlush(true);
     delay(100);
     ESP.restart();

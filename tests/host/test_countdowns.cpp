@@ -10,6 +10,7 @@ using namespace personal;
 namespace {
 
 bool noSnowman(uint32_t cp) { return cp != 0x2603; }
+bool noSymbols(uint32_t cp) { return cp < 0x2600; }  // like the screen font: no symbols, no emoji
 
 void test_parse_and_write() {
   const char* json = R"({"countdowns":[{"name":"Urlaub","date":"2026-12-24"},{"name":"  Omas 80. ","date":"2027-03-01"}]})";
@@ -42,8 +43,19 @@ void test_refused() {
   CHECK(!parseCountdowns("garbage", 7, l, err, sizeof(err), noSnowman) && err[0]);
   // A character the screen can't show is left out (as for tasks), not an error.
   const char* snow = R"({"countdowns":[{"name":"Schnee ☃","date":"2027-02-01"}]})";
-  CHECK(parseCountdowns(snow, std::strlen(snow), l, err, sizeof(err), noSnowman));
+  char removed[16] = "x";
+  CHECK(parseCountdowns(snow, std::strlen(snow), l, err, sizeof(err), noSnowman, i18n::Lang::En, removed, sizeof(removed)));
   CHECK_STR(l.items[0].name, "Schnee");
+  CHECK_STR(removed, "☃");  // reported, as for tasks
+  // Each removed character once, never cut: three names with emoji don't overflow the answer.
+  const char* many = R"({"countdowns":[{"name":"A ☃","date":"2027-02-01"},{"name":"B 😀😁😂","date":"2027-02-02"},)"
+                     R"({"name":"C ☃😃😄😅😆😇😈","date":"2027-02-03"}]})";
+  char small[16];
+  CHECK(parseCountdowns(many, std::strlen(many), l, err, sizeof(err), noSymbols, i18n::Lang::En, small, sizeof(small)));
+  CHECK_STR(small, "☃😀😁😂");  // 3 + 3 x 4 = 15 bytes: the next whole emoji doesn't fit
+  const char* plain = R"({"countdowns":[{"name":"Urlaub","date":"2027-02-01"}]})";
+  CHECK(parseCountdowns(plain, std::strlen(plain), l, err, sizeof(err), noSnowman, i18n::Lang::En, removed, sizeof(removed)));
+  CHECK_STR(removed, "");
 }
 
 void test_texts() {

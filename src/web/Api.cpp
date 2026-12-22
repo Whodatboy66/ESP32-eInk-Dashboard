@@ -1191,11 +1191,12 @@ void handlePutCountdowns() {
   String bodyStr;
   if (!readBody(bodyStr)) return;
   personal::CountdownList list;  // three short entries: small enough for the stack
-  char err[96];
-  if (!personal::parseCountdowns(bodyStr.c_str(), bodyStr.length(), list, err, sizeof(err), screenFontHas, ui_lang))
+  char err[96], removed[32];
+  if (!personal::parseCountdowns(bodyStr.c_str(), bodyStr.length(), list, err, sizeof(err), screenFontHas, ui_lang,
+                                 removed, sizeof(removed)))
     return sendError(400, err);
   if (!saveUserCountdowns(list)) return sendError(500, tr(S::ApiCountdownsNotSaved));
-  sendOk();
+  sendOk(removed);
   setupScheduleDashboard();
 }
 void handleGetNote() {

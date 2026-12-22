@@ -40,8 +40,17 @@ static void test_utf8_and_filter() {
   char s[64] = "Milch ✓ kaufen\r\nmorgen\tfrüh";
   char removed[16];
   filterText(s, fontHas, true, removed, sizeof(removed));
-  CHECK_STR(s, "Milch  kaufen\nmorgen früh");
+  CHECK_STR(s, "Milch kaufen\nmorgen früh");  // no double space where the "✓" was
   CHECK_STR(removed, "✓");
+  char u[32] = "a  b ✓";  // spaces the user typed stay; one left before a removed character goes at the end
+  filterText(u, fontHas, false);
+  CHECK_STR(u, "a  b ");
+  char v[32] = "a \xE2\x9C\x93\nb";  // a line break that becomes a space after a removed character
+  filterText(v, fontHas, false);
+  CHECK_STR(v, "a b");
+  char w2[32] = "a \xE2\x9C\x93\r\nb";  // the same with "\r\n"
+  filterText(w2, fontHas, false);
+  CHECK_STR(w2, "a b");
   char t[32] = "a\nb";
   filterText(t, fontHas, false);
   CHECK_STR(t, "a b");
@@ -59,7 +68,7 @@ static void test_tasks_parse_and_limits() {
   CHECK_EQ(list.items[0].due.d, 20);
   CHECK_EQ(list.items[1].prio, 3);  // clamped
   CHECK(list.items[1].done);
-  CHECK_STR(list.items[1].title, "Call  Ben");
+  CHECK_STR(list.items[1].title, "Call Ben");  // no double space where the "✓" was
   CHECK_STR(removed, "✓");
 
   std::string many = "{\"tasks\":[";
