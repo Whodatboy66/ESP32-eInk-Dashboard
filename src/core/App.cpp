@@ -875,16 +875,11 @@ static void drawScreen(Wake& w) {
       if (!w.screenChanged && pictureDay) fullRefresh = false;
     }
   }
-  if (w.needSplit) {  // loaded: refresh again in an hour; failed: retry on the next full hour
+  if (w.needSplit) {  // loaded or failed: try again on the next full local hour (:00)
     const time_t now = time(nullptr);
-    if (w.splitOk) {
-      splitDay = w.todayNum ? w.todayNum : 1;
-      splitRetryAt = nextLocalHour(now);
-    } else {
-      // Never retry sooner than RETRY_S, and keep retries aligned to :00 like successful ones.
-      splitRetryAt = nextLocalHour(now + picture::RETRY_S);
-      if (!w.screenChanged && splitDay) fullRefresh = false;
-    }
+    splitRetryAt = nextLocalHour(now);
+    if (w.splitOk) splitDay = w.todayNum ? w.todayNum : 1;
+    else if (!w.screenChanged && splitDay) fullRefresh = false;
   }
   DBGF("Minute %d since the last full refresh", bootCount);
   // Without a status bar the problems are a mark in a corner, drawn over a widget: a change of
