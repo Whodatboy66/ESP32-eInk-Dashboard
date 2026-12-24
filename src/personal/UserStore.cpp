@@ -309,6 +309,8 @@ size_t readUserFile(const char* path, char* out, size_t cap) {
   return len;
 }
 
+bool userStorageReady() { return mount(); }
+
 bool userFileExists(const char* path) { return mount() && LittleFS.exists(path); }
 
 size_t userFileSize(const char* path) {

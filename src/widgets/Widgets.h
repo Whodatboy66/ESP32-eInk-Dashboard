@@ -15,7 +15,7 @@ constexpr int MAXLAYOUTS = 15;
 // The widgets' layout ids (Registry.cpp: WidgetInfo::layoutId), one bit each.
 namespace box {
 constexpr uint16_t CLOCK = 1, AGENDA = 2, STOCKS = 4, WEATHER = 8, TRACKING = 16, PRINTER = 64, STATUS = 128,
-                   MONTH = 256, TASKS = 512, NOTE = 1024, BIRTHDAYS = 2048, WASTE = 4096, COUNTDOWN = 8192;
+                   MONTH = 256, TASKS = 512, NOTE = 1024, BIRTHDAYS = 2048, WASTE = 4096, COUNTDOWN = 8192, PICTURE = 16384;
 }
 
 // Where a widget draws on the screen.

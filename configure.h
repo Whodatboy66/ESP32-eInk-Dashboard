@@ -37,7 +37,7 @@
 
 // Over-the-air updates (docs/OTA_UPDATES.md): releases of this GitHub repository.
 #ifndef OTA_REPO
-#define OTA_REPO            "Whodatboy66/ESP32-eInk-Dashboard"
+#define OTA_REPO            "fAz3r1105/ESP32-eInk-Dashboard" //"Whodatboy66/ESP32-eInk-Dashboard"
 #endif
 #define OTA_BATTERY_MIN_PCT 30      // below this, no install unless USB is connected
 #define OTA_NIGHT_HOUR      3       // daily check from this local hour until noon (first wake after 03:00)

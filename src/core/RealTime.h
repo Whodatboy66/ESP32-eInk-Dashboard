@@ -4,7 +4,7 @@
 #include <ctime>
 
 // Before this time (November 2023) the clock isn't set yet: no internet time since power-up.
-constexpr time_t REAL_TIME = 1700000000;
+constexpr time_t REAL_TIME = 1764376320; 
 
 // The local minute of the day (0-1439) at t, or -1 while the clock isn't set.
 inline int localMinuteOfDay(time_t t) {

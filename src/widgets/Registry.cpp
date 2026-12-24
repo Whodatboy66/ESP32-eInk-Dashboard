@@ -30,6 +30,7 @@ const WidgetInfo WIDGETS[layouts::WIDGET_COUNT] = {
     // The town's pickups (read once a day) and the countdowns (local data).
     {WidgetId::Waste, layouts::WIDGET_KEYS[11], S::WWaste, box::WASTE, 1440, S::HintWaste},
     {WidgetId::Countdown, layouts::WIDGET_KEYS[12], S::WCountdown, box::COUNTDOWN, 1440, S::HintCountdown},
+    {WidgetId::Picture, layouts::WIDGET_KEYS[13], S::WPicture, box::PICTURE, 1440, NO_HINT},
 };
 }  // namespace
 
@@ -50,6 +51,7 @@ uint16_t configuredWidgets() {
   if ((user_content & USER_HAS_BIRTHDAYS) || bday_url[0]) m |= layouts::widgetBit(WidgetId::Birthdays);
   if (waste_url[0]) m |= layouts::widgetBit(WidgetId::Waste);
   if (user_content & USER_HAS_COUNTDOWNS) m |= layouts::widgetBit(WidgetId::Countdown);
+  m |= layouts::widgetBit(WidgetId::Picture);  // the split picture needs no setting
   return m;
 }
 

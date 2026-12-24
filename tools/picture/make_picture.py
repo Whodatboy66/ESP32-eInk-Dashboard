@@ -21,12 +21,13 @@ import urllib.request
 
 from PIL import Image, ImageOps
 
-WIDTH, HEIGHT = 800, 452
+WIDTH, HEIGHT = 800, 452 #Vollbild
+SPLIT_WIDTH, SPLIT_HEIGHT = 400, 452 #Splitscreen
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OWN_DIR = os.path.join(REPO, "pictures", "own")
 CONFIG = os.path.join(REPO, "pictures", "config.json")
-AGENT = "ESP32-eInk-Dashboard picture of the day (github.com/Whodatboy66/ESP32-eInk-Dashboard)"
+AGENT = "ESP32-eInk-Dashboard picture of the day (github.com/fAz3r1105/ESP32-eInk-Dashboard)"
 AIC_SEARCH = "https://api.artic.edu/api/v1/artworks/search"
 AIC_IMAGE = "https://www.artic.edu/iiif/2/%s/full/843,/0/default.jpg"
 # Works that turn into black and white well: lines and hatching, not colour fields.
@@ -43,18 +44,33 @@ def rng_for(day, salt=""):
     return random.Random(seed)
 
 
-def to_epaper(img):
-    """Grayscale, fit inside 800 x 452 on white, contrast stretched, Floyd-Steinberg to 1 bit."""
+
+
+def to_epaper(img, width=WIDTH, height=HEIGHT, crop=False):
     img = ImageOps.exif_transpose(img).convert("L")
-    img.thumbnail((WIDTH, HEIGHT), Image.LANCZOS)
+
+    if crop:
+        img = ImageOps.fit(
+            img,
+            (width, height),
+            method=Image.Resampling.LANCZOS
+        )
+    else:
+        img.thumbnail((width, height), Image.Resampling.LANCZOS)
+
     img = ImageOps.autocontrast(img, cutoff=1)
-    # The paper: light tones white (else Floyd-Steinberg turns old paper into a field of dots).
     img = img.point(lambda v: 255 if v >= PAPER else v * 255 // PAPER)
-    page = Image.new("L", (WIDTH, HEIGHT), 255)
-    page.paste(img, ((WIDTH - img.width) // 2, (HEIGHT - img.height) // 2))
-    bw = page.convert("1")  # Floyd-Steinberg
-    raw = bw.tobytes()      # 1 = white in Pillow: inverted, the device's 1 is black
-    return bytes(b ^ 0xFF for b in raw)
+
+    page = Image.new("L", (width, height), 255)
+    page.paste(
+        img,
+        ((width - img.width) // 2, (height - img.height) // 2)
+    )
+
+    bw = page.convert("1")
+    return bytes(b ^ 0xFF for b in bw.tobytes())
+
+
 
 
 def http_json(url, body):
@@ -123,29 +139,69 @@ def meta_for(work, day, source):
             "build": int(time.time())}
 
 
+
 def make(out_dir, day):
     config = {}
+
     if os.path.exists(CONFIG):
         with open(CONFIG, encoding="utf-8") as f:
             config = json.load(f)
+
     source = pick_source(config, OWN_DIR, day)
+
     if source == "own":
         files = own_pictures(OWN_DIR)
+        if not files:
+            raise SystemExit("no own pictures found")
+
         name = files[rng_for(day, "own").randrange(len(files))]
         img = Image.open(os.path.join(OWN_DIR, name))
-        work = {"title": os.path.splitext(name)[0].replace("_", " "), "artist_title": ""}
+        work = {
+            "title": os.path.splitext(name)[0].replace("_", " "),
+            "artist_title": ""
+        }
     else:
         work = choose_artwork(day)
         if not work:
             raise SystemExit("no artwork found")
-        img = Image.open(io.BytesIO(http_bytes(AIC_IMAGE % work["image_id"])))
-    data = to_epaper(img)
+
+        img = Image.open(
+            io.BytesIO(http_bytes(AIC_IMAGE % work["image_id"]))
+        )
+
+    # Generate fullscreen image (800 x 452)
+    fullscreen_data = to_epaper(img, WIDTH, HEIGHT)
+
+    # Generate split dashboard image (400 x 452)
+    split_data = to_epaper(
+        img,
+        SPLIT_WIDTH,
+        SPLIT_HEIGHT,
+        crop=True
+    )
+
     os.makedirs(out_dir, exist_ok=True)
+
+    # Fullscreen image
     with open(os.path.join(out_dir, "picture.bin"), "wb") as f:
-        f.write(data)
+        f.write(fullscreen_data)
+
+    # Split dashboard image
+    with open(os.path.join(out_dir, "picture-split.bin"), "wb") as f:
+        f.write(split_data)
+
+    # Verify binary sizes
+    assert len(fullscreen_data) == 45200
+    assert len(split_data) == 22600
+
+    print("Fullscreen image: %d bytes" % len(fullscreen_data))
+    print("Split image: %d bytes" % len(split_data))
+
     with open(os.path.join(out_dir, "picture.json"), "w", encoding="utf-8") as f:
         json.dump(meta_for(work, day, source), f, ensure_ascii=False)
+
     print("%s: %s (%s)" % (day, work.get("title"), source))
+
 
 
 def main(argv):

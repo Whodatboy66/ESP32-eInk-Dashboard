@@ -1,4 +1,5 @@
 {
-  "source": "mixed",
-  "own_share": 0.3
+  "source": "own",
+  "own_share": 1.0
 }
+

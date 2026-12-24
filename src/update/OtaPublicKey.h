@@ -4,7 +4,6 @@
 // Changing this key locks out devices with the old key until they are flashed over USB.
 static const char OTA_PUBLIC_KEY_PEM[] =
     "-----BEGIN PUBLIC KEY-----\n"
-    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7zFczH9omaKB5Rvb23eVm2D+Y1pt\n"
-    "spPb8Eo0uggvhnOcWFC97r48l1rU0a5UAosD/EtReFK7RrqF1Gv2TlS2mg==\n"
-    "-----END PUBLIC KEY-----\n"
-    ;
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0z5+otIYM9sxWxIlGw9b7PsH2FUj\n"
+    "oc0FHEBKSRLZnExXGKb414CFS/jSUTw66IiFDKQleNf22m2qWKni2/UcMg==\n"
+    "-----END PUBLIC KEY-----\n";

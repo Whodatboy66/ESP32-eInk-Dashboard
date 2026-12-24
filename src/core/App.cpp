@@ -51,6 +51,7 @@
 #include "Screens.h"
 #include "../widgets/SleepScreen.h"
 #include "../services/Picture.h"
+#include "../services/SplitPicture.h"
 #include "../widgets/PrinterLayout.h"
 #include "WakePlan.h"
 #include "PowerPlan.h"
@@ -91,6 +92,9 @@ RTC_DATA_ATTR static int8_t tapScheduled = -1;
 // The picture of the day: the day it was loaded, and when to try again after a failure.
 RTC_DATA_ATTR static long pictureDay = 0;
 RTC_DATA_ATTR static time_t pictureRetryAt = 0;
+// The split picture of the Picture box: its own day and retry time.
+RTC_DATA_ATTR static long splitDay = 0;
+RTC_DATA_ATTR static time_t splitRetryAt = 0;
 
 constexpr uint32_t LOW_POWER_MHZ = 80;
 constexpr unsigned long SERIAL_BAUD = 115200;
@@ -138,6 +142,11 @@ struct Wake {
   std::unique_ptr<uint8_t[]> pictureBuf;  // the picture of the day: from its download until it is drawn
   picture::Meta pictureMeta;
   bool pictureOk = false;
+  bool needSplit = false;  // the split picture of the Picture box
+  std::unique_ptr<uint8_t[]> splitBuf;
+  picture::Meta splitMeta;
+  bool splitOk = false;     // this wake's download succeeded
+  bool splitShown = false;  // fresh or cached: a picture can be drawn
   bool makerworldRedraw = false;
   bool trackingRedraw = false;
 };
@@ -694,12 +703,21 @@ static void planWork(Wake& w) {
   if (w.wasteFeedDue && !plan.wifiBackoff) w.needWiFi = true;
   else w.wasteFeedDue = false;
   // The picture of the day: not stored, so every full redraw of its screen loads it; a new
-  // day's picture from 06:00 brings a full redraw (PictureRules.h).
+  // day's picture from 06:00 brings a full redraw (PictureRules.h). A Wi-Fi backoff can't load
+  // it: don't erase the last picture with a full refresh until the backoff is over.
   if (screenPicture) {
     const int pictureMinute = localMinuteOfDay(nowTs);
-    if (picture::pictureDue(todayNum, pictureDay, pictureMinute, nowTs, pictureRetryAt)) fullRefresh = true;
+    if (picture::pictureDue(todayNum, pictureDay, pictureMinute, nowTs, pictureRetryAt) && !plan.wifiBackoff)
+      fullRefresh = true;
     w.needPicture = fullRefresh && !plan.wifiBackoff;
     if (w.needPicture) w.needWiFi = true;
+  }
+  // The split picture: refresh every hour (its own retry/schedule time, separate from picture of the day).
+  if (getLayout(box::PICTURE)) {
+    const bool due = (splitRetryAt == 0) ? (splitDay == 0) : (nowTs >= splitRetryAt);
+    if (due && !plan.wifiBackoff) fullRefresh = true;
+    w.needSplit = fullRefresh && !plan.wifiBackoff;
+    if (w.needSplit) w.needWiFi = true;
   }
   if (w.needWiFi) logKeepThisWake();  // stored for the diagnostics view (quiet clock wakes aren't)
   // A parcel delivered more than a day ago is still on screen: remove it without a download
@@ -820,6 +838,13 @@ static void download(Wake& w) {
       w.pictureOk = w.pictureBuf && fetchPicture(w.pictureBuf.get(), w.pictureMeta);
       if (!w.pictureBuf) DBG(F("[Picture] no memory for the picture"));
     }
+    if (w.needSplit) {
+      w.splitBuf.reset(new (std::nothrow) uint8_t[splitpicture::BYTES]);
+      w.splitOk = w.splitBuf && fetchSplitPicture(w.splitBuf.get(), w.splitMeta);
+      if (!w.splitBuf) DBG(F("[SplitPicture] no memory for the picture"));
+      else if (w.splitOk && !saveCachedSplitPicture(w.splitBuf.get(), w.splitMeta))
+        DBGF("[SplitPicture] cache write failed");
+    }
     if (w.trackingIf) w.trackingIf = afterFetch(Service::Tracking, fetchTrackingDirect(), false, PROBLEM_TRACKING);
     if (w.flightStatusDue) {
       const bool ok = fetchFlightStatus(device_timezone);
@@ -865,6 +890,18 @@ static void download(Wake& w) {
   setCpuFrequencyMhz(LOW_POWER_MHZ);
 }
 
+// Next full local hour for the hourly split-picture refresh; mktime normalizes DST/day rollover.
+static time_t nextLocalHour(time_t now) {
+  struct tm lt;
+  if (now <= REAL_TIME || !localtime_r(&now, &lt)) return now + picture::RETRY_S;
+  lt.tm_min = 0;
+  lt.tm_sec = 0;
+  lt.tm_hour += 1;
+  const time_t next = mktime(&lt);
+  // At a DST fall-back mktime can land in the past: never schedule a retry before now.
+  return next > now ? next : now + picture::RETRY_S;
+}
+
 // The screen: everything with a full refresh, or each box whose data changed as a partial one.
 static void drawScreen(Wake& w) {
   // The picture of the day: loaded, or the e-paper keeps the last one (only the clock is drawn)
@@ -878,10 +915,25 @@ static void drawScreen(Wake& w) {
       if (!w.screenChanged && pictureDay) fullRefresh = false;
     }
   }
+  if (w.needSplit) {  // loaded or failed: try again on the next full local hour (:00)
+    const time_t now = time(nullptr);
+    splitRetryAt = nextLocalHour(now);
+    if (w.splitOk) splitDay = w.todayNum ? w.todayNum : 1;
+    else if (!w.screenChanged && splitDay) fullRefresh = false;
+  }
   DBGF("Minute %d since the last full refresh", bootCount);
   // Without a status bar the problems are a mark in a corner, drawn over a widget: a change of
   // them is drawn with a full refresh (rare), not as a partial window.
   if (!w.infoBattery && problems != problemsShown && !fullRefresh) fullRefresh = true;
+  w.splitShown = w.splitOk;
+  // A full refresh clears the e-paper: with no fresh download this wake, redraw the last loaded
+  // picture from flash so a skipped Wi-Fi wake or a failed fetch never erases it with the
+  // "not loaded" message (that message is only for a box that has never had a picture).
+  if (fullRefresh && getLayout(box::PICTURE) && !w.splitShown) {
+    if (!w.splitBuf) w.splitBuf.reset(new (std::nothrow) uint8_t[splitpicture::BYTES]);
+    w.splitShown = w.splitBuf && loadCachedSplitPicture(w.splitBuf.get(), w.splitMeta);
+    DBGF("[SplitPicture] %s", w.splitShown ? "showing cached picture" : "no picture loaded yet");
+  }
   // A full refresh clears the whole screen: every box comes back, the ones not fetched in this wake
   // from the store (weather, stocks and the printer are kept in sleep memory too).
   if (fullRefresh) w.openMeteoIf = w.stocksIf = w.eventIf = w.calendarIf = w.trackingIf = w.makerworldRedraw = true;
@@ -904,6 +956,7 @@ static void drawScreen(Wake& w) {
     canvas().fillScreen(GxEPD_WHITE);
     display.firstPage();
 
+    setSplitPicture(w.splitShown ? w.splitBuf.get() : nullptr, w.splitMeta);
     FullScreenParts parts;
     parts.printer = w.bambuIf || w.makerworldRedraw;
     parts.printView = printView;
@@ -1020,3 +1073,5 @@ void appSetup() {
   drawScreen(w);
   finishWake(w);
 }
+
+
