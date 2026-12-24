@@ -690,7 +690,7 @@ static void planWork(Wake& w) {
   if (getLayout(box::PICTURE)) {
     const bool due = (splitRetryAt == 0) ? (splitDay == 0) : (nowTs >= splitRetryAt);
     if (due) fullRefresh = true;
-    w.needSplit = due && !plan.wifiBackoff;
+    w.needSplit = (due || fullRefresh) && !plan.wifiBackoff;
     if (w.needSplit) w.needWiFi = true;
   }
   if (w.needWiFi) logKeepThisWake();  // stored for the diagnostics view (quiet clock wakes aren't)
@@ -875,12 +875,14 @@ static void drawScreen(Wake& w) {
       if (!w.screenChanged && pictureDay) fullRefresh = false;
     }
   }
-  if (w.needSplit) {  // loaded: refresh again in an hour; failed: retry in an hour
+  if (w.needSplit) {  // loaded: refresh again in an hour; failed: retry on the next full hour
+    const time_t now = time(nullptr);
     if (w.splitOk) {
       splitDay = w.todayNum ? w.todayNum : 1;
-      splitRetryAt =  nextLocalHour(time(nullptr));
+      splitRetryAt = nextLocalHour(now);
     } else {
-      splitRetryAt = time(nullptr) + picture::RETRY_S;
+      // Never retry sooner than RETRY_S, and keep retries aligned to :00 like successful ones.
+      splitRetryAt = nextLocalHour(now + picture::RETRY_S);
       if (!w.screenChanged && splitDay) fullRefresh = false;
     }
   }
